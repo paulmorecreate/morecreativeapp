@@ -10,6 +10,7 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import { VAT_TRN, VAT_FIRST_PERIOD, getQuarterKey, quarterLabel, vatDueDate, vatDueDateStr } from '@/lib/vat'
 
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$', GBP: '£' }
 
@@ -84,36 +85,6 @@ type Props = {
   initialTab: 'overview' | 'sales' | 'purchase' | 'running' | 'vat' | 'forecast'
 }
 
-function getQuarterKey(dateStr: string | null): string | null {
-  if (!dateStr) return null
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const q = Math.floor(d.getMonth() / 3) + 1
-  return `${year}-Q${q}`
-}
-
-function quarterLabel(key: string): string {
-  const [year, q] = key.split('-')
-  return `${q} ${year}`
-}
-
-function vatDueDate(key: string): string {
-  const [year, q] = key.split('-')
-  const y = parseInt(year)
-  const qNum = parseInt(q.replace('Q', ''))
-  const dueMonth = [4, 7, 10, 1][qNum - 1]
-  const dueYear = qNum === 4 ? y + 1 : y
-  return new Date(dueYear, dueMonth - 1, 28).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-function vatDueDateStr(key: string): string {
-  const [year, q] = key.split('-')
-  const y = parseInt(year)
-  const qNum = parseInt(q.replace('Q', ''))
-  const dueMonth = [4, 7, 10, 1][qNum - 1]
-  const dueYear = qNum === 4 ? y + 1 : y
-  return `${dueYear}-${String(dueMonth).padStart(2, '0')}-28`
-}
 
 const FREQ_OPTIONS = [
   { value: 'monthly', label: 'Monthly' },
@@ -491,6 +462,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
     }
 
     return Array.from(map.entries())
+      .filter(([key]) => key >= VAT_FIRST_PERIOD)
       .sort(([a], [b]) => b.localeCompare(a))
       .map(([key, { outputVat, inputVat, outputLines, inputLines }]) => ({
         key,
@@ -504,6 +476,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         inputLines,
       }))
   }, [invoices, purchaseInvoices, currencyRates])
+
+  const vatDueSoonCount = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    return vatByQuarter.filter(q => {
+      const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000)
+      return days >= 0 && days <= 30
+    }).length
+  }, [vatByQuarter])
 
   // Filtered + sorted sales invoices
   const filteredSales = useMemo(() => {
@@ -919,12 +899,25 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
 
           {/* Needs Attention */}
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Needs Attention</p>
-          {overviewStats.overdueCount === 0 && annualSummary.overdue === 0 && annualSummary.dueSoon === 0 ? (
+          {overviewStats.overdueCount === 0 && annualSummary.overdue === 0 && annualSummary.dueSoon === 0 && vatDueSoonCount === 0 ? (
             <div className="bg-green-50 border border-green-100 rounded-lg px-4 py-2.5 text-sm font-medium text-green-700">
               All clear — no overdue items.
             </div>
           ) : (
             <div className="space-y-1.5">
+              {vatDueSoonCount > 0 && (
+                <button
+                  onClick={() => { setTab('vat'); router.replace('/finance?tab=vat') }}
+                  className="w-full text-left bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 hover:bg-amber-100 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium text-amber-800">
+                      VAT return due within 30 days — file now
+                    </p>
+                    <span className="text-amber-500 text-xs font-medium shrink-0 ml-4">View →</span>
+                  </div>
+                </button>
+              )}
               {annualSummary.overdue > 0 && (
                 <button
                   onClick={() => { setTab('running'); router.replace('/finance?tab=running') }}
@@ -1548,9 +1541,42 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
       {tab === 'vat' && (
         <>
           <div className="mb-5 bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5">
-            <p className="text-xs font-medium text-blue-700 mb-0.5">UAE VAT — Quarterly Returns</p>
-            <p className="text-xs text-blue-500">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <p className="text-xs font-medium text-blue-700 mb-0.5">UAE VAT — Quarterly Returns</p>
+                <p className="text-xs text-blue-500">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-xs text-blue-600 font-mono font-medium">TRN: {VAT_TRN}</p>
+                <p className="text-xs text-blue-500 mt-0.5">Next filing: 1 Jan 2027</p>
+              </div>
+            </div>
           </div>
+
+          {(() => {
+            const todayStr = new Date().toISOString().slice(0, 10)
+            const dueSoon = vatByQuarter.filter(q => {
+              const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
+              return days >= 0 && days <= 30
+            })
+            if (dueSoon.length === 0) return null
+            return (
+              <div className="mb-5 bg-amber-50 border border-amber-200 rounded-xl px-5 py-3.5 flex items-start gap-3">
+                <span className="text-amber-500 mt-0.5 shrink-0">⚠</span>
+                <div>
+                  <p className="text-sm font-semibold text-amber-800">VAT return due soon</p>
+                  {dueSoon.map(q => {
+                    const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
+                    return (
+                      <p key={q.key} className="text-xs text-amber-700 mt-0.5">
+                        {q.label} return due <span className="font-semibold">{q.dueDate}</span> — {days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} remaining`}
+                      </p>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
 
           {vatByQuarter.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -1575,12 +1601,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     const isCurrent = q.key === currentQuarterKey
                     const today = new Date().toISOString().slice(0, 10)
                     const isOverdue = !isCurrent && q.dueDateStr < today
+                    const daysUntilDue = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000)
+                    const isDueSoon = !isOverdue && daysUntilDue >= 0 && daysUntilDue <= 30
                     const isExpanded = expandedVatQuarter === q.key
                     return (
                       <React.Fragment key={q.key}>
                         <tr
                           onClick={() => setExpandedVatQuarter(isExpanded ? null : q.key)}
-                          className={cn('transition-colors cursor-pointer', isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-50')}
+                          className={cn('transition-colors cursor-pointer', isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-50')}
                         >
                           <td className="px-5 py-4 font-semibold text-gray-900">
                             <div className="flex items-center gap-2">
@@ -1598,12 +1626,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                               ? <span className="font-semibold text-gray-900">{fmtAed(q.netVat)}</span>
                               : <span className="font-semibold text-green-700">({fmtAed(Math.abs(q.netVat))})</span>}
                           </td>
-                          <td className="px-5 py-4 text-gray-500 whitespace-nowrap">{q.dueDate}</td>
+                          <td className={cn('px-5 py-4 whitespace-nowrap', isDueSoon ? 'font-semibold text-amber-700' : 'text-gray-500')}>{q.dueDate}</td>
                           <td className="px-5 py-4">
-                            {isCurrent ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In Progress</span>
-                            ) : isOverdue ? (
+                            {isOverdue ? (
                               <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
+                            ) : isDueSoon ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Due in {daysUntilDue}d</span>
+                            ) : isCurrent ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In Progress</span>
                             ) : (
                               <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">Filed</span>
                             )}

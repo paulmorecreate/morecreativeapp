@@ -5,6 +5,7 @@ import { Users, Briefcase, Calendar, ExternalLink } from 'lucide-react'
 import { formatDate, cn } from '@/lib/utils'
 import { TodoWidget } from '@/components/todo-widget'
 import { DashboardMeetingsStrip } from '@/components/dashboard-meetings-strip'
+import { getVatDueSoonPeriods } from '@/lib/vat'
 
 type ActivityRow = {
   entity_type: string
@@ -247,6 +248,7 @@ export default async function DashboardPage() {
   ]
 
   const connectedEmail = calendarToken?.connected_email ?? null
+  const vatWarnings = getVatDueSoonPeriods(new Date().toISOString().slice(0, 10))
 
   const profilesByEmail = new Map<string, string>(
     (userProfiles ?? [])
@@ -281,6 +283,26 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </div>
+
+      {/* VAT due-soon warning */}
+      {vatWarnings.length > 0 && (
+        <Link href="/finance?tab=vat" className="block bg-amber-50 border border-amber-200 rounded-xl px-5 py-3.5 hover:bg-amber-100 transition-colors">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="text-amber-500 mt-0.5 shrink-0 text-base">⚠</span>
+              <div>
+                <p className="text-sm font-semibold text-amber-800">VAT return due soon</p>
+                {vatWarnings.map(w => (
+                  <p key={w.key} className="text-xs text-amber-700 mt-0.5">
+                    {w.label} return due <span className="font-semibold">{w.dueDate}</span> — {w.days === 0 ? 'today' : `${w.days} day${w.days === 1 ? '' : 's'} remaining`}
+                  </p>
+                ))}
+              </div>
+            </div>
+            <span className="text-amber-500 text-xs font-medium shrink-0 mt-0.5">View VAT →</span>
+          </div>
+        </Link>
+      )}
 
       {/* To Do */}
       <TodoWidget todos={todos ?? []} userProfiles={activeProfiles} />

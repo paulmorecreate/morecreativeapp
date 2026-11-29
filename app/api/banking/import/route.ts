@@ -253,7 +253,7 @@ async function parseAdcbCcPdf(buffer: Buffer): Promise<{
     } else if (cur) {
       if (/^(DR|CR)$/.test(token)) {
         cur.crdr = token
-      } else if (cur.crdr !== null && /^[\d,]+\.\d{2}$/.test(token)) {
+      } else if (cur.crdr !== null && /^[\d,]+\.\d{1,2}$/.test(token)) {
         const amount = parseFloat(token.replace(/,/g, ''))
         flushRow(amount)
       } else if (cur.crdr === null) {
@@ -319,12 +319,35 @@ export async function POST(req: NextRequest) {
         })
       }
 
+      // Client-side dedup: fetch existing CC rows for this account so we can skip
+      // already-imported transactions without relying solely on a DB unique constraint.
+      // Count-aware so N identical charges (e.g. 3 × same subscription) are handled correctly.
+      const { data: existingCcRows } = await supabase
+        .from('bank_transactions')
+        .select('date,description,credit,debit')
+        .eq('account_type', 'credit_card')
+        .eq('account_number', accountNumber)
+
+      const existingKeyCount = new Map<string, number>()
+      for (const r of existingCcRows ?? []) {
+        const k = `${r.date}|${r.description}|${r.credit}|${r.debit}`
+        existingKeyCount.set(k, (existingKeyCount.get(k) ?? 0) + 1)
+      }
+
+      const batchKeyCount = new Map<string, number>()
+      const toInsertFiltered: Record<string, unknown>[] = []
+      for (const row of toInsert) {
+        const k = `${row.date}|${row.description}|${row.credit}|${row.debit}`
+        const inDb = existingKeyCount.get(k) ?? 0
+        const inBatch = batchKeyCount.get(k) ?? 0
+        batchKeyCount.set(k, inBatch + 1)
+        if (inBatch < inDb) continue // this occurrence already in DB, skip
+        toInsertFiltered.push(row)
+      }
+
       const { data: inserted, error } = await supabase
         .from('bank_transactions')
-        .upsert(toInsert, {
-          onConflict: 'date,account_number,reference,description,credit,debit,balance',
-          ignoreDuplicates: true,
-        })
+        .insert(toInsertFiltered)
         .select('id')
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -332,10 +355,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         format: 'cc_pdf',
         imported: inserted?.length ?? 0,
-        skipped: toInsert.length - (inserted?.length ?? 0),
+        skipped: toInsert.length - toInsertFiltered.length,
         total: toInsert.length,
         autoCategorized: autoCatCount,
-        needsReview: toInsert.length - autoCatCount,
+        needsReview: toInsertFiltered.length - autoCatCount,
         account: accountNumber,
         currency: 'AED',
       })
