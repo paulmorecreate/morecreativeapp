@@ -100,7 +100,6 @@ export function InvoiceDocument({
     settings.company_name,
     settings.company_phone,
     settings.company_address,
-    settings.company_vat_number ? `TRN ${settings.company_vat_number}` : null,
   ].filter(Boolean).join('\n')
 
   const bank = invoice.currency === 'EUR' ? {
@@ -129,6 +128,7 @@ export function InvoiceDocument({
     bank.account ? `Account Number : ${bank.account}` : null,
     bank.iban ? `IBAN : ${bank.iban}` : null,
     bank.swift ? `SWIFT/BIC: ${bank.swift}` : null,
+    settings.company_vat_number ? `VAT Tax Registration Number (TRN) : ${settings.company_vat_number}` : null,
   ].filter(Boolean).join('\n')
 
   const notesText = [bankDetails, invoice.notes].filter(Boolean).join('\n\n')
