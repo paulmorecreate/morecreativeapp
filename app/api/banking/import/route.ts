@@ -324,24 +324,28 @@ export async function POST(req: NextRequest) {
       // Count-aware so N identical charges (e.g. 3 × same subscription) are handled correctly.
       const { data: existingCcRows } = await supabase
         .from('bank_transactions')
-        .select('date,description,credit,debit')
+        .select('date,credit,debit')
         .eq('account_type', 'credit_card')
         .eq('account_number', accountNumber)
 
+      // Key on date+amounts only — CC PDF descriptions change between downloads
+      const ccKey = (date: unknown, credit: unknown, debit: unknown) =>
+        `${date}|${parseFloat(String(credit))}|${parseFloat(String(debit))}`
+
       const existingKeyCount = new Map<string, number>()
       for (const r of existingCcRows ?? []) {
-        const k = `${r.date}|${r.description}|${r.credit}|${r.debit}`
+        const k = ccKey(r.date, r.credit, r.debit)
         existingKeyCount.set(k, (existingKeyCount.get(k) ?? 0) + 1)
       }
 
       const batchKeyCount = new Map<string, number>()
       const toInsertFiltered: Record<string, unknown>[] = []
       for (const row of toInsert) {
-        const k = `${row.date}|${row.description}|${row.credit}|${row.debit}`
+        const k = ccKey(row.date, row.credit, row.debit)
         const inDb = existingKeyCount.get(k) ?? 0
         const inBatch = batchKeyCount.get(k) ?? 0
         batchKeyCount.set(k, inBatch + 1)
-        if (inBatch < inDb) continue // this occurrence already in DB, skip
+        if (inBatch < inDb) continue
         toInsertFiltered.push(row)
       }
 
