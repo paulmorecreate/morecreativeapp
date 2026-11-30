@@ -100,7 +100,7 @@ export function InvoiceDocument({
     settings.company_name,
     settings.company_phone,
     settings.company_address,
-    settings.company_vat_number ? `VAT Number ${settings.company_vat_number}` : null,
+    settings.company_vat_number ? `TRN ${settings.company_vat_number}` : null,
   ].filter(Boolean).join('\n')
 
   const bank = invoice.currency === 'EUR' ? {
