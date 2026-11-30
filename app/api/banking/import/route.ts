@@ -434,13 +434,30 @@ export async function POST(req: NextRequest) {
       }
       const deduped = Array.from(dedupMap.values())
 
-      // Update on conflict — master data overwrites raw imports
+      // Master data overwrites raw imports: delete any existing rows with matching keys, then insert fresh.
+      const accountNumbers = [...new Set(deduped.map(r => r.account_number as string))]
+      const { data: existingMaster } = await supabase
+        .from('bank_transactions')
+        .select('id,date,account_number,reference,description,credit,debit,balance')
+        .in('account_number', accountNumbers)
+
+      const masterKeyToId = new Map<string, string>()
+      for (const r of existingMaster ?? []) {
+        const k = `${r.date}|${r.account_number}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance}`
+        masterKeyToId.set(k, r.id)
+      }
+
+      const matchedIds = deduped
+        .map(r => masterKeyToId.get(`${r.date}|${r.account_number}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance ?? 0}`))
+        .filter(Boolean) as string[]
+
+      if (matchedIds.length > 0) {
+        await supabase.from('bank_transactions').delete().in('id', matchedIds)
+      }
+
       const { data: upserted, error } = await supabase
         .from('bank_transactions')
-        .upsert(deduped, {
-          onConflict: 'date,account_number,reference,description,credit,debit,balance',
-          ignoreDuplicates: false,
-        })
+        .insert(deduped)
         .select('id')
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -559,18 +576,27 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'No transactions found in ADCB file.' }, { status: 422 })
       }
 
+      const { data: existingAdcb } = await supabase
+        .from('bank_transactions')
+        .select('date,reference,description,credit,debit,balance')
+        .eq('account_number', accountNumber)
+
+      const adcbExistingKeys = new Set((existingAdcb ?? []).map(r =>
+        `${r.date}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance}`
+      ))
+      const toInsertFiltered = toInsert.filter(r =>
+        !adcbExistingKeys.has(`${r.date}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance}`)
+      )
+
       const { data: inserted, error } = await supabase
         .from('bank_transactions')
-        .upsert(toInsert, {
-          onConflict: 'date,account_number,reference,description,credit,debit,balance',
-          ignoreDuplicates: true,
-        })
+        .insert(toInsertFiltered)
         .select('id')
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
       const importedCount = inserted?.length ?? 0
-      const skippedCount = toInsert.length - importedCount
+      const skippedCount = toInsert.length - toInsertFiltered.length
 
       return NextResponse.json({
         format: 'raw',
@@ -672,18 +698,27 @@ export async function POST(req: NextRequest) {
     }
 
     // Skip duplicates — never overwrite manually categorized transactions
+    const { data: existingRaw } = await supabase
+      .from('bank_transactions')
+      .select('date,reference,description,credit,debit,balance')
+      .eq('account_number', accountNumber)
+
+    const rawExistingKeys = new Set((existingRaw ?? []).map(r =>
+      `${r.date}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance}`
+    ))
+    const toInsertFiltered = toInsert.filter(r =>
+      !rawExistingKeys.has(`${r.date}|${r.reference}|${r.description}|${r.credit}|${r.debit}|${r.balance}`)
+    )
+
     const { data: inserted, error } = await supabase
       .from('bank_transactions')
-      .upsert(toInsert, {
-        onConflict: 'date,account_number,reference,description,credit,debit,balance',
-        ignoreDuplicates: true,
-      })
+      .insert(toInsertFiltered)
       .select('id')
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
     const importedCount = inserted?.length ?? 0
-    const skippedCount = toInsert.length - importedCount
+    const skippedCount = toInsert.length - toInsertFiltered.length
     const needsReview = toInsert.length - autoCatCount
 
     return NextResponse.json({
