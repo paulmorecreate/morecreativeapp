@@ -609,7 +609,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
               </thead>
               <tbody className="divide-y divide-gray-400">
                 {pending.map((alloc, i) => (
-                  <tr key={alloc.empId} className={cn('group', i % 2 === 1 ? 'bg-slate-100' : 'bg-white')}>
+                  <tr key={alloc.empId} className={i % 2 === 1 ? 'bg-slate-100' : 'bg-white'}>
                     <td className="px-5 py-3.5 font-medium text-gray-900">
                       <Link href={`/projects/${alloc.projectId}?tab=finance`} className="hover:underline underline-offset-2 hover:text-gray-600">
                         {alloc.projectName}
@@ -658,7 +658,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                         <button
                           onClick={() => setDeleteConfirmProjectId(alloc.projectId)}
                           disabled={deletingProjectId === alloc.projectId}
-                          className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-opacity disabled:opacity-50"
+                          className="p-1 rounded hover:bg-red-50 text-gray-300 hover:text-red-500 disabled:opacity-50"
                         >
                           {deletingProjectId === alloc.projectId
                             ? <Loader2 className="w-4 h-4 animate-spin" />
