@@ -327,6 +327,15 @@ function ProfitShareSection({
     new Set(employees.filter(e => e.paid).map(e => e.id))
   )
   const [previewOnly, setPreviewOnly] = useState(profitShare?.preview_only ?? false)
+  const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  async function handleDelete() {
+    setDeleting(true)
+    await supabase.from('project_profit_share_employees').delete().eq('project_id', projectId)
+    await supabase.from('project_profit_share').delete().eq('project_id', projectId)
+    router.refresh()
+  }
 
   async function togglePreviewOnly() {
     const next = !previewOnly
@@ -392,9 +401,30 @@ function ProfitShareSection({
       <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
         <h3 className="text-sm font-semibold text-gray-900">Profit Share</h3>
         {canEdit && !editing && (
-          <button onClick={startEditing} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
-            <Pencil className="w-3 h-3" /> {isConfigured ? 'Edit' : 'Set Up'}
-          </button>
+          <div className="flex items-center gap-3">
+            {isConfigured && (
+              deleteConfirm ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-gray-500">Delete profit share?</span>
+                  <button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="text-xs bg-red-600 text-white px-2 py-0.5 rounded hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {deleting ? 'Deleting…' : 'Delete'}
+                  </button>
+                  <button onClick={() => setDeleteConfirm(false)} className="text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+                </div>
+              ) : (
+                <button onClick={() => setDeleteConfirm(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-500">
+                  <Trash2 className="w-3 h-3" /> Delete
+                </button>
+              )
+            )}
+            <button onClick={startEditing} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
+              <Pencil className="w-3 h-3" /> {isConfigured ? 'Edit' : 'Set Up'}
+            </button>
+          </div>
         )}
       </div>
 
