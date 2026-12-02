@@ -3,7 +3,7 @@
 import { useState, Fragment } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { ChevronDown, ChevronRight, Plus, X, Loader2, Pencil } from 'lucide-react'
+import { ChevronDown, ChevronRight, Plus, X, Loader2, Pencil, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { GridUser, CellAllocation, PendingAllocation, SalaryReturn, SalaryPayment, UpcomingProject } from './page'
 
@@ -67,10 +67,22 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
   const [editingReturnAmount, setEditingReturnAmount] = useState('')
   const [addOneOffMonth, setAddOneOffMonth] = useState<string | null>(null)
   const [oneOffForm, setOneOffForm] = useState({ userId: '', amount: '', note: '' })
+  const [deleteConfirmProjectId, setDeleteConfirmProjectId] = useState<string | null>(null)
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null)
 
   function openReturnModal(userId: string, userName: string, monthKey?: string) {
     setReturnModal({ userId, userName, monthKey })
     setReturnForm({ amount: '', note: '', month_key: monthKey ?? '' })
+  }
+
+  async function deleteProfitShare(projectId: string) {
+    setDeletingProjectId(projectId)
+    setDeleteConfirmProjectId(null)
+    const supabase = createClient()
+    await supabase.from('project_profit_share_employees').delete().eq('project_id', projectId)
+    await supabase.from('project_profit_share').delete().eq('project_id', projectId)
+    setPending(prev => prev.filter(p => p.projectId !== projectId))
+    setDeletingProjectId(null)
   }
 
   async function deleteSalaryPayment(userId: string, monthKey: string) {
@@ -592,11 +604,12 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Team Member</th>
                   <th className="text-right px-5 py-3 text-xs font-medium text-gray-200">Earned</th>
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Payout Month</th>
+                  <th className="w-10" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-400">
                 {pending.map((alloc, i) => (
-                  <tr key={alloc.empId} className={i % 2 === 1 ? 'bg-slate-100' : 'bg-white'}>
+                  <tr key={alloc.empId} className={cn('group', i % 2 === 1 ? 'bg-slate-100' : 'bg-white')}>
                     <td className="px-5 py-3.5 font-medium text-gray-900">
                       <Link href={`/projects/${alloc.projectId}?tab=finance`} className="hover:underline underline-offset-2 hover:text-gray-600">
                         {alloc.projectName}
@@ -624,6 +637,34 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                         </select>
                         {assigningId === alloc.empId && <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-400" />}
                       </div>
+                    </td>
+                    <td className="pr-3 py-3.5 text-right">
+                      {deleteConfirmProjectId === alloc.projectId ? (
+                        <div className="flex items-center gap-1 justify-end">
+                          <button
+                            onClick={() => deleteProfitShare(alloc.projectId)}
+                            className="text-xs bg-red-600 text-white px-2 py-1 rounded-md hover:bg-red-700"
+                          >
+                            Delete all
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirmProjectId(null)}
+                            className="text-xs text-gray-500 px-2 py-1 rounded-md hover:bg-gray-100"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setDeleteConfirmProjectId(alloc.projectId)}
+                          disabled={deletingProjectId === alloc.projectId}
+                          className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition-opacity disabled:opacity-50"
+                        >
+                          {deletingProjectId === alloc.projectId
+                            ? <Loader2 className="w-4 h-4 animate-spin" />
+                            : <Trash2 className="w-4 h-4" />}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
