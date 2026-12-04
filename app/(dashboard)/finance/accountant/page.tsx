@@ -61,7 +61,7 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       .select('id, purchase_invoice_id, bank_transaction_id'),
   ])
 
-  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'sales-exceptions', 'purchase-exceptions', 'recon-report']
+  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'sales-exceptions', 'purchase-exceptions', 'large-exceptions', 'recon-report']
   const initialTab = validTabs.includes(tab ?? '') ? tab! : 'expenses'
 
   return (
