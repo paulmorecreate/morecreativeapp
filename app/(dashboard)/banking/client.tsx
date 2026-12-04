@@ -1027,11 +1027,6 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
           { key: 'aed', label: 'AED Transactions', badge: aedNeedsReviewCount, count: transactions.filter(t => t.currency === 'AED' && t.account_type !== 'credit_card').length },
           { key: 'eur', label: 'EUR Transactions', badge: eurNeedsReviewCount, count: transactions.filter(t => t.currency === 'EUR' && t.account_type !== 'credit_card').length },
           { key: 'credit-card', label: 'Credit Card', badge: ccNeedsReviewCount, count: transactions.filter(t => t.account_type === 'credit_card').length },
-          { key: 'expenses', label: 'Expense Ledger', badge: 0, count: null },
-          { key: 'income', label: 'Income Ledger', badge: 0, count: null },
-          { key: 'shareholder', label: 'Shareholder Account', badge: 0, count: null },
-          { key: 'monthly-pl', label: 'Monthly P&L', badge: 0, count: null },
-          { key: 'trial-balance', label: 'Trial Balance', badge: 0, count: null },
         ] as { key: Tab; label: string; badge: number; count: number | null }[]).map(({ key, label, badge, count }) => (
           <button
             key={key}
@@ -1123,11 +1118,33 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
               <div>
                 <p className="text-sm font-medium text-green-800">Import complete</p>
                 {uploadResult.format === 'cc_pdf' ? (
-                  <p className="text-xs text-green-600 mt-0.5">
-                    Credit card — <strong>{uploadResult.imported as number}</strong> of {uploadResult.total as number} transactions imported
-                    {(uploadResult.skipped as number) > 0 && `, ${uploadResult.skipped as number} already existed`}
-                    {(uploadResult.autoCategorized as number) > 0 && ` · ${uploadResult.autoCategorized as number} auto-categorised`}
-                  </p>
+                  <>
+                    <p className="text-xs text-green-600 mt-0.5">
+                      Credit card — <strong>{uploadResult.imported as number}</strong> of {uploadResult.total as number} transactions imported
+                      {(uploadResult.skipped as number) > 0 && `, ${uploadResult.skipped as number} already existed`}
+                      {(uploadResult.autoCategorized as number) > 0 && ` · ${uploadResult.autoCategorized as number} auto-categorised`}
+                    </p>
+                    {(uploadResult.closingBalance != null || uploadResult.openingBalance != null) && (() => {
+                      const ob = uploadResult.openingBalance as number | null
+                      const cb = uploadResult.closingBalance as number | null
+                      const debits = uploadResult.importedDebits as number
+                      const credits = uploadResult.importedCredits as number
+                      const calculated = ob != null ? Math.round((ob + debits - credits) * 100) / 100 : null
+                      const matches = cb != null && calculated != null && Math.abs(calculated - cb) < 0.02
+                      return (
+                        <div className="mt-2 text-xs space-y-0.5 border-t border-green-200 pt-2">
+                          {ob != null && <p className="text-green-700">Opening balance: <strong>AED {ob.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></p>}
+                          <p className="text-green-700">Charges: AED {debits.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · Payments: AED {credits.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                          {cb != null && <p className="text-green-700">Statement closing balance: <strong>AED {cb.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></p>}
+                          {calculated != null && cb != null && (
+                            <p className={matches ? 'text-green-700 font-medium' : 'text-amber-700 font-medium'}>
+                              {matches ? '✓ Reconciled — imported totals match statement balance' : `⚠ Gap of AED ${Math.abs(calculated - cb).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} — some transactions may be missing`}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })()}
+                  </>
                 ) : uploadResult.format === 'master' ? (
                   <>
                     <p className="text-xs text-green-600 mt-0.5">

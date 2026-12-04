@@ -50,7 +50,10 @@ export default async function BankingPage({ searchParams }: { searchParams: Prom
       .order('name'),
   ])
 
-  const validTabs = ['upload', 'aed', 'eur', 'credit-card', 'expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance']
+  const accountantTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance']
+  if (accountantTabs.includes(tab ?? '')) redirect(`/finance/accountant?tab=${tab}`)
+
+  const validTabs = ['upload', 'aed', 'eur', 'credit-card']
   const initialTab = validTabs.includes(tab ?? '') ? tab! : 'upload'
 
   return (

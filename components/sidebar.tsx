@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Users, Briefcase, Calendar, Settings, LogOut, Scissors, Camera, Building2, Users2, Receipt, Handshake, CalendarDays, ChevronsLeft, ChevronsRight, Landmark, FileSignature, Search, Video, PieChart } from 'lucide-react'
+import { LayoutDashboard, Users, Briefcase, Calendar, Settings, LogOut, Scissors, Camera, Building2, Users2, Receipt, Handshake, CalendarDays, ChevronsLeft, ChevronsRight, Landmark, FileSignature, Search, Video, PieChart, BookOpen, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 import { UserRole } from '@/lib/supabase/types'
@@ -36,6 +36,8 @@ export function Sidebar({ onClose, collapsed = false, onToggle, onSearch }: Prop
   const router = useRouter()
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<UserRole | null>(null)
+  const isFinancePath = pathname === '/banking' || pathname.startsWith('/banking/') || pathname === '/finance' || pathname.startsWith('/finance/')
+  const [financeOpen, setFinanceOpen] = useState(isFinancePath)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -149,10 +151,49 @@ export function Sidebar({ onClose, collapsed = false, onToggle, onSearch }: Prop
 <NavLink href="/schedule" label="Schedule" icon={CalendarDays} />
           <NavLink href="/meetings" label="Meetings" icon={Video} />
           {(userRole === 'admin' || userRole === 'finance' || userRole === 'super_user') && (
-            <NavLink href="/finance" label="Finance" icon={Receipt} />
-          )}
-          {(userRole === 'admin' || userRole === 'finance' || userRole === 'super_user') && (
-            <NavLink href="/banking" label="Banking" icon={Landmark} />
+            collapsed ? (
+              <>
+                <NavLink href="/finance" label="Income / Expenses" icon={Receipt} />
+                <NavLink href="/banking" label="Banking" icon={Landmark} />
+                <NavLink href="/finance/accountant" label="Accountant" icon={BookOpen} />
+              </>
+            ) : (
+              <div>
+                <button
+                  onClick={() => setFinanceOpen(o => !o)}
+                  className={cn(
+                    'flex items-center gap-2.5 w-full rounded-lg px-3 py-2 text-sm transition-all',
+                    isFinancePath ? 'text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  )}
+                >
+                  <Receipt className="w-4 h-4 shrink-0" />
+                  <span className="flex-1 text-left">Finance</span>
+                  <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 transition-transform duration-200', financeOpen && 'rotate-180')} />
+                </button>
+                {financeOpen && (
+                  <div className="mt-0.5 mb-0.5 space-y-0.5">
+                    {[
+                      { href: '/finance', label: 'Income / Expenses', icon: Receipt, active: pathname === '/finance' || (pathname.startsWith('/finance/') && !pathname.startsWith('/finance/accountant')) },
+                      { href: '/banking', label: 'Banking', icon: Landmark, active: pathname === '/banking' || pathname.startsWith('/banking/') },
+                      { href: '/finance/accountant', label: 'Accountant', icon: BookOpen, active: pathname.startsWith('/finance/accountant') },
+                    ].map(({ href, label, icon: Icon, active }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={onClose}
+                        className={cn(
+                          'flex items-center gap-2 rounded-lg text-sm transition-all pl-7 pr-3 py-1.5',
+                          active ? 'bg-white/10 text-white font-medium' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                        )}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
           )}
           {(userRole === 'admin' || userRole === 'super_user') && (
             <NavLink href="/profit-share" label="Team Earnings" icon={PieChart} />

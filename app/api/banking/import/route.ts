@@ -190,24 +190,28 @@ function autoCategorize(
 
 async function parseAdcbCcPdf(buffer: Buffer): Promise<{
   accountNumber: string
+  openingBalance: number | null
+  closingBalance: number | null
   rows: Array<{ date: string; description: string; credit: number; debit: number; seq: number }>
 } | { error: string }> {
   const data = new Uint8Array(buffer)
   const pdfDoc = await pdfjsLib.getDocument({ data }).promise
 
-  // Collect all text items from all pages, sorted by page → y desc → x asc
-  const allItems: Array<{ str: string; x: number; y: number }> = []
+  // Collect all text items from all pages, tagged with page number.
+  // Y coords are relative to each page's own origin — same range on every page — so sorting
+  // by Y alone mixes page 2 tokens into page 1's stream. Sort by page first.
+  const allItems: Array<{ str: string; x: number; y: number; page: number }> = []
   for (let p = 1; p <= pdfDoc.numPages; p++) {
     const page = await pdfDoc.getPage(p)
     const content = await page.getTextContent()
     for (const item of content.items as Array<{ str: string; transform: number[] }>) {
       if (!item.str.trim()) continue
-      allItems.push({ str: item.str.trim(), x: item.transform[4], y: item.transform[5] })
+      allItems.push({ str: item.str.trim(), x: item.transform[4], y: item.transform[5], page: p })
     }
   }
 
-  // Build a flat token list in reading order (top→bottom, left→right within each line)
-  allItems.sort((a, b) => b.y - a.y || a.x - b.x)
+  // page asc → y desc (top→bottom within page) → x asc (left→right within line)
+  allItems.sort((a, b) => a.page - b.page || b.y - a.y || a.x - b.x)
   const tokens = allItems.map(i => i.str)
 
   // Extract masked card number: e.g. "5552XXXXXXXX7823"
@@ -218,6 +222,21 @@ async function parseAdcbCcPdf(buffer: Buffer): Promise<{
   // Find where the transaction data starts — after "Amount in AED" column header
   const headerIdx = tokens.findIndex(t => /Amount in AED/i.test(t))
   if (headerIdx === -1) return { error: 'Could not find transaction table in PDF' }
+
+  // Extract opening / closing balances from the header section
+  const headerText = tokens.slice(0, headerIdx + 1).join(' ')
+  function extractBalance(text: string, ...labels: string[]): number | null {
+    for (const label of labels) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const m = text.match(new RegExp(escaped + '[:\\s]+(?:DR|CR)?\\s*([\\d,]+\\.\\d{1,2})', 'i'))
+      if (m) return parseFloat(m[1].replace(/,/g, ''))
+    }
+    return null
+  }
+  const openingBalance = extractBalance(headerText,
+    'Opening Balance', 'Previous Statement Balance', 'Previous Balance', 'Balance Forward')
+  const closingBalance = extractBalance(headerText,
+    'Closing Balance', 'Current Balance Due', 'Current Balance', 'Total Amount Due', 'Amount Due', 'Total Due')
 
   const dataTokens = tokens.slice(headerIdx + 1)
 
@@ -264,7 +283,7 @@ async function parseAdcbCcPdf(buffer: Buffer): Promise<{
   }
 
   if (rows.length === 0) return { error: 'No transactions found in credit card PDF' }
-  return { accountNumber, rows }
+  return { accountNumber, openingBalance, closingBalance, rows }
 }
 
 // ── Main handler ──────────────────────────────────────────────────────────────
@@ -285,7 +304,7 @@ export async function POST(req: NextRequest) {
       const parsed = await parseAdcbCcPdf(buffer)
       if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 422 })
 
-      const { accountNumber, rows } = parsed
+      const { accountNumber, openingBalance, closingBalance, rows } = parsed
       const { data: userRules } = await supabase
         .from('bank_categorisation_rules')
         .select('pattern,accounting_category,transaction_type,document_required')
@@ -313,7 +332,7 @@ export async function POST(req: NextRequest) {
           transaction_type: cat?.transaction_type ?? null,
           accounting_category: cat?.accounting_category ?? null,
           document_required: cat?.document_required ?? null,
-          document_status: 'Missing',
+          document_status: 'Not Required',
           sort_order: row.seq,
           updated_at: now2,
         })
@@ -356,6 +375,9 @@ export async function POST(req: NextRequest) {
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+      const importedDebits = toInsertFiltered.reduce((s, r) => s + (r.debit as number), 0)
+      const importedCredits = toInsertFiltered.reduce((s, r) => s + (r.credit as number), 0)
+
       return NextResponse.json({
         format: 'cc_pdf',
         imported: inserted?.length ?? 0,
@@ -365,6 +387,10 @@ export async function POST(req: NextRequest) {
         needsReview: toInsertFiltered.length - autoCatCount,
         account: accountNumber,
         currency: 'AED',
+        openingBalance,
+        closingBalance,
+        importedDebits: Math.round(importedDebits * 100) / 100,
+        importedCredits: Math.round(importedCredits * 100) / 100,
       })
     }
 
