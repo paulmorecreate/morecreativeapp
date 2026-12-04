@@ -484,6 +484,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       !matchedTxIds.has(t.id) &&
       t.accounting_category !== 'Own-account transfer' &&
       t.accounting_category !== 'Salaries and wages' &&
+      t.accounting_category !== 'Salary advance / receivable' &&
       isLarge(t)
     )
     const byAed = (a: BankTransaction, b: BankTransaction) =>
