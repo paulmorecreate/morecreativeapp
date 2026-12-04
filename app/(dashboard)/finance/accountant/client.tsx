@@ -483,6 +483,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
     const eligible = transactions.filter(t =>
       !matchedTxIds.has(t.id) &&
       t.accounting_category !== 'Own-account transfer' &&
+      t.accounting_category !== 'Salaries and wages' &&
       isLarge(t)
     )
     const byAed = (a: BankTransaction, b: BankTransaction) =>
@@ -1198,7 +1199,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
             <p className="text-xs text-gray-400 max-w-lg">
               Bank transactions at or above the thresholds with no linked purchase or sales invoice.
-              Transactions categorised as <em>Own-account transfer</em> are excluded automatically.
+              Own-account transfers and salaries are excluded automatically.
             </p>
             <div className="flex items-center gap-4 shrink-0">
               <div className="flex items-center gap-1.5">
