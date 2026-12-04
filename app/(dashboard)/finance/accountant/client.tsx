@@ -171,6 +171,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
   const [snapshotLabel, setSnapshotLabel] = useState('')
   const [snapshotSaving, setSnapshotSaving] = useState(false)
   const [snapshotDone, setSnapshotDone] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   function switchTab(t: Tab) {
     setTab(t)
@@ -323,6 +324,85 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       .sort((a, b) => b.date.localeCompare(a.date) || b.sort_order - a.sort_order)
       .slice(0, 60)
   }, [transactions, linkModal, linkSearch])
+
+  async function exportToExcel() {
+    setExporting(true)
+    const XLSX = await import('xlsx')
+
+    const wb = XLSX.utils.book_new()
+    const dateStamp = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+    // ── Summary sheet ──────────────────────────────────────────────────────
+    const pMatched = purchaseRecon.groups.reduce((s, g) => s + g.entries.length, 0)
+    const sMatched = salesRecon.groups.reduce((s, g) => s + g.entries.length, 0)
+    const summaryData = [
+      ['MORECREATIVE FZCO — Invoice Reconciliation Schedule'],
+      [`Generated: ${dateStamp}`],
+      [],
+      ['', 'Matched', 'Unmatched'],
+      ['Purchase invoices', pMatched, purchaseRecon.unmatched.length],
+      ['Sales invoices', sMatched, salesRecon.unmatched.length],
+    ]
+    const summaryWs = XLSX.utils.aoa_to_sheet(summaryData)
+    summaryWs['!cols'] = [{ wch: 24 }, { wch: 12 }, { wch: 12 }]
+    XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary')
+
+    // ── Purchase reconciliation sheet ──────────────────────────────────────
+    const methodLabel = (m: 'manual' | 'url' | 'notes') =>
+      ({ manual: 'Manual link', url: 'Document URL', notes: 'Notes match' })[m]
+
+    const pRows: (string | number | null)[][] = [
+      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Debit)', 'Invoice #', 'Supplier', 'Invoice Amount', 'Invoice Currency', 'Issue Date', 'Status', 'Match Method'],
+    ]
+    for (const group of purchaseRecon.groups) {
+      pRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.debit, '', '', '', '', '', '', ''])
+      for (const { pi, method } of group.entries) {
+        pRows.push(['', '', '', '', pi.invoice_number ?? '', pi.supplier ?? '', pi.gross_amount ?? '', pi.currency, fmtDate(pi.issue_date), pi.status ?? '', methodLabel(method)])
+      }
+      pRows.push([])
+    }
+    if (purchaseRecon.unmatched.length > 0) {
+      pRows.push(['UNMATCHED PURCHASE INVOICES'])
+      for (const pi of purchaseRecon.unmatched) {
+        pRows.push(['', '', '', '', pi.invoice_number ?? '', pi.supplier ?? '', pi.gross_amount ?? '', pi.currency, fmtDate(pi.issue_date), pi.status ?? '', 'No match found'])
+      }
+    }
+    const pWs = XLSX.utils.aoa_to_sheet(pRows)
+    pWs['!cols'] = [{ wch: 14 }, { wch: 44 }, { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 32 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 16 }]
+    XLSX.utils.book_append_sheet(wb, pWs, 'Purchase Reconciliation')
+
+    // ── Sales reconciliation sheet ─────────────────────────────────────────
+    const sRows: (string | number | null)[][] = [
+      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Credit)', 'Invoice #', 'Client', 'Invoice Amount', 'Invoice Currency', 'Issue Date', 'Status', 'Match Method'],
+    ]
+    for (const group of salesRecon.groups) {
+      sRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.credit, '', '', '', '', '', '', ''])
+      for (const { inv } of group.entries) {
+        sRows.push(['', '', '', '', inv.invoice_number ?? '', inv.billed_to_company || inv.billed_to_name || '', invoiceTotal(inv), inv.currency, fmtDate(inv.issue_date), inv.status ?? '', 'Notes match'])
+      }
+      sRows.push([])
+    }
+    if (salesRecon.unmatched.length > 0) {
+      sRows.push(['UNMATCHED SALES INVOICES'])
+      for (const inv of salesRecon.unmatched) {
+        sRows.push(['', '', '', '', inv.invoice_number ?? '', inv.billed_to_company || inv.billed_to_name || '', invoiceTotal(inv), inv.currency, fmtDate(inv.issue_date), inv.status ?? '', 'No match found'])
+      }
+    }
+    const sWs = XLSX.utils.aoa_to_sheet(sRows)
+    sWs['!cols'] = [{ wch: 14 }, { wch: 44 }, { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 32 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 16 }]
+    XLSX.utils.book_append_sheet(wb, sWs, 'Sales Reconciliation')
+
+    // ── Download ───────────────────────────────────────────────────────────
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `Reconciliation_${new Date().toISOString().slice(0, 10)}.xlsx`
+    a.click()
+    URL.revokeObjectURL(url)
+    setExporting(false)
+  }
 
   // ── Reconciliation computed views ─────────────────────────────────────────
 
@@ -1109,10 +1189,17 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                   Save snapshot
                 </button>
                 <button
+                  onClick={exportToExcel}
+                  disabled={exporting}
+                  className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 disabled:opacity-50"
+                >
+                  {exporting ? 'Exporting…' : 'Export Excel'}
+                </button>
+                <button
                   onClick={() => window.print()}
                   className="px-3 py-1.5 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700"
                 >
-                  Print / Export PDF
+                  Print / PDF
                 </button>
               </div>
             </div>
