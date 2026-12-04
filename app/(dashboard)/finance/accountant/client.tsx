@@ -352,17 +352,16 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       ({ manual: 'Manual link', url: 'Document URL', notes: 'Notes match' })[m]
 
     const pRows: (string | number | null)[][] = [
-      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Debit)', 'Invoice #', 'Supplier', 'Invoice Amount', 'Invoice Currency', 'Issue Date', 'Status', 'Match Method'],
+      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Debit)', 'Invoice #', 'Supplier', 'Invoice Amount', 'Invoice Currency', 'Invoice Date', 'Invoice Status', 'Match Method'],
     ]
     for (const group of purchaseRecon.groups) {
-      pRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.debit, '', '', '', '', '', '', ''])
       for (const { pi, method } of group.entries) {
-        pRows.push(['', '', '', '', pi.invoice_number ?? '', pi.supplier ?? '', pi.gross_amount ?? '', pi.currency, fmtDate(pi.issue_date), pi.status ?? '', methodLabel(method)])
+        pRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.debit, pi.invoice_number ?? '', pi.supplier ?? '', pi.gross_amount ?? '', pi.currency, fmtDate(pi.issue_date), pi.status ?? '', methodLabel(method)])
       }
-      pRows.push([])
     }
     if (purchaseRecon.unmatched.length > 0) {
-      pRows.push(['UNMATCHED PURCHASE INVOICES'])
+      pRows.push([])
+      pRows.push(['UNMATCHED', '', '', '', 'Invoice #', 'Supplier', 'Invoice Amount', 'Invoice Currency', 'Invoice Date', 'Invoice Status', ''])
       for (const pi of purchaseRecon.unmatched) {
         pRows.push(['', '', '', '', pi.invoice_number ?? '', pi.supplier ?? '', pi.gross_amount ?? '', pi.currency, fmtDate(pi.issue_date), pi.status ?? '', 'No match found'])
       }
@@ -373,17 +372,16 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
     // ── Sales reconciliation sheet ─────────────────────────────────────────
     const sRows: (string | number | null)[][] = [
-      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Credit)', 'Invoice #', 'Client', 'Invoice Amount', 'Invoice Currency', 'Issue Date', 'Status', 'Match Method'],
+      ['Bank Date', 'Bank Description', 'Bank Currency', 'Bank Amount (Credit)', 'Invoice #', 'Client', 'Invoice Amount', 'Invoice Currency', 'Invoice Date', 'Invoice Status', 'Match Method'],
     ]
     for (const group of salesRecon.groups) {
-      sRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.credit, '', '', '', '', '', '', ''])
       for (const { inv } of group.entries) {
-        sRows.push(['', '', '', '', inv.invoice_number ?? '', inv.billed_to_company || inv.billed_to_name || '', invoiceTotal(inv), inv.currency, fmtDate(inv.issue_date), inv.status ?? '', 'Notes match'])
+        sRows.push([fmtDate(group.tx.date), group.tx.description, group.tx.currency, group.tx.credit, inv.invoice_number ?? '', inv.billed_to_company || inv.billed_to_name || '', invoiceTotal(inv), inv.currency, fmtDate(inv.issue_date), inv.status ?? '', 'Notes match'])
       }
-      sRows.push([])
     }
     if (salesRecon.unmatched.length > 0) {
-      sRows.push(['UNMATCHED SALES INVOICES'])
+      sRows.push([])
+      sRows.push(['UNMATCHED', '', '', '', 'Invoice #', 'Client', 'Invoice Amount', 'Invoice Currency', 'Invoice Date', 'Invoice Status', ''])
       for (const inv of salesRecon.unmatched) {
         sRows.push(['', '', '', '', inv.invoice_number ?? '', inv.billed_to_company || inv.billed_to_name || '', invoiceTotal(inv), inv.currency, fmtDate(inv.issue_date), inv.status ?? '', 'No match found'])
       }
