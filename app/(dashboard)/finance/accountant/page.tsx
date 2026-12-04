@@ -27,6 +27,7 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
     { data: invoices },
     { data: currencyRates },
     { data: purchaseInvoices },
+    { data: paymentLinks },
   ] = await Promise.all([
     supabase
       .from('bank_transactions')
@@ -55,9 +56,12 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       .from('purchase_invoices')
       .select('id, invoice_number, supplier, currency, gross_amount, issue_date, status, invoice_url')
       .order('issue_date', { ascending: false }),
+    supabase
+      .from('purchase_invoice_bank_links')
+      .select('id, purchase_invoice_id, bank_transaction_id'),
   ])
 
-  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'sales-exceptions', 'purchase-exceptions']
+  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'sales-exceptions', 'purchase-exceptions', 'recon-report']
   const initialTab = validTabs.includes(tab ?? '') ? tab! : 'expenses'
 
   return (
@@ -69,6 +73,7 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       invoices={(invoices ?? []) as any}
       currencyRates={currencyRates ?? []}
       purchaseInvoices={(purchaseInvoices ?? []) as any}
+      paymentLinks={(paymentLinks ?? []) as any}
       initialTab={initialTab as any}
     />
   )

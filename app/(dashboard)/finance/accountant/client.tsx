@@ -3,14 +3,14 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronUp, ChevronDown, Pencil, X, Check, ExternalLink } from 'lucide-react'
+import { ChevronUp, ChevronDown, Pencil, X, Check, ExternalLink, Link2, Search } from 'lucide-react'
 import { BankTransaction, BankOpeningBalance, MonthlyFxRate, BankAccountingCategory } from '@/lib/supabase/types'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-type Tab = 'expenses' | 'income' | 'shareholder' | 'monthly-pl' | 'trial-balance' | 'sales-exceptions' | 'purchase-exceptions'
+type Tab = 'expenses' | 'income' | 'shareholder' | 'monthly-pl' | 'trial-balance' | 'sales-exceptions' | 'purchase-exceptions' | 'recon-report'
 
 type SortDir = 'asc' | 'desc'
 
@@ -41,6 +41,12 @@ type PurchaseInvoice = {
   invoice_url: string | null
 }
 
+type PaymentLink = {
+  id: string
+  purchase_invoice_id: string
+  bank_transaction_id: string
+}
+
 type Props = {
   transactions: BankTransaction[]
   openingBalances: BankOpeningBalance[]
@@ -49,6 +55,7 @@ type Props = {
   invoices: SalesInvoice[]
   currencyRates: CurrencyRate[]
   purchaseInvoices: PurchaseInvoice[]
+  paymentLinks: PaymentLink[]
   initialTab: Tab
 }
 
@@ -141,7 +148,7 @@ const DOCUMENT_STATUSES = ['Available', 'Missing', 'Not Required', 'Review Requi
 
 // ── Main component ───────────────────────────────────────────────────────────
 
-export function AccountantClient({ transactions: initialTransactions, openingBalances: initialOpeningBalances, fxRates, categories, invoices, currencyRates, purchaseInvoices, initialTab }: Props) {
+export function AccountantClient({ transactions: initialTransactions, openingBalances: initialOpeningBalances, fxRates, categories, invoices, currencyRates, purchaseInvoices, paymentLinks: initialPaymentLinks, initialTab }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<Tab>(initialTab)
   const [transactions, setTransactions] = useState<BankTransaction[]>(initialTransactions)
@@ -154,6 +161,16 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
   const [editingOb, setEditingOb] = useState<BankOpeningBalance | null>(null)
   const [obDraft, setObDraft] = useState({ debit_aed: '', credit_aed: '' })
   const [obSaving, setObSaving] = useState(false)
+  const [paymentLinks, setPaymentLinks] = useState<PaymentLink[]>(initialPaymentLinks)
+  const linkedIds = useMemo(() => new Set(paymentLinks.map(l => l.purchase_invoice_id)), [paymentLinks])
+  const [linkModal, setLinkModal] = useState<{ invoiceId: string; invoiceLabel: string } | null>(null)
+  const [linkSearch, setLinkSearch] = useState('')
+  const [selectedTxId, setSelectedTxId] = useState<string | null>(null)
+  const [linkSaving, setLinkSaving] = useState(false)
+  const [showSnapshotModal, setShowSnapshotModal] = useState(false)
+  const [snapshotLabel, setSnapshotLabel] = useState('')
+  const [snapshotSaving, setSnapshotSaving] = useState(false)
+  const [snapshotDone, setSnapshotDone] = useState(false)
 
   function switchTab(t: Tab) {
     setTab(t)
@@ -272,6 +289,8 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
   const purchaseExceptions = useMemo(() => {
     return purchaseInvoices
       .filter(pi => {
+        // Manually linked via payment link
+        if (linkedIds.has(pi.id)) return false
         // Match by document URL
         if (pi.invoice_url && transactions.some(bt => bt.document_url === pi.invoice_url)) return false
         // Match by invoice number in bank notes, reference, or description
@@ -289,7 +308,134 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
         ...pi,
         matchNote: !pi.invoice_url ? 'No document URL set' : 'No matching bank transaction',
       }))
-  }, [purchaseInvoices, transactions])
+  }, [purchaseInvoices, transactions, linkedIds])
+
+  const modalTxs = useMemo(() => {
+    if (!linkModal) return []
+    const q = linkSearch.toLowerCase()
+    return transactions
+      .filter(t => t.debit > 0 && (!q ||
+        t.description.toLowerCase().includes(q) ||
+        (t.notes ?? '').toLowerCase().includes(q) ||
+        String(t.debit).includes(q) ||
+        t.date.includes(q)
+      ))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.sort_order - a.sort_order)
+      .slice(0, 60)
+  }, [transactions, linkModal, linkSearch])
+
+  // ── Reconciliation computed views ─────────────────────────────────────────
+
+  const purchaseRecon = useMemo(() => {
+    const matchedIds = new Set<string>()
+    const txMap = new Map<string, { tx: BankTransaction; entries: Array<{ pi: PurchaseInvoice; method: 'manual' | 'url' | 'notes' }> }>()
+
+    function add(tx: BankTransaction, pi: PurchaseInvoice, method: 'manual' | 'url' | 'notes') {
+      if (!txMap.has(tx.id)) txMap.set(tx.id, { tx, entries: [] })
+      const g = txMap.get(tx.id)!
+      if (!g.entries.some(e => e.pi.id === pi.id)) { g.entries.push({ pi, method }); matchedIds.add(pi.id) }
+    }
+
+    for (const link of paymentLinks) {
+      const tx = transactions.find(t => t.id === link.bank_transaction_id)
+      const pi = purchaseInvoices.find(p => p.id === link.purchase_invoice_id)
+      if (tx && pi) add(tx, pi, 'manual')
+    }
+    for (const pi of purchaseInvoices) {
+      if (!pi.invoice_url) continue
+      const tx = transactions.find(t => t.document_url === pi.invoice_url)
+      if (tx) add(tx, pi, 'url')
+    }
+    for (const pi of purchaseInvoices) {
+      if (!pi.invoice_number) continue
+      const num = pi.invoice_number.toLowerCase()
+      for (const tx of transactions) {
+        if ((tx.notes?.toLowerCase().includes(num)) || (tx.reference?.toLowerCase().includes(num)) || (tx.description?.toLowerCase().includes(num))) add(tx, pi, 'notes')
+      }
+    }
+
+    return {
+      groups: Array.from(txMap.values()).sort((a, b) => b.tx.date.localeCompare(a.tx.date)),
+      unmatched: purchaseInvoices.filter(pi => !matchedIds.has(pi.id)),
+    }
+  }, [purchaseInvoices, transactions, paymentLinks])
+
+  const salesRecon = useMemo(() => {
+    const matchedIds = new Set<string>()
+    const txMap = new Map<string, { tx: BankTransaction; entries: Array<{ inv: SalesInvoice }> }>()
+
+    for (const inv of invoices) {
+      if (inv.status === 'cancelled') continue
+      if (!['invoice', 'credit_note'].includes(inv.document_type ?? '')) continue
+      if ((inv.invoice_number ?? '').startsWith('CN-')) continue
+      for (const tx of transactions) {
+        if (tx.notes?.toLowerCase().includes((inv.invoice_number ?? '').toLowerCase())) {
+          if (!txMap.has(tx.id)) txMap.set(tx.id, { tx, entries: [] })
+          const g = txMap.get(tx.id)!
+          if (!g.entries.some(e => e.inv.id === inv.id)) { g.entries.push({ inv }); matchedIds.add(inv.id) }
+        }
+      }
+    }
+
+    return {
+      groups: Array.from(txMap.values()).sort((a, b) => b.tx.date.localeCompare(a.tx.date)),
+      unmatched: invoices.filter(inv => {
+        if (inv.status === 'cancelled') return false
+        if (!['invoice', 'credit_note'].includes(inv.document_type ?? '')) return false
+        if ((inv.invoice_number ?? '').startsWith('CN-')) return false
+        return !matchedIds.has(inv.id)
+      }),
+    }
+  }, [invoices, transactions])
+
+  async function linkPayment() {
+    if (!linkModal || !selectedTxId) return
+    setLinkSaving(true)
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('purchase_invoice_bank_links')
+      .insert({ purchase_invoice_id: linkModal.invoiceId, bank_transaction_id: selectedTxId })
+      .select('id, purchase_invoice_id, bank_transaction_id')
+      .single()
+    if (!error && data) {
+      setPaymentLinks(prev => [...prev, data as PaymentLink])
+      setLinkModal(null)
+      setSelectedTxId(null)
+      setLinkSearch('')
+    }
+    setLinkSaving(false)
+  }
+
+  async function saveSnapshot() {
+    setSnapshotSaving(true)
+    const supabase = createClient()
+    await supabase.from('reconciliation_snapshots').insert({
+      label: snapshotLabel.trim() || `Reconciliation ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+      data: {
+        generatedAt: new Date().toISOString(),
+        purchaseGroups: purchaseRecon.groups.map(g => ({
+          txDate: g.tx.date, txDescription: g.tx.description, txDebit: g.tx.debit, txCurrency: g.tx.currency,
+          invoices: g.entries.map(e => ({ number: e.pi.invoice_number, supplier: e.pi.supplier, amount: e.pi.gross_amount, currency: e.pi.currency, issueDate: e.pi.issue_date, method: e.method })),
+        })),
+        purchaseUnmatched: purchaseRecon.unmatched.map(pi => ({ number: pi.invoice_number, supplier: pi.supplier, amount: pi.gross_amount, currency: pi.currency, issueDate: pi.issue_date })),
+        salesGroups: salesRecon.groups.map(g => ({
+          txDate: g.tx.date, txDescription: g.tx.description, txCredit: g.tx.credit, txCurrency: g.tx.currency,
+          invoices: g.entries.map(e => ({ number: e.inv.invoice_number, client: e.inv.billed_to_company || e.inv.billed_to_name, amount: invoiceTotal(e.inv), currency: e.inv.currency, issueDate: e.inv.issue_date })),
+        })),
+        salesUnmatched: salesRecon.unmatched.map(inv => ({ number: inv.invoice_number, client: inv.billed_to_company || inv.billed_to_name, amount: invoiceTotal(inv), currency: inv.currency, issueDate: inv.issue_date })),
+        stats: {
+          purchaseMatched: purchaseRecon.groups.reduce((s, g) => s + g.entries.length, 0),
+          purchaseUnmatched: purchaseRecon.unmatched.length,
+          salesMatched: salesRecon.groups.reduce((s, g) => s + g.entries.length, 0),
+          salesUnmatched: salesRecon.unmatched.length,
+        },
+      },
+    })
+    setSnapshotSaving(false)
+    setSnapshotLabel('')
+    setSnapshotDone(true)
+    setTimeout(() => { setShowSnapshotModal(false); setSnapshotDone(false) }, 1800)
+  }
 
   // ── Inline transaction update ─────────────────────────────────────────────
 
@@ -460,6 +606,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
     { key: 'trial-balance', label: 'Trial Balance' },
     { key: 'sales-exceptions', label: 'Sales Exceptions' },
     { key: 'purchase-exceptions', label: 'Purchase Exceptions' },
+    { key: 'recon-report', label: 'Reconciliation Report' },
   ]
 
   return (
@@ -853,7 +1000,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       {tab === 'purchase-exceptions' && (
         <div>
           <p className="text-xs text-gray-400 mb-4">
-            Purchase invoices with no matching bank transaction (including credit card). Matching checks: (1) document URL on the bank transaction matches the invoice URL, or (2) invoice number appears in the bank transaction notes, reference, or description.
+            Purchase invoices with no matching bank transaction. Matching checks: (1) document URL matches, (2) invoice number appears in bank notes/reference/description, or (3) manually linked via "Link payment".
           </p>
           {purchaseExceptions.length === 0 ? (
             <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-10 text-center">
@@ -861,7 +1008,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             </div>
           ) : (
             <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-              <table className="w-full text-sm min-w-[900px]">
+              <table className="w-full text-sm min-w-[1000px]">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50">
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Invoice #</th>
@@ -872,12 +1019,13 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Issue Date</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Note</th>
-                    <th className="px-4 py-3 w-8" />
+                    <th className="px-4 py-3 w-32" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {purchaseExceptions.map(pi => {
                     const aed = (pi.gross_amount ?? 0) * rateToAed(pi.currency, currencyRates)
+                    const label = [pi.invoice_number, pi.supplier].filter(Boolean).join(' · ')
                     return (
                       <tr key={pi.id} className={cn('hover:bg-amber-50/30 group', !pi.invoice_url && 'bg-orange-50/20')}>
                         <td className="px-4 py-2.5 font-mono text-xs text-gray-700">{pi.invoice_number ?? '—'}</td>
@@ -902,9 +1050,17 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                         </td>
                         <td className="px-4 py-2.5 text-xs text-gray-400 italic">{pi.matchNote}</td>
                         <td className="px-4 py-2.5">
-                          <Link href={`/finance/purchase/${pi.id}`} className="opacity-0 group-hover:opacity-100 text-blue-500 hover:text-blue-700 transition-all" title="Open invoice">
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </Link>
+                          <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                            <button
+                              onClick={() => { setLinkModal({ invoiceId: pi.id, invoiceLabel: label }); setSelectedTxId(null); setLinkSearch('') }}
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-gray-900 text-white hover:bg-gray-700 whitespace-nowrap"
+                            >
+                              <Link2 className="w-3 h-3" /> Link payment
+                            </button>
+                            <Link href={`/finance/purchase/${pi.id}`} className="text-blue-500 hover:text-blue-700" title="Open invoice">
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
                         </td>
                       </tr>
                     )
@@ -921,6 +1077,360 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ── Reconciliation Report ────────────────────────────────────────────── */}
+      {tab === 'recon-report' && (() => {
+        const pMatched = purchaseRecon.groups.reduce((s, g) => s + g.entries.length, 0)
+        const sMatched = salesRecon.groups.reduce((s, g) => s + g.entries.length, 0)
+
+        function MethodBadge({ method }: { method: 'manual' | 'url' | 'notes' }) {
+          const cls = { manual: 'bg-purple-50 text-purple-700', url: 'bg-blue-50 text-blue-700', notes: 'bg-green-50 text-green-700' }
+          const lbl = { manual: 'Manual link', url: 'Doc URL match', notes: 'Notes match' }
+          return <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0', cls[method])}>{lbl[method]}</span>
+        }
+
+        return (
+          <div>
+            {/* Print styles */}
+            <style>{`@media print{.no-print{display:none!important}.print-header{display:block!important}@page{margin:1.5cm}}`}</style>
+
+            {/* Controls */}
+            <div className="no-print flex items-start justify-between mb-5">
+              <div>
+                <p className="text-xs text-gray-400">Live view — computed from current bank and invoice data. Save a snapshot to freeze the state for audit purposes.</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 ml-4">
+                <button
+                  onClick={() => { setShowSnapshotModal(true); setSnapshotDone(false) }}
+                  className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
+                >
+                  Save snapshot
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="px-3 py-1.5 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700"
+                >
+                  Print / Export PDF
+                </button>
+              </div>
+            </div>
+
+            {/* Stats */}
+            <div className="no-print grid grid-cols-4 gap-3 mb-6">
+              {[
+                { label: 'Purchase invoices matched', value: pMatched, color: 'text-gray-900' },
+                { label: 'Purchase invoices unmatched', value: purchaseRecon.unmatched.length, color: purchaseRecon.unmatched.length > 0 ? 'text-amber-700' : 'text-gray-900' },
+                { label: 'Sales invoices matched', value: sMatched, color: 'text-gray-900' },
+                { label: 'Sales invoices unmatched', value: salesRecon.unmatched.length, color: salesRecon.unmatched.length > 0 ? 'text-amber-700' : 'text-gray-900' },
+              ].map(({ label, value, color }) => (
+                <div key={label} className="bg-white border border-gray-200 rounded-xl px-4 py-3">
+                  <p className="text-xs text-gray-400 mb-0.5">{label}</p>
+                  <p className={cn('text-2xl font-semibold tabular-nums', color)}>{value}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Print header (hidden on screen) */}
+            <div className="hidden print-header mb-6">
+              <p className="text-lg font-semibold">MORECREATIVE FZCO — Invoice Reconciliation Schedule</p>
+              <p className="text-sm text-gray-500">Generated {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            </div>
+
+            {/* ── Purchase reconciliation ── */}
+            <section className="mb-8">
+              <div className="flex items-center gap-3 mb-3">
+                <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Purchase Invoice Reconciliation</h2>
+                <span className="text-xs text-gray-400">{pMatched} matched · {purchaseRecon.unmatched.length} unmatched</span>
+              </div>
+
+              {purchaseRecon.groups.length === 0 && purchaseRecon.unmatched.length === 0 ? (
+                <p className="text-sm text-gray-400">No purchase invoices found.</p>
+              ) : (
+                <div className="space-y-2">
+                  {purchaseRecon.groups.map(group => (
+                    <div key={group.tx.id} className="rounded-xl border border-gray-200 overflow-hidden">
+                      <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-200">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs text-gray-400 whitespace-nowrap font-mono">{fmtDate(group.tx.date)}</span>
+                          <span className="text-sm font-medium text-gray-800 truncate">{group.tx.description}</span>
+                          {group.tx.notes && <span className="text-xs text-gray-400 italic truncate hidden sm:block">{group.tx.notes}</span>}
+                          <span className={cn('text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0', group.tx.account_type === 'credit_card' ? 'bg-purple-50 text-purple-700' : 'bg-gray-100 text-gray-500')}>
+                            {group.tx.account_type === 'credit_card' ? 'Credit Card' : group.tx.currency}
+                          </span>
+                        </div>
+                        <span className="text-sm font-semibold text-red-700 whitespace-nowrap ml-4 tabular-nums">
+                          {group.tx.currency} {group.tx.debit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <table className="w-full text-sm">
+                        <tbody className="divide-y divide-gray-50">
+                          {group.entries.map(({ pi, method }) => (
+                            <tr key={pi.id} className="hover:bg-gray-50/50">
+                              <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{pi.invoice_number ?? '—'}</td>
+                              <td className="px-4 py-2 text-gray-700">{pi.supplier ?? '—'}</td>
+                              <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">
+                                {fmtAmount(pi.currency, pi.gross_amount)}
+                              </td>
+                              <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(pi.issue_date)}</td>
+                              <td className="px-4 py-2 text-right">
+                                <MethodBadge method={method} />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))}
+
+                  {purchaseRecon.unmatched.length > 0 && (
+                    <div className="rounded-xl border border-amber-200 overflow-hidden">
+                      <div className="bg-amber-50 px-4 py-2.5 border-b border-amber-200">
+                        <span className="text-sm font-semibold text-amber-800">Unmatched Purchase Invoices ({purchaseRecon.unmatched.length})</span>
+                        <span className="ml-2 text-xs text-amber-600">No corresponding bank transaction found</span>
+                      </div>
+                      <table className="w-full text-sm">
+                        <tbody className="divide-y divide-amber-50">
+                          {purchaseRecon.unmatched.map(pi => (
+                            <tr key={pi.id} className="hover:bg-amber-50/30">
+                              <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{pi.invoice_number ?? '—'}</td>
+                              <td className="px-4 py-2 text-gray-700">{pi.supplier ?? '—'}</td>
+                              <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(pi.currency, pi.gross_amount)}</td>
+                              <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(pi.issue_date)}</td>
+                              <td className="px-4 py-2 text-right">
+                                <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-medium', {
+                                  'bg-amber-50 text-amber-700': pi.status === 'pending',
+                                  'bg-blue-50 text-blue-700': pi.status === 'partial',
+                                  'bg-green-50 text-green-700': pi.status === 'paid',
+                                  'bg-gray-100 text-gray-600': !pi.status,
+                                })}>{pi.status ?? '—'}</span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* ── Sales reconciliation ── */}
+            <section>
+              <div className="flex items-center gap-3 mb-3">
+                <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Sales Invoice Reconciliation</h2>
+                <span className="text-xs text-gray-400">{sMatched} matched · {salesRecon.unmatched.length} unmatched</span>
+              </div>
+
+              {salesRecon.groups.length === 0 && salesRecon.unmatched.length === 0 ? (
+                <p className="text-sm text-gray-400">No sales invoices found.</p>
+              ) : (
+                <div className="space-y-2">
+                  {salesRecon.groups.map(group => (
+                    <div key={group.tx.id} className="rounded-xl border border-gray-200 overflow-hidden">
+                      <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-200">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs text-gray-400 whitespace-nowrap font-mono">{fmtDate(group.tx.date)}</span>
+                          <span className="text-sm font-medium text-gray-800 truncate">{group.tx.description}</span>
+                          {group.tx.notes && <span className="text-xs text-gray-400 italic truncate hidden sm:block">{group.tx.notes}</span>}
+                        </div>
+                        <span className="text-sm font-semibold text-green-700 whitespace-nowrap ml-4 tabular-nums">
+                          {group.tx.currency} {group.tx.credit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <table className="w-full text-sm">
+                        <tbody className="divide-y divide-gray-50">
+                          {group.entries.map(({ inv }) => {
+                            const total = invoiceTotal(inv)
+                            return (
+                              <tr key={inv.id} className="hover:bg-gray-50/50">
+                                <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{inv.invoice_number}</td>
+                                <td className="px-4 py-2 text-gray-700">{inv.billed_to_company || inv.billed_to_name || '—'}</td>
+                                <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">
+                                  {fmtAmount(inv.currency, total)}
+                                </td>
+                                <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
+                                <td className="px-4 py-2 text-right">
+                                  <MethodBadge method="notes" />
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))}
+
+                  {salesRecon.unmatched.length > 0 && (
+                    <div className="rounded-xl border border-amber-200 overflow-hidden">
+                      <div className="bg-amber-50 px-4 py-2.5 border-b border-amber-200">
+                        <span className="text-sm font-semibold text-amber-800">Unmatched Sales Invoices ({salesRecon.unmatched.length})</span>
+                        <span className="ml-2 text-xs text-amber-600">No bank receipt found containing this invoice number</span>
+                      </div>
+                      <table className="w-full text-sm">
+                        <tbody className="divide-y divide-amber-50">
+                          {salesRecon.unmatched.map(inv => {
+                            const total = invoiceTotal(inv)
+                            return (
+                              <tr key={inv.id} className="hover:bg-amber-50/30">
+                                <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{inv.invoice_number}</td>
+                                <td className="px-4 py-2 text-gray-700">{inv.billed_to_company || inv.billed_to_name || '—'}</td>
+                                <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(inv.currency, total)}</td>
+                                <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
+                                <td className="px-4 py-2 text-right">
+                                  <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-medium', {
+                                    'bg-blue-50 text-blue-700': inv.status === 'sent',
+                                    'bg-amber-50 text-amber-700': inv.status === 'partial',
+                                    'bg-green-50 text-green-700': inv.status === 'received',
+                                    'bg-gray-100 text-gray-600': inv.status === 'draft' || !inv.status,
+                                  })}>{inv.status ?? 'draft'}</span>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        )
+      })()}
+
+      {/* ── Snapshot modal ────────────────────────────────────────────────────── */}
+      {showSnapshotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowSnapshotModal(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
+            {snapshotDone ? (
+              <div className="text-center py-2">
+                <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
+                  <Check className="w-5 h-5 text-green-600" />
+                </div>
+                <p className="text-sm font-medium text-gray-900">Snapshot saved</p>
+                <p className="text-xs text-gray-400 mt-1">The reconciliation state has been frozen and stored.</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Save reconciliation snapshot</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Freezes the current match state for audit purposes.</p>
+                  </div>
+                  <button onClick={() => setShowSnapshotModal(false)} className="text-gray-400 hover:text-gray-600 ml-3">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <label className="block text-xs font-medium text-gray-600 mb-1.5">Label</label>
+                <input
+                  autoFocus
+                  type="text"
+                  value={snapshotLabel}
+                  onChange={e => setSnapshotLabel(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && saveSnapshot()}
+                  placeholder={`Reconciliation ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-400 mb-4"
+                />
+                <div className="bg-gray-50 rounded-lg px-3 py-2 text-xs text-gray-500 mb-4 space-y-0.5">
+                  <p>{purchaseRecon.groups.reduce((s, g) => s + g.entries.length, 0)} purchase invoices matched · {purchaseRecon.unmatched.length} unmatched</p>
+                  <p>{salesRecon.groups.reduce((s, g) => s + g.entries.length, 0)} sales invoices matched · {salesRecon.unmatched.length} unmatched</p>
+                </div>
+                <div className="flex gap-2 justify-end">
+                  <button onClick={() => setShowSnapshotModal(false)} className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Cancel</button>
+                  <button onClick={saveSnapshot} disabled={snapshotSaving} className="px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">
+                    {snapshotSaving ? 'Saving…' : 'Save snapshot'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Link Payment Modal ────────────────────────────────────────────────── */}
+      {linkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setLinkModal(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+            {/* Header */}
+            <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-gray-100">
+              <div>
+                <p className="text-sm font-semibold text-gray-900">Link bank payment</p>
+                <p className="text-xs text-gray-500 mt-0.5 font-mono">{linkModal.invoiceLabel}</p>
+              </div>
+              <button onClick={() => setLinkModal(null)} className="text-gray-400 hover:text-gray-600 ml-4 mt-0.5">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Search */}
+            <div className="px-5 py-3 border-b border-gray-100">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                <input
+                  autoFocus
+                  type="text"
+                  placeholder="Search by description, amount or date…"
+                  value={linkSearch}
+                  onChange={e => setLinkSearch(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400"
+                />
+              </div>
+            </div>
+
+            {/* Transaction list */}
+            <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
+              {modalTxs.length === 0 ? (
+                <p className="px-5 py-6 text-sm text-gray-400 text-center">No matching transactions found.</p>
+              ) : modalTxs.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setSelectedTxId(t.id === selectedTxId ? null : t.id)}
+                  className={cn(
+                    'w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4',
+                    selectedTxId === t.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50'
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className={cn('text-sm font-medium truncate', selectedTxId === t.id ? 'text-white' : 'text-gray-800')}>{t.description}</p>
+                    <p className={cn('text-xs mt-0.5', selectedTxId === t.id ? 'text-gray-300' : 'text-gray-400')}>
+                      {fmtDate(t.date)}
+                      {t.notes && <span className="ml-2 italic">{t.notes}</span>}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={cn('text-sm font-semibold tabular-nums', selectedTxId === t.id ? 'text-white' : 'text-red-700')}>
+                      {t.currency} {t.debit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    </p>
+                    <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedTxId === t.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>
+                      {t.account_type === 'credit_card' ? 'CC' : t.currency}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+              <p className="text-xs text-gray-400">
+                {selectedTxId ? '1 transaction selected' : 'Select a bank transaction above'}
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => setLinkModal(null)} className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">
+                  Cancel
+                </button>
+                <button
+                  onClick={linkPayment}
+                  disabled={!selectedTxId || linkSaving}
+                  className="px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  {linkSaving ? 'Saving…' : 'Link & clear exception'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
