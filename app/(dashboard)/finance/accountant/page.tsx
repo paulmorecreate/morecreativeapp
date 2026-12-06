@@ -24,10 +24,6 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
     { data: openingBalances },
     { data: fxRates },
     { data: categories },
-    { data: invoices },
-    { data: currencyRates },
-    { data: purchaseInvoices },
-    { data: paymentLinks },
   ] = await Promise.all([
     supabase
       .from('bank_transactions')
@@ -47,21 +43,9 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       .from('bank_accounting_categories')
       .select('*')
       .order('name'),
-    supabase
-      .from('invoices')
-      .select('id, invoice_number, billed_to_company, billed_to_name, currency, amount_paid, issue_date, status, document_type, apply_vat, line_items:invoice_line_items(rate, qty)')
-      .order('issue_date', { ascending: false }),
-    supabase.from('currency_rates').select('*'),
-    supabase
-      .from('purchase_invoices')
-      .select('id, invoice_number, supplier, currency, gross_amount, issue_date, status, invoice_url')
-      .order('issue_date', { ascending: false }),
-    supabase
-      .from('purchase_invoice_bank_links')
-      .select('id, purchase_invoice_id, bank_transaction_id'),
   ])
 
-  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'sales-exceptions', 'purchase-exceptions', 'large-exceptions', 'recon-report']
+  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance']
   const initialTab = validTabs.includes(tab ?? '') ? tab! : 'expenses'
 
   return (
@@ -70,10 +54,6 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       openingBalances={openingBalances ?? []}
       fxRates={fxRates ?? []}
       categories={categories ?? []}
-      invoices={(invoices ?? []) as any}
-      currencyRates={currencyRates ?? []}
-      purchaseInvoices={(purchaseInvoices ?? []) as any}
-      paymentLinks={(paymentLinks ?? []) as any}
       initialTab={initialTab as any}
     />
   )

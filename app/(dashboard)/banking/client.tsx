@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Upload, CheckCircle, AlertCircle, ChevronUp, ChevronDown, Pencil, X, Check, Trash2, Sparkles, ExternalLink } from 'lucide-react'
+import { Upload, CheckCircle, AlertCircle, ChevronUp, ChevronDown, Pencil, X, Check, Trash2, Sparkles, ExternalLink, Download } from 'lucide-react'
 import { BankTransaction, BankOpeningBalance, MonthlyFxRate, BankCategorisationRule, BankAccountingCategory } from '@/lib/supabase/types'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
@@ -264,6 +264,7 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
   const [newRuleSaving, setNewRuleSaving] = useState(false)
 
   // Upload state
+  const [exporting, setExporting] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadResult, setUploadResult] = useState<Record<string, unknown> | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -1008,16 +1009,93 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
     )
   }
 
+  // ── Export ─────────────────────────────────────────────────────────────────
+
+  async function exportToExcel() {
+    setExporting(true)
+    const XLSX = await import('xlsx')
+    const wb = XLSX.utils.book_new()
+    const dateStamp = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+    const headers = [
+      'Date', 'Value Date', 'Currency', 'Account Number', 'Account Type',
+      'Reference', 'Description', 'Debit', 'Credit', 'Balance',
+      'FX Rate to AED', 'AED Equivalent', 'Transaction Type',
+      'Accounting Category', 'Document Required', 'Document Status', 'Notes',
+    ]
+
+    const colWidths = [
+      { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 20 }, { wch: 14 },
+      { wch: 24 }, { wch: 44 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+      { wch: 14 }, { wch: 16 }, { wch: 24 },
+      { wch: 36 }, { wch: 32 }, { wch: 20 }, { wch: 36 },
+    ]
+
+    const toRow = (t: BankTransaction): (string | number | null)[] => [
+      t.date,
+      t.value_date ?? '',
+      t.currency,
+      t.account_number ?? '',
+      t.account_type === 'credit_card' ? 'Credit Card' : 'Bank',
+      t.reference ?? '',
+      t.description,
+      t.debit || '',
+      t.credit || '',
+      t.balance ?? '',
+      t.fx_rate_to_aed ?? 1,
+      t.aed_equivalent ?? '',
+      t.transaction_type ?? '',
+      t.accounting_category ?? '',
+      t.document_required ?? '',
+      t.document_status ?? '',
+      t.notes ?? '',
+    ]
+
+    const sorted = [...transactions].sort((a, b) => a.date.localeCompare(b.date) || a.sort_order - b.sort_order)
+
+    const addSheet = (rows: BankTransaction[], name: string) => {
+      const data = [[`MORECREATIVE FZCO — ${name}`], [`Generated: ${dateStamp}`], [], headers, ...rows.map(toRow)]
+      const ws = XLSX.utils.aoa_to_sheet(data)
+      ws['!cols'] = colWidths
+      XLSX.utils.book_append_sheet(wb, ws, name)
+    }
+
+    addSheet(sorted.filter(t => t.currency === 'AED' && t.account_type !== 'credit_card'), 'AED Transactions')
+    addSheet(sorted.filter(t => t.currency !== 'AED' && t.account_type !== 'credit_card'), 'EUR Transactions')
+    addSheet(sorted.filter(t => t.account_type === 'credit_card'), 'Credit Card')
+    addSheet(sorted, 'All Transactions')
+
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `Banking_Export_${new Date().toISOString().slice(0, 10)}.xlsx`
+    a.click()
+    URL.revokeObjectURL(url)
+    setExporting(false)
+  }
+
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
       {/* Header */}
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold text-gray-900">Banking</h1>
-        <p className="text-sm text-gray-400 mt-0.5">
-          {transactions.length} transactions · {accounts.length > 0 ? accounts.join(' · ') : 'No accounts yet'}
-        </p>
+      <div className="flex items-start justify-between mb-5">
+        <div>
+          <h1 className="text-xl font-semibold text-gray-900">Banking</h1>
+          <p className="text-sm text-gray-400 mt-0.5">
+            {transactions.length} transactions · {accounts.length > 0 ? accounts.join(' · ') : 'No accounts yet'}
+          </p>
+        </div>
+        <button
+          onClick={exportToExcel}
+          disabled={exporting || transactions.length === 0}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        >
+          <Download className="w-4 h-4" />
+          {exporting ? 'Exporting…' : 'Export Excel'}
+        </button>
       </div>
 
       {/* Tab switcher */}
@@ -1510,42 +1588,27 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
             </div>
           ) : (
             <div>
-              {/* Outstanding balance summary */}
+              {/* Credit card statement summary */}
               {(() => {
-                const ccObs = openingBalances.filter(b => b.is_credit_card)
-                const obOwed = ccObs.reduce((s, b) => s + b.debit_aed - b.credit_aed, 0)
-                const txNet = transactions
-                  .filter(t => t.account_type === 'credit_card')
-                  .reduce((s, t) => s + (t.aed_equivalent ?? 0), 0)
-                // On CC: purchases are debits (aed_equivalent negative), payments are credits (positive)
-                // Amount owed = opening owed - net movements (since payments are positive aed_equivalent)
-                const totalOwed = obOwed - txNet
-                const availableBalance = CC_LIMIT_AED - Math.abs(totalOwed)
+                const ccOb = openingBalances.find(b => b.is_credit_card)
+                const ccTx = transactions.filter(t => t.account_type === 'credit_card')
+                const totalDebits = ccTx.filter(t => t.debit > 0).reduce((s, t) => s + t.debit, 0)
+                const totalCredits = ccTx.filter(t => t.credit > 0).reduce((s, t) => s + t.credit, 0)
+                const currentBalance = ccOb ? ccOb.debit_aed : totalDebits - totalCredits
+                const minAmountDue = currentBalance * 0.05
                 return (
-                  <div className="grid grid-cols-4 gap-3 mb-5">
-                    <div className="bg-orange-50 border border-orange-100 rounded-xl px-5 py-3.5">
-                      <p className="text-xs font-medium text-orange-600 mb-0.5">Outstanding Balance</p>
-                      <p className="text-lg font-semibold text-orange-800">AED {Math.abs(totalOwed).toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
-                      <p className="text-xs text-orange-500 mt-0.5">Total owed on card</p>
-                    </div>
-                    <div className={cn('border rounded-xl px-5 py-3.5', availableBalance >= 0 ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100')}>
-                      <p className={cn('text-xs font-medium mb-0.5', availableBalance >= 0 ? 'text-green-600' : 'text-red-600')}>Available Balance</p>
-                      <p className={cn('text-lg font-semibold', availableBalance >= 0 ? 'text-green-800' : 'text-red-800')}>AED {Math.abs(availableBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
-                      <p className={cn('text-xs mt-0.5', availableBalance >= 0 ? 'text-green-500' : 'text-red-500')}>of AED {CC_LIMIT_AED.toLocaleString()} limit</p>
+                  <div className="grid grid-cols-3 gap-3 mb-5">
+                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+                      <p className="text-xs font-medium text-gray-500 mb-0.5">Current Balance (AED)</p>
+                      <p className="text-lg font-semibold text-gray-900">AED {currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
-                      <p className="text-xs font-medium text-gray-500 mb-0.5">Total Spend</p>
-                      <p className="text-lg font-semibold text-gray-900">
-                        AED {transactions.filter(t => t.account_type === 'credit_card' && t.debit > 0).reduce((s, t) => s + (t.aed_equivalent != null ? Math.abs(t.aed_equivalent) : t.debit), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-0.5">All purchases</p>
+                      <p className="text-xs font-medium text-gray-500 mb-0.5">Minimum Amount Due (AED)</p>
+                      <p className="text-lg font-semibold text-gray-900">AED {minAmountDue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
-                      <p className="text-xs font-medium text-gray-500 mb-0.5">Total Payments</p>
-                      <p className="text-lg font-semibold text-green-700">
-                        AED {transactions.filter(t => t.account_type === 'credit_card' && t.credit > 0).reduce((s, t) => s + (t.aed_equivalent != null ? t.aed_equivalent : t.credit), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-0.5">Bank clearance payments</p>
+                      <p className="text-xs font-medium text-gray-500 mb-0.5">Credit Limit in AED</p>
+                      <p className="text-lg font-semibold text-gray-900">AED {CC_LIMIT_AED.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                   </div>
                 )
@@ -1761,7 +1824,7 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
                     {tbYear === 2025 ? 'Year-End Balances – 31 Dec 2025' : 'Opening Balances – 1 Jan 2026'}
                   </td>
                 </tr>
-                {openingBalances.map(ob => (
+                {openingBalances.filter(ob => !ob.is_credit_card).map(ob => (
                   <tr key={ob.id} className="hover:bg-gray-50 group">
                     {editingOb?.id === ob.id ? (
                       <>
@@ -1880,14 +1943,14 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
                   <td className="px-5 py-3 text-sm font-semibold text-gray-900">Totals</td>
                   <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-gray-300">
                     {(() => {
-                      const obDebit = (tbYear === 2025 || tbYear === 2026) ? openingBalances.reduce((s, b) => s + b.debit_aed, 0) : 0
+                      const obDebit = (tbYear === 2025 || tbYear === 2026) ? openingBalances.filter(b => !b.is_credit_card).reduce((s, b) => s + b.debit_aed, 0) : 0
                       const expDebit = Array.from(trialBalance.expenseMap.values()).reduce((s, v) => s + v.debit, 0)
                       return (obDebit + expDebit + trialBalance.shareholderDebit).toLocaleString('en-US', { minimumFractionDigits: 2 })
                     })()}
                   </td>
                   <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-gray-300">
                     {(() => {
-                      const obCredit = (tbYear === 2025 || tbYear === 2026) ? openingBalances.reduce((s, b) => s + b.credit_aed, 0) : 0
+                      const obCredit = (tbYear === 2025 || tbYear === 2026) ? openingBalances.filter(b => !b.is_credit_card).reduce((s, b) => s + b.credit_aed, 0) : 0
                       const expCredit = Array.from(trialBalance.expenseMap.values()).reduce((s, v) => s + v.credit, 0)
                       return (obCredit + expCredit + trialBalance.incomeCredit + trialBalance.shareholderCredit).toLocaleString('en-US', { minimumFractionDigits: 2 })
                     })()}

@@ -375,6 +375,25 @@ export async function POST(req: NextRequest) {
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+      // Store the statement closing balance so the UI can display it directly
+      if (closingBalance != null) {
+        const { data: existingCcOb } = await supabase
+          .from('bank_opening_balances')
+          .select('id')
+          .eq('is_credit_card', true)
+          .single()
+        if (existingCcOb) {
+          await supabase
+            .from('bank_opening_balances')
+            .update({ debit_aed: closingBalance, updated_at: now2 })
+            .eq('id', existingCcOb.id)
+        } else {
+          await supabase
+            .from('bank_opening_balances')
+            .insert({ account_name: 'CC Statement Balance', debit_aed: closingBalance, credit_aed: 0, sort_order: 999, is_credit_card: true })
+        }
+      }
+
       const importedDebits = toInsertFiltered.reduce((s, r) => s + (r.debit as number), 0)
       const importedCredits = toInsertFiltered.reduce((s, r) => s + (r.credit as number), 0)
 

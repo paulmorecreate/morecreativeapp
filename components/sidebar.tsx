@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Users, Briefcase, Calendar, Settings, LogOut, Scissors, Camera, Building2, Users2, Receipt, Handshake, CalendarDays, ChevronsLeft, ChevronsRight, Landmark, FileSignature, Search, Video, PieChart, BookOpen, ChevronDown } from 'lucide-react'
+import { LayoutDashboard, Users, Briefcase, Calendar, Settings, LogOut, Scissors, Camera, Building2, Users2, Receipt, Handshake, CalendarDays, ChevronsLeft, ChevronsRight, Landmark, FileSignature, Search, Video, PieChart, BookOpen, ChevronDown, AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 import { UserRole } from '@/lib/supabase/types'
@@ -156,6 +156,7 @@ export function Sidebar({ onClose, collapsed = false, onToggle, onSearch }: Prop
                 <NavLink href="/finance" label="Income / Expenses" icon={Receipt} />
                 <NavLink href="/banking" label="Banking" icon={Landmark} />
                 <NavLink href="/finance/accountant" label="Accountant" icon={BookOpen} />
+                <NavLink href="/finance/exceptions" label="Exceptions" icon={AlertTriangle} />
               </>
             ) : (
               <div>
@@ -173,9 +174,10 @@ export function Sidebar({ onClose, collapsed = false, onToggle, onSearch }: Prop
                 {financeOpen && (
                   <div className="mt-0.5 mb-0.5 space-y-0.5">
                     {[
-                      { href: '/finance', label: 'Income / Expenses', icon: Receipt, active: pathname === '/finance' || (pathname.startsWith('/finance/') && !pathname.startsWith('/finance/accountant')) },
+                      { href: '/finance', label: 'Income / Expenses', icon: Receipt, active: pathname === '/finance' || (pathname.startsWith('/finance/') && !pathname.startsWith('/finance/accountant') && !pathname.startsWith('/finance/exceptions')) },
                       { href: '/banking', label: 'Banking', icon: Landmark, active: pathname === '/banking' || pathname.startsWith('/banking/') },
                       { href: '/finance/accountant', label: 'Accountant', icon: BookOpen, active: pathname.startsWith('/finance/accountant') },
+                      { href: '/finance/exceptions', label: 'Exceptions', icon: AlertTriangle, active: pathname.startsWith('/finance/exceptions') },
                     ].map(({ href, label, icon: Icon, active }) => (
                       <Link
                         key={href}
