@@ -265,6 +265,9 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
 
   // Upload state
   const [exporting, setExporting] = useState(false)
+  const [selectedTxIds, setSelectedTxIds] = useState<Set<string>>(new Set())
+  const [bulkCategory, setBulkCategory] = useState('')
+  const [bulkApplying, setBulkApplying] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadResult, setUploadResult] = useState<Record<string, unknown> | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -302,6 +305,7 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
 
   function switchTab(t: Tab) {
     setTab(t)
+    setSelectedTxIds(new Set())
     router.replace(`/banking?tab=${t}`)
   }
 
@@ -826,6 +830,14 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
             <table className="w-full text-xs min-w-[900px]">
               <thead>
                 <tr className="border-b border-gray-100">
+                  <th className="pl-3 pr-1 py-2.5 w-8" onClick={e => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      className="rounded border-gray-300 text-gray-700 cursor-pointer"
+                      checked={rows.length > 0 && rows.every(r => selectedTxIds.has(r.id))}
+                      onChange={() => toggleSelectAll(rows)}
+                    />
+                  </th>
                   <th className="px-3 py-2.5 text-left font-semibold text-gray-500 cursor-pointer whitespace-nowrap" onClick={() => toggleSort('date')}>
                     Date <SortIcon col="date" />
                   </th>
@@ -868,7 +880,8 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
               <tbody className="divide-y divide-gray-50">
                 {rows.map((t, i) => {
                   const isExpanded = expandedTxId === t.id
-                  const colSpan = 7 + (showBalance ? 1 : 0) + (showAedEquiv ? 1 : 0) + (showAedBalance ? 1 : 0)
+                  const isSelected = selectedTxIds.has(t.id)
+                  const colSpan = 8 + (showBalance ? 1 : 0) + (showAedEquiv ? 1 : 0) + (showAedBalance ? 1 : 0)
                   const prevAccount = i > 0 ? rows[i - 1].account_number : null
                   const showBankDivider = prevAccount !== null && prevAccount !== t.account_number
                   const bankLabel = (acct: string) => acct === '019101880984' ? 'Mashreq Bank' : `ADCB Bank`
@@ -889,8 +902,16 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
                   )}
                   <tr
                     onClick={() => setExpandedTxId(isExpanded ? null : t.id)}
-                    className={cn('transition-colors cursor-pointer', !t.accounting_category ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
+                    className={cn('transition-colors cursor-pointer', isSelected ? 'bg-blue-50 hover:bg-blue-100' : !t.accounting_category ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
                   >
+                    <td className="pl-3 pr-1 py-2" onClick={e => toggleSelect(t.id, e)}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {}}
+                        className="rounded border-gray-300 text-gray-700 cursor-pointer"
+                      />
+                    </td>
                     <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{fmtDate(t.date)}</td>
                     <td className="px-3 py-2 text-gray-400 whitespace-nowrap">
                       <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.currency === 'EUR' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')}>
@@ -1007,6 +1028,43 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
         )}
       </div>
     )
+  }
+
+  // ── Bulk selection ─────────────────────────────────────────────────────────
+
+  function toggleSelect(id: string, e: React.MouseEvent) {
+    e.stopPropagation()
+    setSelectedTxIds(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleSelectAll(rows: BankTransaction[]) {
+    const allSelected = rows.length > 0 && rows.every(r => selectedTxIds.has(r.id))
+    setSelectedTxIds(prev => {
+      const next = new Set(prev)
+      if (allSelected) rows.forEach(r => next.delete(r.id))
+      else rows.forEach(r => next.add(r.id))
+      return next
+    })
+  }
+
+  async function applyBulkCategory() {
+    if (!bulkCategory || selectedTxIds.size === 0) return
+    setBulkApplying(true)
+    const ids = Array.from(selectedTxIds)
+    const supabase = createClient()
+    await supabase
+      .from('bank_transactions')
+      .update({ accounting_category: bulkCategory, updated_at: new Date().toISOString() })
+      .in('id', ids)
+    setTransactions(prev => prev.map(t => ids.includes(t.id) ? { ...t, accounting_category: bulkCategory } : t))
+    setSelectedTxIds(new Set())
+    setBulkCategory('')
+    setBulkApplying(false)
   }
 
   // ── Export ─────────────────────────────────────────────────────────────────
@@ -2004,6 +2062,35 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ── Bulk category action bar ──────────────────────────────────────────── */}
+      {selectedTxIds.size > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-gray-900 text-white rounded-2xl px-5 py-3 shadow-xl">
+          <span className="text-sm font-medium whitespace-nowrap">{selectedTxIds.size} selected</span>
+          <div className="w-px h-5 bg-white/20" />
+          <select
+            value={bulkCategory}
+            onChange={e => setBulkCategory(e.target.value)}
+            className="text-sm bg-white/10 border border-white/20 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-white/50 min-w-[200px]"
+          >
+            <option value="">Set category…</option>
+            {categoryNames.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <button
+            onClick={applyBulkCategory}
+            disabled={!bulkCategory || bulkApplying}
+            className="px-4 py-1.5 bg-white text-gray-900 rounded-lg text-sm font-semibold hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            {bulkApplying ? 'Applying…' : 'Apply'}
+          </button>
+          <button
+            onClick={() => { setSelectedTxIds(new Set()); setBulkCategory('') }}
+            className="text-white/60 hover:text-white text-sm transition-colors"
+          >
+            Clear
+          </button>
         </div>
       )}
     </div>
