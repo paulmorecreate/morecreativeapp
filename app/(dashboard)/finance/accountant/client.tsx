@@ -364,26 +364,20 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
   const currentQuarterKey = getQuarterKey(new Date().toISOString().slice(0, 10))
 
-  const VAT_EXEMPT_CATEGORIES = new Set([
-    'Salaries and wages', 'Bank charges', 'Licences & Government Fees',
-    'Cash Out', 'Own-account transfer',
-  ])
-
   const vatByQuarter = useMemo(() => {
     type OutputLine = { invoiceNumber: string; billedTo: string; currency: string; subtotal: number; vatAed: number; date: string | null }
     type InputLine  = { invoiceNumber: string; supplier: string; currency: string; netAmount: number; vatAed: number; date: string | null }
-    type Entry = { outputVat: number; inputVat: number; outputLines: OutputLine[]; inputLines: InputLine[]; isEstimate: boolean }
+    type Entry = { outputVat: number; inputVat: number; outputLines: OutputLine[]; inputLines: InputLine[] }
     const map = new Map<string, Entry>()
 
-    // ── Registered periods (Q4 2026+): invoice-based ──────────────────────────
     for (const inv of invoices) {
       if (inv.status === 'cancelled') continue
       if (!inv.apply_vat) continue
       const key = getQuarterKey(inv.issue_date)
-      if (!key || key < VAT_FIRST_PERIOD) continue
+      if (!key) continue
       const subtotal = (inv.line_items ?? []).reduce((s, l) => s + l.rate * l.qty, 0)
       const vatAed = subtotal * 0.05 * rateToAed(inv.currency)
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [], isEstimate: false }
+      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
       entry.outputVat += vatAed
       entry.outputLines.push({ invoiceNumber: inv.invoice_number, billedTo: inv.billed_to_company ?? inv.billed_to_name ?? '—', currency: inv.currency, subtotal, vatAed, date: inv.issue_date })
       map.set(key, entry)
@@ -392,38 +386,27 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       if (inv.status === 'cancelled') continue
       if (inv.vat_amount <= 0) continue
       const key = getQuarterKey(inv.issue_date)
-      if (!key || key < VAT_FIRST_PERIOD) continue
+      if (!key) continue
       const vatAed = inv.vat_amount * inv.fx_rate
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [], isEstimate: false }
+      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
       entry.inputVat += vatAed
       entry.inputLines.push({ invoiceNumber: inv.invoice_number, supplier: inv.supplier, currency: inv.currency, netAmount: inv.net_amount, vatAed, date: inv.issue_date })
       map.set(key, entry)
     }
 
-    // ── Pre-registration periods: bank-transaction estimates ──────────────────
-    for (const t of transactions) {
-      const key = getQuarterKey(t.date)
-      if (!key || key >= VAT_FIRST_PERIOD) continue
-      const cat = t.accounting_category ?? ''
-      if (cat === 'Own-account transfer') continue
-      if (shareholderCategorySet.has(cat)) continue
-      const aed = Math.abs(t.aed_equivalent ?? 0)
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [], isEstimate: true }
-      if (t.credit > 0 && t.currency === 'AED') entry.outputVat += aed * 0.05
-      else if (t.debit > 0 && cat && !VAT_EXEMPT_CATEGORIES.has(cat)) entry.inputVat += aed * 0.05
-      map.set(key, entry)
-    }
-
     return Array.from(map.entries())
       .sort(([a], [b]) => b.localeCompare(a))
-      .map(([key, { outputVat, inputVat, outputLines, inputLines, isEstimate }]) => ({
-        key, label: quarterLabel(key),
-        dueDate: isEstimate ? null : vatDueDate(key),
-        dueDateStr: isEstimate ? null : vatDueDateStr(key),
-        outputVat, inputVat, netVat: outputVat - inputVat,
-        outputLines, inputLines, isEstimate,
-      }))
-  }, [invoices, purchaseInvoices, currencyRates, transactions, shareholderCategorySet])
+      .map(([key, { outputVat, inputVat, outputLines, inputLines }]) => {
+        const preReg = key < VAT_FIRST_PERIOD
+        return {
+          key, label: quarterLabel(key),
+          dueDate: preReg ? null : vatDueDate(key),
+          dueDateStr: preReg ? null : vatDueDateStr(key),
+          outputVat, inputVat, netVat: outputVat - inputVat,
+          outputLines, inputLines, preReg,
+        }
+      })
+  }, [invoices, purchaseInvoices, currencyRates])
 
   // ── Inline transaction update ─────────────────────────────────────────────
 
@@ -1004,40 +987,40 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {vatByQuarter.map(q => {
-                    const isCurrent = !q.isEstimate && q.key === currentQuarterKey
+                    const isCurrent = !q.preReg && q.key === currentQuarterKey
                     const today = new Date().toISOString().slice(0, 10)
-                    const isOverdue = !q.isEstimate && !isCurrent && !!q.dueDateStr && q.dueDateStr < today
+                    const isOverdue = !q.preReg && !isCurrent && !!q.dueDateStr && q.dueDateStr < today
                     const daysUntilDue = q.dueDateStr ? Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000) : null
-                    const isDueSoon = !q.isEstimate && !isOverdue && daysUntilDue !== null && daysUntilDue >= 0 && daysUntilDue <= 30
+                    const isDueSoon = !q.preReg && !isOverdue && daysUntilDue !== null && daysUntilDue >= 0 && daysUntilDue <= 30
                     const isExpanded = expandedVatQuarter === q.key
                     return (
                       <React.Fragment key={q.key}>
                         <tr
                           onClick={() => setExpandedVatQuarter(isExpanded ? null : q.key)}
-                          className={cn('transition-colors cursor-pointer', q.isEstimate ? 'bg-gray-50/60 hover:bg-gray-100/60' : isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
+                          className={cn('transition-colors cursor-pointer', q.preReg ? 'bg-gray-50/60 hover:bg-gray-100/60' : isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
                         >
                           <td className="px-5 py-4 font-semibold text-gray-900">
                             <div className="flex items-center gap-2">
                               {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
-                              <span className={q.isEstimate ? 'text-gray-500' : ''}>{q.label}</span>
+                              <span className={q.preReg ? 'text-gray-500' : ''}>{q.label}</span>
                               {isCurrent && <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">Current</span>}
                             </div>
                           </td>
-                          <td className={cn('px-5 py-4 text-right font-medium', q.isEstimate ? 'text-gray-400' : 'text-gray-900')}>{fmtAed(q.outputVat)}</td>
-                          <td className={cn('px-5 py-4 text-right', q.isEstimate ? 'text-gray-400' : 'text-gray-700')}>
+                          <td className={cn('px-5 py-4 text-right font-medium', q.preReg ? 'text-gray-400' : 'text-gray-900')}>{fmtAed(q.outputVat)}</td>
+                          <td className={cn('px-5 py-4 text-right', q.preReg ? 'text-gray-400' : 'text-gray-700')}>
                             {q.inputVat > 0 ? fmtAed(q.inputVat) : <span className="text-gray-300">—</span>}
                           </td>
                           <td className="px-5 py-4 text-right">
                             {q.netVat >= 0
-                              ? <span className={cn('font-semibold', q.isEstimate ? 'text-gray-400' : 'text-gray-900')}>{fmtAed(q.netVat)}</span>
-                              : <span className={cn('font-semibold', q.isEstimate ? 'text-gray-400' : 'text-green-700')}>({fmtAed(Math.abs(q.netVat))})</span>}
+                              ? <span className={cn('font-semibold', q.preReg ? 'text-gray-400' : 'text-gray-900')}>{fmtAed(q.netVat)}</span>
+                              : <span className={cn('font-semibold', q.preReg ? 'text-gray-400' : 'text-green-700')}>({fmtAed(Math.abs(q.netVat))})</span>}
                           </td>
                           <td className={cn('px-5 py-4 whitespace-nowrap', isDueSoon ? 'font-semibold text-amber-700' : 'text-gray-400')}>
-                            {q.isEstimate ? '—' : q.dueDate}
+                            {q.preReg ? '—' : q.dueDate}
                           </td>
                           <td className="px-5 py-4">
-                            {q.isEstimate ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Pre-reg. estimate</span>
+                            {q.preReg ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Pre-registration</span>
                             ) : isOverdue ? (
                               <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
                             ) : isDueSoon ? (
@@ -1052,12 +1035,12 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                         {isExpanded && (
                           <tr className="bg-gray-50/80">
                             <td colSpan={6} className="px-6 py-4 border-b border-gray-200">
-                              {q.isEstimate && (
-                                <p className="text-xs text-gray-400 mb-3 italic">Pre-registration estimate — output VAT is 5% on AED receipts only; input VAT is 5% on vatable expense categories. No formal return was required for this period.</p>
+                              {q.preReg && (
+                                <p className="text-xs text-gray-400 mb-3 italic">Pre-registration period — no formal VAT return required. Figures shown are from invoices with VAT applied.</p>
                               )}
                               <div className="grid grid-cols-2 gap-6">
                                 <div>
-                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{q.isEstimate ? 'Output VAT estimate (AED income @ 5%)' : `Output VAT — Sales Invoices (${q.outputLines.length})`}</p>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Output VAT — Sales Invoices ({q.outputLines.length})</p>
                                   {q.outputLines.length === 0 ? (
                                     <p className="text-xs text-gray-400">No sales invoices with VAT this quarter.</p>
                                   ) : (
@@ -1084,7 +1067,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                                   )}
                                 </div>
                                 <div>
-                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{q.isEstimate ? 'Input VAT estimate (vatable expenses @ 5%)' : `Input VAT — Purchase Invoices (${q.inputLines.length})`}</p>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Input VAT — Purchase Invoices ({q.inputLines.length})</p>
                                   {q.inputLines.length === 0 ? (
                                     <p className="text-xs text-gray-400">No purchase invoices with VAT this quarter.</p>
                                   ) : (
