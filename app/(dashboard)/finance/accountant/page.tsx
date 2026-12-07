@@ -45,7 +45,7 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       .order('name'),
   ])
 
-  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance']
+  const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'vat']
   const initialTab = validTabs.includes(tab ?? '') ? tab! : 'expenses'
 
   return (
