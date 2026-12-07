@@ -809,7 +809,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Finance</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Income / Expenses</h1>
           <p className="text-sm text-gray-500 mt-0.5">Invoices across all projects</p>
         </div>
         {tab === 'sales' ? (
