@@ -370,6 +370,21 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
     type Entry = { outputVat: number; inputVat: number; outputLines: OutputLine[]; inputLines: InputLine[] }
     const map = new Map<string, Entry>()
 
+    // Seed every quarter that has any invoice activity (so Q1/Q2 appear even with zero VAT)
+    for (const inv of invoices) {
+      if (inv.status === 'cancelled') continue
+      const key = getQuarterKey(inv.issue_date)
+      if (!key) continue
+      if (!map.has(key)) map.set(key, { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] })
+    }
+    for (const inv of purchaseInvoices) {
+      if (inv.status === 'cancelled') continue
+      const key = getQuarterKey(inv.issue_date)
+      if (!key) continue
+      if (!map.has(key)) map.set(key, { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] })
+    }
+
+    // Now populate VAT amounts
     for (const inv of invoices) {
       if (inv.status === 'cancelled') continue
       if (!inv.apply_vat) continue
@@ -377,10 +392,9 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       if (!key) continue
       const subtotal = (inv.line_items ?? []).reduce((s, l) => s + l.rate * l.qty, 0)
       const vatAed = subtotal * 0.05 * rateToAed(inv.currency)
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
+      const entry = map.get(key)!
       entry.outputVat += vatAed
       entry.outputLines.push({ invoiceNumber: inv.invoice_number, billedTo: inv.billed_to_company ?? inv.billed_to_name ?? '—', currency: inv.currency, subtotal, vatAed, date: inv.issue_date })
-      map.set(key, entry)
     }
     for (const inv of purchaseInvoices) {
       if (inv.status === 'cancelled') continue
@@ -388,10 +402,9 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       const key = getQuarterKey(inv.issue_date)
       if (!key) continue
       const vatAed = inv.vat_amount * inv.fx_rate
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
+      const entry = map.get(key)!
       entry.inputVat += vatAed
       entry.inputLines.push({ invoiceNumber: inv.invoice_number, supplier: inv.supplier, currency: inv.currency, netAmount: inv.net_amount, vatAed, date: inv.issue_date })
-      map.set(key, entry)
     }
 
     return Array.from(map.entries())
