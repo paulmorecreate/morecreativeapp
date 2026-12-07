@@ -47,8 +47,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     supabase.from('project_expenses').select('*, project:events(id, name, status)').order('date', { ascending: true, nullsFirst: false }),
   ])
 
-  const validTab = ['overview', 'sales', 'purchase', 'running', 'vat', 'forecast'].includes(tab ?? '')
-    ? (tab as 'overview' | 'sales' | 'purchase' | 'running' | 'vat' | 'forecast')
+  const validTab = ['overview', 'sales', 'purchase', 'running', 'forecast'].includes(tab ?? '')
+    ? (tab as 'overview' | 'sales' | 'purchase' | 'running' | 'forecast')
     : 'overview'
 
   return (

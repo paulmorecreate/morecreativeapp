@@ -10,7 +10,6 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
-import { VAT_TRN, VAT_FIRST_PERIOD, getQuarterKey, quarterLabel, vatDueDate, vatDueDateStr } from '@/lib/vat'
 
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$', GBP: '£' }
 
@@ -82,7 +81,7 @@ type Props = {
   allUsers: UserProfile[]
   projectIncome: ProjectIncomeRow[]
   projectExpenses: ProjectExpenseRow[]
-  initialTab: 'overview' | 'sales' | 'purchase' | 'running' | 'vat' | 'forecast'
+  initialTab: 'overview' | 'sales' | 'purchase' | 'running' | 'forecast'
 }
 
 
@@ -147,8 +146,7 @@ const EMPTY_OP_FORM = { expense_item: '', category: 'Software', frequency: 'mont
 
 export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annualExpenses: initialAnnualExpenses, salaries: initialSalaries, operatingCosts: initialOperatingCosts, allUsers, projectIncome, projectExpenses, initialTab }: Props) {
   const router = useRouter()
-  const [tab, setTab] = useState<'overview' | 'sales' | 'purchase' | 'running' | 'vat' | 'forecast'>(initialTab)
-  const [expandedVatQuarter, setExpandedVatQuarter] = useState<string | null>(null)
+  const [tab, setTab] = useState<'overview' | 'sales' | 'purchase' | 'running' | 'forecast'>(initialTab)
   const [saleFilter, setSaleFilter] = useState<'all' | 'outstanding' | 'draft' | 'sent' | 'partial' | 'received' | 'cancelled'>('all')
   const [saleSearch, setSaleSearch] = useState('')
   const [poFilter, setPoFilter] = useState<'all' | 'outstanding' | 'pending' | 'partial' | 'paid' | 'cancelled'>('all')
@@ -427,63 +425,6 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
     return items.sort((a, b) => a.date.localeCompare(b.date))
   }, [purchaseInvoices, annualExpenses, salaries, forecastDays, currencyRates])
 
-  // VAT by quarter
-  const currentQuarterKey = getQuarterKey(new Date().toISOString().slice(0, 10))
-
-  const vatByQuarter = useMemo(() => {
-    type OutputLine = { invoiceNumber: string; billedTo: string; currency: string; subtotal: number; vatAed: number; date: string | null }
-    type InputLine = { invoiceNumber: string; supplier: string; currency: string; netAmount: number; vatAed: number; date: string | null }
-    const map = new Map<string, { outputVat: number; inputVat: number; outputLines: OutputLine[]; inputLines: InputLine[] }>()
-
-    for (const inv of invoices) {
-      if (inv.status === 'cancelled') continue
-      if (!inv.apply_vat) continue
-      const key = getQuarterKey(inv.issue_date)
-      if (!key) continue
-      const subtotal = (inv.line_items ?? []).reduce((s, l) => s + l.rate * l.qty, 0)
-      const rate = rateToAed(inv.currency, currencyRates)
-      const vatAed = subtotal * 0.05 * rate
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
-      entry.outputVat += vatAed
-      entry.outputLines.push({ invoiceNumber: inv.invoice_number, billedTo: inv.billed_to_company ?? inv.billed_to_name ?? '—', currency: inv.currency, subtotal, vatAed, date: inv.issue_date })
-      map.set(key, entry)
-    }
-
-    for (const inv of purchaseInvoices) {
-      if (inv.status === 'cancelled') continue
-      if (inv.vat_amount <= 0) continue
-      const key = getQuarterKey(inv.issue_date)
-      if (!key) continue
-      const vatAed = inv.vat_amount * inv.fx_rate
-      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
-      entry.inputVat += vatAed
-      entry.inputLines.push({ invoiceNumber: inv.invoice_number, supplier: inv.supplier, currency: inv.currency, netAmount: inv.net_amount, vatAed, date: inv.issue_date })
-      map.set(key, entry)
-    }
-
-    return Array.from(map.entries())
-      .filter(([key]) => key >= VAT_FIRST_PERIOD)
-      .sort(([a], [b]) => b.localeCompare(a))
-      .map(([key, { outputVat, inputVat, outputLines, inputLines }]) => ({
-        key,
-        label: quarterLabel(key),
-        dueDate: vatDueDate(key),
-        dueDateStr: vatDueDateStr(key),
-        outputVat,
-        inputVat,
-        netVat: outputVat - inputVat,
-        outputLines,
-        inputLines,
-      }))
-  }, [invoices, purchaseInvoices, currencyRates])
-
-  const vatDueSoonCount = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
-    return vatByQuarter.filter(q => {
-      const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000)
-      return days >= 0 && days <= 30
-    }).length
-  }, [vatByQuarter])
 
   // Filtered + sorted sales invoices
   const filteredSales = useMemo(() => {
@@ -832,7 +773,6 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
           { key: 'sales', label: 'Sales Invoices' },
           { key: 'purchase', label: 'Purchase Invoices' },
           { key: 'running', label: 'Running Costs' },
-          { key: 'vat', label: 'VAT' },
           { key: 'forecast', label: 'Forecast' },
         ] as { key: typeof tab; label: string }[]).map(({ key, label }) => (
           <button
@@ -899,25 +839,12 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
 
           {/* Needs Attention */}
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Needs Attention</p>
-          {overviewStats.overdueCount === 0 && annualSummary.overdue === 0 && annualSummary.dueSoon === 0 && vatDueSoonCount === 0 ? (
+          {overviewStats.overdueCount === 0 && annualSummary.overdue === 0 && annualSummary.dueSoon === 0 ? (
             <div className="bg-green-50 border border-green-100 rounded-lg px-4 py-2.5 text-sm font-medium text-green-700">
               All clear — no overdue items.
             </div>
           ) : (
             <div className="space-y-1.5">
-              {vatDueSoonCount > 0 && (
-                <button
-                  onClick={() => { setTab('vat'); router.replace('/finance?tab=vat') }}
-                  className="w-full text-left bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 hover:bg-amber-100 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-amber-800">
-                      VAT return due within 30 days — file now
-                    </p>
-                    <span className="text-amber-500 text-xs font-medium shrink-0 ml-4">View →</span>
-                  </div>
-                </button>
-              )}
               {annualSummary.overdue > 0 && (
                 <button
                   onClick={() => { setTab('running'); router.replace('/finance?tab=running') }}
@@ -1537,181 +1464,6 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         </>
       )}
 
-      {/* VAT Liability Summary tab */}
-      {tab === 'vat' && (
-        <>
-          <div className="mb-5 bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5">
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div>
-                <p className="text-xs font-medium text-blue-700 mb-0.5">UAE VAT — Quarterly Returns</p>
-                <p className="text-xs text-blue-500">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
-              </div>
-              <div className="text-right shrink-0">
-                <p className="text-xs text-blue-600 font-mono font-medium">TRN: {VAT_TRN}</p>
-                <p className="text-xs text-blue-500 mt-0.5">Next filing: 1 Jan 2027</p>
-              </div>
-            </div>
-          </div>
-
-          {(() => {
-            const todayStr = new Date().toISOString().slice(0, 10)
-            const dueSoon = vatByQuarter.filter(q => {
-              const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
-              return days >= 0 && days <= 30
-            })
-            if (dueSoon.length === 0) return null
-            return (
-              <div className="mb-5 bg-amber-50 border border-amber-200 rounded-xl px-5 py-3.5 flex items-start gap-3">
-                <span className="text-amber-500 mt-0.5 shrink-0">⚠</span>
-                <div>
-                  <p className="text-sm font-semibold text-amber-800">VAT return due soon</p>
-                  {dueSoon.map(q => {
-                    const days = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
-                    return (
-                      <p key={q.key} className="text-xs text-amber-700 mt-0.5">
-                        {q.label} return due <span className="font-semibold">{q.dueDate}</span> — {days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} remaining`}
-                      </p>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })()}
-
-          {vatByQuarter.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Receipt className="w-10 h-10 text-gray-200 mb-3" />
-              <p className="text-sm text-gray-400">No VAT data yet — add VAT to sales or purchase invoices.</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Reporting Quarter</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Output VAT (Collected)</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Input VAT (Paid)</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Net VAT Payable / (Reclaimable)</th>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Return Due Date</th>
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {vatByQuarter.map(q => {
-                    const isCurrent = q.key === currentQuarterKey
-                    const today = new Date().toISOString().slice(0, 10)
-                    const isOverdue = !isCurrent && q.dueDateStr < today
-                    const daysUntilDue = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000)
-                    const isDueSoon = !isOverdue && daysUntilDue >= 0 && daysUntilDue <= 30
-                    const isExpanded = expandedVatQuarter === q.key
-                    return (
-                      <React.Fragment key={q.key}>
-                        <tr
-                          onClick={() => setExpandedVatQuarter(isExpanded ? null : q.key)}
-                          className={cn('transition-colors cursor-pointer', isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-50')}
-                        >
-                          <td className="px-5 py-4 font-semibold text-gray-900">
-                            <div className="flex items-center gap-2">
-                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
-                              <span>{q.label}</span>
-                              {isCurrent && <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">Current</span>}
-                            </div>
-                          </td>
-                          <td className="px-5 py-4 text-right font-medium text-gray-900">{fmtAed(q.outputVat)}</td>
-                          <td className="px-5 py-4 text-right text-gray-700">
-                            {q.inputVat > 0 ? fmtAed(q.inputVat) : <span className="text-gray-300">—</span>}
-                          </td>
-                          <td className="px-5 py-4 text-right">
-                            {q.netVat >= 0
-                              ? <span className="font-semibold text-gray-900">{fmtAed(q.netVat)}</span>
-                              : <span className="font-semibold text-green-700">({fmtAed(Math.abs(q.netVat))})</span>}
-                          </td>
-                          <td className={cn('px-5 py-4 whitespace-nowrap', isDueSoon ? 'font-semibold text-amber-700' : 'text-gray-500')}>{q.dueDate}</td>
-                          <td className="px-5 py-4">
-                            {isOverdue ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
-                            ) : isDueSoon ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Due in {daysUntilDue}d</span>
-                            ) : isCurrent ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In Progress</span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">Filed</span>
-                            )}
-                          </td>
-                        </tr>
-                        {isExpanded && (
-                          <tr className="bg-gray-50/80">
-                            <td colSpan={6} className="px-6 py-4 border-b border-gray-200">
-                              <div className="grid grid-cols-2 gap-6">
-                                {/* Output VAT detail */}
-                                <div>
-                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Output VAT — Sales Invoices ({q.outputLines.length})</p>
-                                  {q.outputLines.length === 0 ? (
-                                    <p className="text-xs text-gray-400">No sales invoices with VAT this quarter.</p>
-                                  ) : (
-                                    <table className="w-full text-xs">
-                                      <thead>
-                                        <tr className="text-gray-400 border-b border-gray-200">
-                                          <th className="pb-1.5 text-left font-medium">Invoice</th>
-                                          <th className="pb-1.5 text-left font-medium">Billed To</th>
-                                          <th className="pb-1.5 text-right font-medium">Subtotal</th>
-                                          <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-gray-100">
-                                        {q.outputLines.map((l, i) => (
-                                          <tr key={i}>
-                                            <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
-                                            <td className="py-1.5 text-gray-600 truncate max-w-[120px]">{l.billedTo}</td>
-                                            <td className="py-1.5 text-right text-gray-600">{l.currency} {l.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                                            <td className="py-1.5 text-right font-medium text-gray-900">{fmtAed(l.vatAed)}</td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
-                                  )}
-                                </div>
-                                {/* Input VAT detail */}
-                                <div>
-                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Input VAT — Purchase Invoices ({q.inputLines.length})</p>
-                                  {q.inputLines.length === 0 ? (
-                                    <p className="text-xs text-gray-400">No purchase invoices with VAT this quarter.</p>
-                                  ) : (
-                                    <table className="w-full text-xs">
-                                      <thead>
-                                        <tr className="text-gray-400 border-b border-gray-200">
-                                          <th className="pb-1.5 text-left font-medium">Invoice</th>
-                                          <th className="pb-1.5 text-left font-medium">Supplier</th>
-                                          <th className="pb-1.5 text-right font-medium">Net Amount</th>
-                                          <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-gray-100">
-                                        {q.inputLines.map((l, i) => (
-                                          <tr key={i}>
-                                            <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
-                                            <td className="py-1.5 text-gray-600 truncate max-w-[120px]">{l.supplier}</td>
-                                            <td className="py-1.5 text-right text-gray-600">{l.currency} {l.netAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                                            <td className="py-1.5 text-right font-medium text-gray-900">{fmtAed(l.vatAed)}</td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
-                                  )}
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
 
       {/* Add / Edit Annual Expense modal */}
       <Modal
