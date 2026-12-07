@@ -3,7 +3,8 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronUp, ChevronDown, Pencil, X, Check, ExternalLink } from 'lucide-react'
-import { BankTransaction, BankOpeningBalance, MonthlyFxRate, BankAccountingCategory } from '@/lib/supabase/types'
+import { BankTransaction, BankOpeningBalance, MonthlyFxRate, BankAccountingCategory, Invoice, PurchaseInvoice, CurrencyRate } from '@/lib/supabase/types'
+import { VAT_TRN, VAT_FIRST_PERIOD, getQuarterKey, quarterLabel, vatDueDate, vatDueDateStr } from '@/lib/vat'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 
@@ -13,11 +14,17 @@ type Tab = 'expenses' | 'income' | 'shareholder' | 'monthly-pl' | 'trial-balance
 
 type SortDir = 'asc' | 'desc'
 
+type InvoiceRow = Invoice & { line_items?: { rate: number; qty: number }[] }
+type PurchaseInvoiceRow = PurchaseInvoice
+
 type Props = {
   transactions: BankTransaction[]
   openingBalances: BankOpeningBalance[]
   fxRates: MonthlyFxRate[]
   categories: BankAccountingCategory[]
+  invoices: InvoiceRow[]
+  purchaseInvoices: PurchaseInvoiceRow[]
+  currencyRates: CurrencyRate[]
   initialTab: Tab
 }
 
@@ -94,7 +101,7 @@ const DOCUMENT_STATUSES = ['Available', 'Missing', 'Not Required', 'Review Requi
 
 // ── Main component ───────────────────────────────────────────────────────────
 
-export function AccountantClient({ transactions: initialTransactions, openingBalances: initialOpeningBalances, fxRates, categories, initialTab }: Props) {
+export function AccountantClient({ transactions: initialTransactions, openingBalances: initialOpeningBalances, fxRates, categories, invoices, purchaseInvoices, currencyRates, initialTab }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<Tab>(initialTab)
   const [transactions, setTransactions] = useState<BankTransaction[]>(initialTransactions)
@@ -112,8 +119,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
   const [shrSearch, setShrSearch] = useState('')
   const [shrCategory, setShrCategory] = useState('all')
   const [shrType, setShrType] = useState('all')
-  const [vatYear, setVatYear] = useState(new Date().getFullYear())
-  const [vatQuarter, setVatQuarter] = useState<1 | 2 | 3 | 4>((Math.ceil((new Date().getMonth() + 1) / 3)) as 1 | 2 | 3 | 4)
+  const [expandedVatQuarter, setExpandedVatQuarter] = useState<string | null>(null)
   const [expandedTxId, setExpandedTxId] = useState<string | null>(null)
   const [txSortCol, setTxSortCol] = useState<'date' | 'description' | 'credit' | 'debit' | 'amount' | 'category' | 'doc_status' | 'notes'>('date')
   const [txSortDir, setTxSortDir] = useState<SortDir>('desc')
@@ -349,50 +355,55 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
     return sorted.map(row => { cumulative += row.net; return { ...row, cumulative } }).reverse()
   }, [transactions, shareholderCategorySet, plYear])
 
-  // ── VAT workings ──────────────────────────────────────────────────────────
+  // ── VAT workings (invoice-based) ──────────────────────────────────────────
 
-  const VAT_EXEMPT_CATEGORIES = new Set([
-    'Salaries and wages', 'Bank charges', 'Licences & Government Fees',
-    'Cash Out', 'Own-account transfer',
-  ])
-
-  function quarterRange(year: number, q: 1 | 2 | 3 | 4) {
-    const starts = ['01-01', '04-01', '07-01', '10-01']
-    const ends   = ['03-31', '06-30', '09-30', '12-31']
-    return { start: `${year}-${starts[q - 1]}`, end: `${year}-${ends[q - 1]}` }
+  function rateToAed(currency: string): number {
+    if (currency === 'AED') return 1
+    return currencyRates.find(r => r.currency === currency)?.rate_to_aed ?? 1
   }
 
-  const vatWorkings = useMemo(() => {
-    const { start, end } = quarterRange(vatYear, vatQuarter)
-    const qTx = transactions.filter(t => t.date >= start && t.date <= end)
-    let zeroRatedIncome = 0
-    let standardRatedIncome = 0
-    const vatableExpenses = new Map<string, number>()
-    const exemptExpenses  = new Map<string, number>()
+  const currentQuarterKey = getQuarterKey(new Date().toISOString().slice(0, 10))
 
-    for (const t of qTx) {
-      const cat = t.accounting_category ?? ''
-      if (cat === 'Own-account transfer') continue
-      if (shareholderCategorySet.has(cat)) continue
-      const aed = Math.abs(t.aed_equivalent ?? 0)
-      if (t.credit > 0) {
-        if (t.currency === 'AED') standardRatedIncome += aed
-        else zeroRatedIncome += aed
-      } else if (t.debit > 0) {
-        const label = cat || 'Uncategorised'
-        if (VAT_EXEMPT_CATEGORIES.has(label)) {
-          exemptExpenses.set(label, (exemptExpenses.get(label) ?? 0) + aed)
-        } else {
-          vatableExpenses.set(label, (vatableExpenses.get(label) ?? 0) + aed)
-        }
-      }
+  const vatByQuarter = useMemo(() => {
+    type OutputLine = { invoiceNumber: string; billedTo: string; currency: string; subtotal: number; vatAed: number; date: string | null }
+    type InputLine  = { invoiceNumber: string; supplier: string; currency: string; netAmount: number; vatAed: number; date: string | null }
+    const map = new Map<string, { outputVat: number; inputVat: number; outputLines: OutputLine[]; inputLines: InputLine[] }>()
+
+    for (const inv of invoices) {
+      if (inv.status === 'cancelled') continue
+      if (!inv.apply_vat) continue
+      const key = getQuarterKey(inv.issue_date)
+      if (!key) continue
+      const subtotal = (inv.line_items ?? []).reduce((s, l) => s + l.rate * l.qty, 0)
+      const vatAed = subtotal * 0.05 * rateToAed(inv.currency)
+      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
+      entry.outputVat += vatAed
+      entry.outputLines.push({ invoiceNumber: inv.invoice_number, billedTo: inv.billed_to_company ?? inv.billed_to_name ?? '—', currency: inv.currency, subtotal, vatAed, date: inv.issue_date })
+      map.set(key, entry)
     }
 
-    const outputVat  = standardRatedIncome * 0.05
-    const inputVat   = Array.from(vatableExpenses.values()).reduce((a, b) => a + b, 0) * 0.05
-    const netVat     = outputVat - inputVat
-    return { zeroRatedIncome, standardRatedIncome, outputVat, vatableExpenses, exemptExpenses, inputVat, netVat }
-  }, [transactions, vatYear, vatQuarter, shareholderCategorySet])
+    for (const inv of purchaseInvoices) {
+      if (inv.status === 'cancelled') continue
+      if (inv.vat_amount <= 0) continue
+      const key = getQuarterKey(inv.issue_date)
+      if (!key) continue
+      const vatAed = inv.vat_amount * inv.fx_rate
+      const entry = map.get(key) ?? { outputVat: 0, inputVat: 0, outputLines: [], inputLines: [] }
+      entry.inputVat += vatAed
+      entry.inputLines.push({ invoiceNumber: inv.invoice_number, supplier: inv.supplier, currency: inv.currency, netAmount: inv.net_amount, vatAed, date: inv.issue_date })
+      map.set(key, entry)
+    }
+
+    return Array.from(map.entries())
+      .filter(([key]) => key >= VAT_FIRST_PERIOD)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([key, { outputVat, inputVat, outputLines, inputLines }]) => ({
+        key, label: quarterLabel(key),
+        dueDate: vatDueDate(key), dueDateStr: vatDueDateStr(key),
+        outputVat, inputVat, netVat: outputVat - inputVat,
+        outputLines, inputLines,
+      }))
+  }, [invoices, purchaseInvoices, currencyRates])
 
   // ── Inline transaction update ─────────────────────────────────────────────
 
@@ -940,187 +951,151 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       )}
 
       {/* ── VAT Workings ─────────────────────────────────────────────────────── */}
-      {tab === 'vat' && (() => {
-        const { zeroRatedIncome, standardRatedIncome, outputVat, vatableExpenses, exemptExpenses, inputVat, netVat } = vatWorkings
-        const qLabel = `Q${vatQuarter} ${vatYear}`
-        const qNames = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec']
-        const sortedVatable = Array.from(vatableExpenses.entries()).sort(([,a],[,b]) => b - a)
-        const sortedExempt  = Array.from(exemptExpenses.entries()).sort(([,a],[,b]) => b - a)
-        const totalVatableAmt = sortedVatable.reduce((s,[,v]) => s + v, 0)
-        return (
-          <div className="max-w-2xl">
-            <p className="text-xs text-gray-400 mb-4">
-              UAE VAT workings at 5%. EUR income treated as zero-rated (international exports); AED income treated as standard-rated. Input VAT applied to all expense categories except salaries, bank charges, government fees and cash-outs.
-            </p>
-
-            {/* Quarter / Year selector */}
-            <div className="flex flex-wrap items-center gap-3 mb-6">
-              <div className="flex gap-1">
-                {([1, 2, 3, 4] as const).map(q => (
-                  <button key={q} onClick={() => setVatQuarter(q)}
-                    className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
-                      vatQuarter === q ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
-                    Q{q} <span className="text-[10px] opacity-60">({qNames[q-1]})</span>
-                  </button>
-                ))}
+      {tab === 'vat' && (
+        <>
+          <div className="mb-5 bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5">
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <p className="text-xs font-medium text-blue-700 mb-0.5">UAE VAT — Quarterly Returns</p>
+                <p className="text-xs text-blue-500">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
               </div>
-              <div className="flex gap-1">
-                {[2025, 2026, 2027].map(y => (
-                  <button key={y} onClick={() => setVatYear(y)}
-                    className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors',
-                      vatYear === y ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
-                    {y}
-                  </button>
-                ))}
+              <div className="text-right shrink-0">
+                <p className="text-xs text-blue-600 font-mono font-medium">TRN: {VAT_TRN}</p>
               </div>
             </div>
+          </div>
 
-            {/* Summary cards */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-white border border-gray-200 rounded-xl px-4 py-3">
-                <p className="text-xs text-gray-400 mb-1">Output VAT</p>
-                <p className="text-lg font-semibold text-gray-900">{fmtAed(outputVat)}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">5% on AED income</p>
-              </div>
-              <div className="bg-white border border-gray-200 rounded-xl px-4 py-3">
-                <p className="text-xs text-gray-400 mb-1">Input VAT</p>
-                <p className="text-lg font-semibold text-gray-900">{fmtAed(inputVat)}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">5% on vatable expenses</p>
-              </div>
-              <div className={cn('rounded-xl px-4 py-3 border', netVat > 0 ? 'bg-amber-50 border-amber-200' : 'bg-green-50 border-green-200')}>
-                <p className="text-xs text-gray-400 mb-1">Net VAT Payable</p>
-                <p className={cn('text-lg font-semibold', netVat > 0 ? 'text-amber-700' : 'text-green-700')}>{fmtAed(netVat)}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">{netVat > 0 ? 'payable to FTA' : 'refundable'}</p>
-              </div>
+          {vatByQuarter.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <p className="text-sm text-gray-400">No VAT data yet — add VAT to sales or purchase invoices.</p>
             </div>
-
-            {/* Output VAT */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-4">
-              <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                <p className="text-xs font-semibold text-gray-700">Output VAT — {qLabel}</p>
-              </div>
+          ) : (
+            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Supply type</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500">Amount (AED)</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500">VAT rate</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500">VAT (AED)</th>
+                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Reporting Quarter</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Output VAT (Collected)</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Input VAT (Paid)</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Net VAT Payable / (Reclaimable)</th>
+                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Return Due Date</th>
+                    <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  <tr>
-                    <td className="px-4 py-2.5 text-xs text-gray-700">Zero-rated exports (EUR receipts)</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-700">{zeroRatedIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td className="px-4 py-2.5 text-right text-xs text-gray-400">0%</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-400">0.00</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 text-xs text-gray-700">Standard-rated UAE supplies (AED receipts)</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-700">{standardRatedIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td className="px-4 py-2.5 text-right text-xs text-gray-700">5%</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono font-semibold text-gray-900">{outputVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  </tr>
+                  {vatByQuarter.map(q => {
+                    const isCurrent = q.key === currentQuarterKey
+                    const today = new Date().toISOString().slice(0, 10)
+                    const isOverdue = !isCurrent && q.dueDateStr < today
+                    const daysUntilDue = Math.ceil((new Date(q.dueDateStr).getTime() - new Date(today).getTime()) / 86400000)
+                    const isDueSoon = !isOverdue && daysUntilDue >= 0 && daysUntilDue <= 30
+                    const isExpanded = expandedVatQuarter === q.key
+                    return (
+                      <React.Fragment key={q.key}>
+                        <tr
+                          onClick={() => setExpandedVatQuarter(isExpanded ? null : q.key)}
+                          className={cn('transition-colors cursor-pointer', isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-50')}
+                        >
+                          <td className="px-5 py-4 font-semibold text-gray-900">
+                            <div className="flex items-center gap-2">
+                              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                              <span>{q.label}</span>
+                              {isCurrent && <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">Current</span>}
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 text-right font-medium text-gray-900">{fmtAed(q.outputVat)}</td>
+                          <td className="px-5 py-4 text-right text-gray-700">
+                            {q.inputVat > 0 ? fmtAed(q.inputVat) : <span className="text-gray-300">—</span>}
+                          </td>
+                          <td className="px-5 py-4 text-right">
+                            {q.netVat >= 0
+                              ? <span className="font-semibold text-gray-900">{fmtAed(q.netVat)}</span>
+                              : <span className="font-semibold text-green-700">({fmtAed(Math.abs(q.netVat))})</span>}
+                          </td>
+                          <td className={cn('px-5 py-4 whitespace-nowrap', isDueSoon ? 'font-semibold text-amber-700' : 'text-gray-500')}>{q.dueDate}</td>
+                          <td className="px-5 py-4">
+                            {isOverdue ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
+                            ) : isDueSoon ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Due in {daysUntilDue}d</span>
+                            ) : isCurrent ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In Progress</span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">Filed</span>
+                            )}
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="bg-gray-50/80">
+                            <td colSpan={6} className="px-6 py-4 border-b border-gray-200">
+                              <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Output VAT — Sales Invoices ({q.outputLines.length})</p>
+                                  {q.outputLines.length === 0 ? (
+                                    <p className="text-xs text-gray-400">No sales invoices with VAT this quarter.</p>
+                                  ) : (
+                                    <table className="w-full text-xs">
+                                      <thead>
+                                        <tr className="text-gray-400 border-b border-gray-200">
+                                          <th className="pb-1.5 text-left font-medium">Invoice</th>
+                                          <th className="pb-1.5 text-left font-medium">Billed To</th>
+                                          <th className="pb-1.5 text-right font-medium">Subtotal</th>
+                                          <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-gray-100">
+                                        {q.outputLines.map((l, i) => (
+                                          <tr key={i}>
+                                            <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
+                                            <td className="py-1.5 text-gray-600 truncate max-w-[120px]">{l.billedTo}</td>
+                                            <td className="py-1.5 text-right text-gray-600">{l.currency} {l.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-1.5 text-right font-medium text-gray-900">{fmtAed(l.vatAed)}</td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Input VAT — Purchase Invoices ({q.inputLines.length})</p>
+                                  {q.inputLines.length === 0 ? (
+                                    <p className="text-xs text-gray-400">No purchase invoices with VAT this quarter.</p>
+                                  ) : (
+                                    <table className="w-full text-xs">
+                                      <thead>
+                                        <tr className="text-gray-400 border-b border-gray-200">
+                                          <th className="pb-1.5 text-left font-medium">Invoice</th>
+                                          <th className="pb-1.5 text-left font-medium">Supplier</th>
+                                          <th className="pb-1.5 text-right font-medium">Net Amount</th>
+                                          <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-gray-100">
+                                        {q.inputLines.map((l, i) => (
+                                          <tr key={i}>
+                                            <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
+                                            <td className="py-1.5 text-gray-600 truncate max-w-[120px]">{l.supplier}</td>
+                                            <td className="py-1.5 text-right text-gray-600">{l.currency} {l.netAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-1.5 text-right font-medium text-gray-900">{fmtAed(l.vatAed)}</td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    )
+                  })}
                 </tbody>
-                <tfoot>
-                  <tr className="border-t border-gray-200 bg-gray-50">
-                    <td className="px-4 py-2.5 text-xs font-semibold text-gray-700">Total</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono font-semibold text-gray-900">{(zeroRatedIncome + standardRatedIncome).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td />
-                    <td className="px-4 py-2.5 text-right text-xs font-mono font-semibold text-gray-900">{outputVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  </tr>
-                </tfoot>
               </table>
             </div>
-
-            {/* Input VAT — vatable expenses */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-4">
-              <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                <p className="text-xs font-semibold text-gray-700">Input VAT — vatable expenses</p>
-              </div>
-              {sortedVatable.length === 0 ? (
-                <p className="px-4 py-6 text-xs text-gray-400 text-center">No vatable expenses in this period.</p>
-              ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Category</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-500">Amount (AED)</th>
-                      <th className="px-4 py-2 text-right text-xs font-medium text-gray-500">Input VAT (AED)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {sortedVatable.map(([cat, amt]) => (
-                      <tr key={cat} className="hover:bg-gray-50">
-                        <td className="px-4 py-2.5 text-xs text-gray-700">{cat}</td>
-                        <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-700">{amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                        <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-700">{(amt * 0.05).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr className="border-t border-gray-200 bg-gray-50">
-                      <td className="px-4 py-2.5 text-xs font-semibold text-gray-700">Total</td>
-                      <td className="px-4 py-2.5 text-right text-xs font-mono font-semibold text-gray-900">{totalVatableAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="px-4 py-2.5 text-right text-xs font-mono font-semibold text-gray-900">{inputVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              )}
-            </div>
-
-            {/* Exempt expenses (informational) */}
-            {sortedExempt.length > 0 && (
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-4">
-                <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                  <p className="text-xs font-semibold text-gray-700">Exempt / outside scope (no input VAT)</p>
-                </div>
-                <table className="w-full text-sm">
-                  <tbody className="divide-y divide-gray-50">
-                    {sortedExempt.map(([cat, amt]) => (
-                      <tr key={cat} className="hover:bg-gray-50">
-                        <td className="px-4 py-2.5 text-xs text-gray-500">{cat}</td>
-                        <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-400">{amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                        <td className="px-4 py-2.5 text-right text-xs text-gray-300">—</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Net summary */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                <p className="text-xs font-semibold text-gray-700">Net VAT position — {qLabel}</p>
-              </div>
-              <table className="w-full text-sm">
-                <tbody className="divide-y divide-gray-50">
-                  <tr>
-                    <td className="px-4 py-2.5 text-xs text-gray-700">Output VAT (Box 5)</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-900">{outputVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 text-xs text-gray-700">Less: Recoverable Input VAT (Box 6)</td>
-                    <td className="px-4 py-2.5 text-right text-xs font-mono text-gray-900">({inputVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr className="border-t border-gray-200 bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">Net VAT Payable (Box 7)</td>
-                    <td className={cn('px-4 py-3 text-right text-sm font-semibold font-mono', netVat > 0 ? 'text-amber-700' : 'text-green-700')}>
-                      {fmtAed(netVat)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-              <p className="px-4 py-2 text-[10px] text-gray-400 border-t border-gray-100">
-                Provisional — verify with VAT invoices for professional/consultancy fees paid to overseas suppliers (input VAT may not be recoverable on those). Confirm AED client receipts are UAE domestic before treating as standard-rated.
-              </p>
-            </div>
-          </div>
-        )
-      })()}
+          )}
+        </>
+      )}
 
       {/* ── Trial Balance ─────────────────────────────────────────────────────── */}
       {tab === 'trial-balance' && (

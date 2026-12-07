@@ -24,6 +24,9 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
     { data: openingBalances },
     { data: fxRates },
     { data: categories },
+    { data: invoices },
+    { data: purchaseInvoices },
+    { data: currencyRates },
   ] = await Promise.all([
     supabase
       .from('bank_transactions')
@@ -43,6 +46,15 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       .from('bank_accounting_categories')
       .select('*')
       .order('name'),
+    supabase
+      .from('invoices')
+      .select('*, line_items:invoice_line_items(rate, qty)')
+      .order('issue_date', { ascending: false }),
+    supabase
+      .from('purchase_invoices')
+      .select('*')
+      .order('issue_date', { ascending: false }),
+    supabase.from('currency_rates').select('*'),
   ])
 
   const validTabs = ['expenses', 'income', 'shareholder', 'monthly-pl', 'trial-balance', 'vat']
@@ -54,6 +66,9 @@ export default async function AccountantPage({ searchParams }: { searchParams: P
       openingBalances={openingBalances ?? []}
       fxRates={fxRates ?? []}
       categories={categories ?? []}
+      invoices={invoices ?? []}
+      purchaseInvoices={(purchaseInvoices ?? []) as any}
+      currencyRates={currencyRates ?? []}
       initialTab={initialTab as any}
     />
   )
