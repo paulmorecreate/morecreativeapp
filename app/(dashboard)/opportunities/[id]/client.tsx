@@ -17,10 +17,10 @@ import { TALENT_STATUSES } from '../client'
 type SimpleRecord = { id: string; name: string }
 
 const TALENT_STATUS_COLORS: Record<string, string> = {
-  proposed: 'bg-zinc-100 text-zinc-600',
-  approached: 'bg-blue-50 text-blue-700',
-  declined: 'bg-red-50 text-red-600',
-  confirmed: 'bg-green-50 text-green-700',
+  proposed: 'bg-[#F4F4F4] text-[#707070]',
+  approached: 'bg-[#2E2E2E] text-white',
+  declined: 'bg-[#EA333C]/10 text-[#EA333C]',
+  confirmed: 'bg-black text-white',
 }
 
 const channelOpts = [
@@ -309,7 +309,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
     <div>
       {/* Back + header */}
       <div className="mb-6">
-        <Link href="/opportunities" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-700 mb-4">
+        <Link href="/opportunities" className="inline-flex items-center gap-1.5 text-sm text-[#A3A3A3] hover:text-black mb-4">
           <ArrowLeft className="w-3.5 h-3.5" />
           Opportunities
         </Link>
@@ -319,28 +319,28 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               onBlur={() => form.name.trim() && saveField({ name: form.name.trim() })}
-              className="text-2xl font-semibold text-gray-900 w-full border-b-2 border-transparent hover:border-gray-100 focus:border-gray-300 focus:outline-none bg-transparent leading-tight"
+              className="text-2xl font-bold tracking-tight text-black w-full border-b-2 border-transparent hover:border-[#E8E8E8] focus:border-[#A3A3A3] focus:outline-none bg-transparent leading-tight"
             />
             {opp.counterpart_name && (
-              <p className="text-sm text-gray-500 mt-0.5">{opp.counterpart_name}</p>
+              <p className="text-sm text-[#707070] mt-0.5">{opp.counterpart_name}</p>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {convertedProject ? (
-              <Button variant="secondary" onClick={() => router.push(`/projects/${convertedProject.id}`)} className="text-green-700 hover:text-green-800 border-green-200 hover:border-green-300">
+              <Button variant="secondary" onClick={() => router.push(`/projects/${convertedProject.id}`)} className="rounded-sm border-[#D4D4D4] text-[#141414] hover:bg-[#F4F4F4]">
                 <FolderOpen className="w-3.5 h-3.5" />
                 View Project
               </Button>
             ) : (
-              <Button variant="secondary" onClick={() => setConvertOpen(true)} className="text-green-700 hover:text-green-800 border-green-200 hover:border-green-300">
+              <Button variant="secondary" onClick={() => setConvertOpen(true)} className="rounded-sm border-[#D4D4D4] text-[#141414] hover:bg-[#F4F4F4]">
                 <FolderOpen className="w-3.5 h-3.5" />
                 Convert to Project
               </Button>
             )}
-            <Button onClick={handleSaveAll} disabled={saving || !form.name.trim()} className={saved ? 'bg-green-600 hover:bg-green-700 border-green-600' : ''}>
+            <Button onClick={handleSaveAll} disabled={saving || !form.name.trim()} className={`rounded-sm ${saved ? 'bg-[#1F1F1F]' : ''}`}>
               {saved ? 'Saved' : saving ? 'Saving…' : 'Save'}
             </Button>
-            <Button variant="secondary" onClick={() => setDeleteOpen(true)} className="text-red-500 hover:text-red-700 border-red-200 hover:border-red-300">
+            <Button variant="secondary" onClick={() => setDeleteOpen(true)} className="rounded-sm border-[#EA333C]/30 text-[#EA333C] hover:text-[#C21D27] hover:border-[#EA333C]/50 hover:bg-[#EA333C]/5">
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </Button>
           </div>
@@ -348,10 +348,10 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
       </div>
 
       {convertedProject && (
-        <div className="mb-5 flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-4 py-2.5 text-sm">
-          <FolderOpen className="w-4 h-4 text-green-600 shrink-0" />
-          <span className="text-green-700">Converted to project:</span>
-          <button onClick={() => router.push(`/projects/${convertedProject.id}`)} className="font-medium text-green-800 hover:underline">
+        <div className="mb-5 flex items-center gap-2 bg-[#F4F4F4] border border-[#D4D4D4] px-4 py-2.5 text-sm">
+          <FolderOpen className="w-4 h-4 text-[#707070] shrink-0" />
+          <span className="text-[#707070]">Converted to project:</span>
+          <button onClick={() => router.push(`/projects/${convertedProject.id}`)} className="font-semibold text-black hover:underline">
             {convertedProject.name}
           </button>
         </div>
@@ -360,11 +360,11 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
       <div className="grid grid-cols-3 gap-5">
         {/* Left column — deal details */}
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
-            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
+          <div className="bg-white border border-[#D4D4D4] p-5">
+            <h2 className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-widest mb-4">Details</h2>
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-gray-400 block mb-1">MC Role</label>
+                <label className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-wide block mb-1">MC Role</label>
                 <select
                   value={form.mc_role ?? ''}
                   onChange={e => {
@@ -373,7 +373,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                     setForm(f => ({ ...f, mc_role: v }))
                     saveField({ mc_role: v || null })
                   }}
-                  className="text-sm text-gray-900 w-full border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none bg-transparent py-0.5"
+                  className="text-sm text-black w-full border-b border-transparent hover:border-[#D4D4D4] focus:border-[#707070] focus:outline-none bg-transparent py-0.5"
                 >
                   <option value="">—</option>
                   {localMcRoles.map(r => <option key={r.name} value={r.name}>{r.name}</option>)}
@@ -390,53 +390,53 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                         if (e.key === 'Escape') { setAddingRole(false); setNewRoleName('') }
                       }}
                       placeholder="New role name…"
-                      className="flex-1 px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none"
+                      className="flex-1 px-2 py-1 text-xs border border-[#D4D4D4] rounded-sm focus:outline-none focus:ring-1 focus:ring-black/20"
                     />
-                    <button type="button" disabled={savingRole || !newRoleName.trim()} onClick={handleAddRole} className="px-2 py-1 text-xs font-medium bg-gray-900 text-white rounded disabled:opacity-40">{savingRole ? '…' : 'Add'}</button>
-                    <button type="button" onClick={() => { setAddingRole(false); setNewRoleName('') }} className="px-2 py-1 text-xs text-gray-500 border border-gray-200 rounded">Cancel</button>
+                    <button type="button" disabled={savingRole || !newRoleName.trim()} onClick={handleAddRole} className="px-2 py-1 text-xs font-medium bg-black text-white rounded-sm disabled:opacity-40">{savingRole ? '…' : 'Add'}</button>
+                    <button type="button" onClick={() => { setAddingRole(false); setNewRoleName('') }} className="px-2 py-1 text-xs text-[#707070] border border-[#D4D4D4] rounded-sm">Cancel</button>
                   </div>
                 )}
               </div>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">Event date</label>
+                <label className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-wide block mb-1">Event date</label>
                 <input
                   type="date"
                   value={form.event_date}
                   onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))}
                   onBlur={() => saveField({ event_date: form.event_date || null })}
-                  className="text-sm text-gray-900 w-full border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none bg-transparent py-0.5"
+                  className="text-sm text-black w-full border-b border-transparent hover:border-[#D4D4D4] focus:border-[#707070] focus:outline-none bg-transparent py-0.5"
                 />
               </div>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">Location</label>
+                <label className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-wide block mb-1">Location</label>
                 <input
                   value={form.location}
                   onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
                   onBlur={() => saveField({ location: form.location || null })}
                   placeholder="City, Country"
-                  className="text-sm text-gray-900 w-full border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none bg-transparent placeholder:text-gray-300 py-0.5"
+                  className="text-sm text-black w-full border-b border-transparent hover:border-[#D4D4D4] focus:border-[#707070] focus:outline-none bg-transparent placeholder:text-[#D4D4D4] py-0.5"
                 />
               </div>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">Category</label>
+                <label className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-wide block mb-1">Category</label>
                 <select
                   value={form.category}
                   onChange={e => { const v = e.target.value; setForm(f => ({ ...f, category: v })); saveField({ category: v || null }) }}
-                  className="text-sm text-gray-900 w-full border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none bg-transparent py-0.5"
+                  className="text-sm text-black w-full border-b border-transparent hover:border-[#D4D4D4] focus:border-[#707070] focus:outline-none bg-transparent py-0.5"
                 >
                   <option value="">—</option>
                   {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">Notes</label>
+                <label className="text-xs font-semibold text-[#A3A3A3] uppercase tracking-wide block mb-1">Notes</label>
                 <textarea
                   value={form.notes}
                   onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                   onBlur={() => saveField({ notes: form.notes || null })}
                   placeholder="Add notes…"
                   rows={4}
-                  className="text-sm text-gray-900 w-full border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none bg-transparent resize-none placeholder:text-gray-300 py-0.5"
+                  className="text-sm text-black w-full border-b border-transparent hover:border-[#D4D4D4] focus:border-[#707070] focus:outline-none bg-transparent resize-none placeholder:text-[#D4D4D4] py-0.5"
                 />
               </div>
             </div>
@@ -447,17 +447,17 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
         <div className="col-span-2 space-y-4">
 
           {/* Talent shortlist */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h2 className="text-sm font-semibold text-gray-900">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
+              <h2 className="text-sm font-semibold text-black">
                 Talent Shortlist
                 {oppTalents.length > 0 && (
-                  <span className="ml-2 text-xs font-normal text-gray-400">{oppTalents.length}</span>
+                  <span className="ml-2 text-xs font-normal text-[#A3A3A3]">{oppTalents.length}</span>
                 )}
               </h2>
               <button
                 onClick={() => setAddTalentOpen(true)}
-                className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"
+                className="inline-flex items-center gap-1 text-xs text-[#A3A3A3] hover:text-black"
               >
                 <Plus className="w-3 h-3" /> Add talent
               </button>
@@ -465,19 +465,19 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             {oppTalents.length === 0 ? (
               <p className="px-5 py-4 text-sm text-gray-400">No talents on this shortlist yet.</p>
             ) : (
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-[#E8E8E8]">
                 {oppTalents.map(ot => (
                   <div key={ot.id} className="flex items-center justify-between px-5 py-3 group">
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/talents/${ot.talent?.id}`}
-                        className="text-sm font-medium text-gray-900 hover:underline"
+                        className="text-sm font-medium text-black hover:underline"
                         onClick={e => e.stopPropagation()}
                       >
                         {ot.talent?.name ?? 'Unknown'}
                       </Link>
                       {ot.talent?.ig_followers && (
-                        <span className="text-xs text-gray-400">{ot.talent.ig_followers} IG</span>
+                        <span className="text-xs text-[#A3A3A3]">{ot.talent.ig_followers} IG</span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
@@ -486,7 +486,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                         onChange={e => updateTalentStatus(ot.id, e.target.value)}
                         className={cn(
                           'text-xs font-medium px-2 py-1 rounded-full border-0 focus:outline-none focus:ring-1 focus:ring-black/10 cursor-pointer',
-                          TALENT_STATUS_COLORS[ot.status] ?? 'bg-gray-100 text-gray-600'
+                          TALENT_STATUS_COLORS[ot.status] ?? 'bg-[#F4F4F4] text-[#707070]'
                         )}
                       >
                         {TALENT_STATUSES.map(s => (
@@ -495,7 +495,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                       </select>
                       <button
                         onClick={() => removeTalent(ot.id)}
-                        className="text-gray-200 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                        className="text-[#D4D4D4] hover:text-[#EA333C] opacity-0 group-hover:opacity-100 transition-all"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -507,12 +507,12 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
           </div>
 
           {/* Documents */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <div className="flex items-center gap-3">
-                <h2 className="text-sm font-semibold text-gray-900">
+                <h2 className="text-sm font-semibold text-black">
                   Documents
-                  {documents.length > 0 && <span className="ml-2 text-xs font-normal text-gray-400">{documents.length}</span>}
+                  {documents.length > 0 && <span className="ml-2 text-xs font-normal text-[#A3A3A3]">{documents.length}</span>}
                 </h2>
                 <a
                   href="https://drive.google.com/drive/u/1/folders/1eFM6P6mBAbwf_qGKOgO_zp5N0qM9u8_A"
@@ -524,13 +524,13 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                   Opportunities folder
                 </a>
               </div>
-              <button onClick={() => setAddingDoc(v => !v)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
+              <button onClick={() => setAddingDoc(v => !v)} className="inline-flex items-center gap-1 text-xs text-[#A3A3A3] hover:text-black">
                 <Plus className="w-3 h-3" /> Add
               </button>
             </div>
 
             {addingDoc && (
-              <form onSubmit={handleAddDoc} className="px-5 py-4 border-b border-gray-100 space-y-3 bg-gray-50/50">
+              <form onSubmit={handleAddDoc} className="px-5 py-4 border-b border-[#E8E8E8] space-y-3 bg-gray-50/50">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-gray-700">Title *</label>
                   <Input
@@ -570,7 +570,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             {documents.length === 0 && !addingDoc ? (
               <p className="px-5 py-4 text-sm text-gray-400">No documents linked yet.</p>
             ) : (
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-[#E8E8E8]">
                 {documents.map(doc => (
                   <div key={doc.id} className="flex items-start justify-between px-5 py-3 group">
                     <div className="min-w-0 flex-1">
@@ -603,14 +603,14 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
           </div>
 
           {/* Conversations */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
-              <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
+              <h2 className="text-sm font-semibold text-black">Conversations</h2>
+              <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-[#A3A3A3] hover:text-black">
                 <Plus className="w-3 h-3" /> Log
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations.length && (
                 <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>
               )}

@@ -1,5 +1,8 @@
+import { Manrope } from 'next/font/google'
 import { createClient } from '@/lib/supabase/server'
 import { OpportunitiesClient } from './client'
+
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 
 export default async function OpportunitiesPage() {
   const supabase = await createClient()
@@ -15,11 +18,13 @@ export default async function OpportunitiesPage() {
   ])
 
   return (
-    <OpportunitiesClient
-      opportunities={opportunities ?? []}
-      talents={talents ?? []}
-      mcRoles={mcRoles ?? []}
-      categories={categories ?? []}
-    />
+    <div className={`${manrope.variable} font-[family-name:var(--font-manrope)]`}>
+      <OpportunitiesClient
+        opportunities={opportunities ?? []}
+        talents={talents ?? []}
+        mcRoles={mcRoles ?? []}
+        categories={categories ?? []}
+      />
+    </div>
   )
 }
