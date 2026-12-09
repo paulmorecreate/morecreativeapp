@@ -1,9 +1,6 @@
-import { Manrope } from 'next/font/google'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { OpportunityDetailClient } from './client'
-
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 
 export default async function OpportunityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -41,7 +38,6 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
   const oppData = opp as typeof opp & { converted_project?: { id: string; name: string } | null }
 
   return (
-    <div className={`${manrope.variable} font-[family-name:var(--font-manrope)]`}>
     <OpportunityDetailClient
       opp={oppData}
       oppTalents={oppTalents ?? []}
@@ -52,6 +48,5 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
       convertedProject={oppData.converted_project ?? null}
       documents={documents ?? []}
     />
-    </div>
   )
 }

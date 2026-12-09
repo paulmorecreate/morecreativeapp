@@ -315,7 +315,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
       <div className="mb-12">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <span className="inline-block w-1 h-6 rounded-full bg-gray-800" />
+            <span className="inline-block w-1 h-6 bg-[#141414]" />
             <div>
               <h2 className="text-lg font-semibold text-gray-900">Agencies</h2>
               <p className="text-xs text-gray-400">{sortedAgencies.length} of {agencies.length}</p>
@@ -349,22 +349,22 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="border border-[#D4D4D4] overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/50">
+              <tr className="border-b border-[#2E2E2E] bg-[#141414]">
                 {([['name','Name'],['country','Country'],['website','Website'],['agents','Agents']] as const).map(([col, label]) => (
-                  <th key={col} onClick={() => toggleAgencySort(col)} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700">
+                  <th key={col} onClick={() => toggleAgencySort(col)} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                     {label}<AgencySortIcon col={col} />
                   </th>
                 ))}
-                <th onClick={() => toggleAgencySort('last_updated')} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700 whitespace-nowrap">
+                <th onClick={() => toggleAgencySort('last_updated')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
                   Last Updated<AgencySortIcon col="last_updated" />
                 </th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-[#E8E8E8]">
               {sortedAgencies.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -377,7 +377,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                 return (
                 <tr
                   key={agency.id}
-                  className="transition-colors group hover:bg-gray-50/50"
+                  className="transition-colors group hover:bg-[#F4F4F4]"
                 >
                   <td className="px-4 py-3">
                     <Link href={`/agencies/${agency.id}`} className="font-medium text-gray-900 hover:text-black">
@@ -399,7 +399,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                   </td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
                     <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-gray-800"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-gray-800"
                       style={lastUpdatedColor ? { backgroundColor: lastUpdatedColor } : undefined}
                     >
                       {lastUpdatedDate}
@@ -431,9 +431,9 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <span className="inline-block w-1 h-6 rounded-full bg-indigo-500" />
+            <span className="inline-block w-1 h-6 bg-[#141414]" />
             <div>
-              <h2 className="text-lg font-semibold text-indigo-700">Agents</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Agents</h2>
               <p className="text-xs text-gray-400">{sortedAgents.length} of {agents.length}</p>
             </div>
           </div>
@@ -465,22 +465,22 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="border border-[#D4D4D4] overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-indigo-50 bg-indigo-50/40">
+              <tr className="border-b border-[#2E2E2E] bg-[#141414]">
                 {([['name','Name'],['agency','Agency'],['country','Country'],['email','Email']] as const).map(([col, label]) => (
-                  <th key={col} onClick={() => toggleAgentSort(col)} className="text-left px-4 py-3 font-medium text-indigo-400 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-indigo-600">
+                  <th key={col} onClick={() => toggleAgentSort(col)} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                     {label}<AgentSortIcon col={col} />
                   </th>
                 ))}
-                <th onClick={() => toggleAgentSort('last_updated')} className="text-left px-4 py-3 font-medium text-indigo-400 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-indigo-600 whitespace-nowrap">
+                <th onClick={() => toggleAgentSort('last_updated')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
                   Last Updated<AgentSortIcon col="last_updated" />
                 </th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-[#E8E8E8]">
               {sortedAgents.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -493,7 +493,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                 return (
                 <tr
                   key={agent.id}
-                  className="transition-colors group hover:bg-gray-50/50"
+                  className="transition-colors group hover:bg-[#F4F4F4]"
                 >
                   <td className="px-4 py-3">
                     <Link href={`/agents/${agent.id}`} className="font-medium text-gray-900 hover:text-black">
@@ -515,7 +515,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                   </td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
                     <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-gray-800"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-gray-800"
                       style={lastUpdatedColor ? { backgroundColor: lastUpdatedColor } : undefined}
                     >
                       {lastUpdatedDate}

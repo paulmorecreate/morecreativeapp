@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
+import { Manrope } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/providers'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', weight: ['300', '400', '600', '700', '800'] })
 
 export const metadata: Metadata = {
   title: 'More Creative',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} h-full`}>
+    <html lang="en" className={`${manrope.variable} h-full`}>
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />

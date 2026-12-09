@@ -165,22 +165,22 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="border border-[#D4D4D4] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
+            <tr className="border-b border-[#2E2E2E] bg-[#141414]">
               {([['name','Name'],['specialty','Specialty'],['based','Based'],['contact','Primary Contact']] as const).map(([col, label]) => (
-                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700">
+                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                   {label}<SortIcon col={col} />
                 </th>
               ))}
-              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700 whitespace-nowrap">
+              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
                 Last Updated<SortIcon col="last_updated" />
               </th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-[#E8E8E8]">
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -194,7 +194,7 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
               return (
                 <tr
                   key={p.id}
-                  className="transition-colors group hover:bg-gray-50/50"
+                  className="transition-colors group hover:bg-[#F4F4F4]"
                 >
                   <td className="px-4 py-3">
                     <Link href={`/photographers/${p.id}`} className="font-medium text-gray-900 hover:text-black">{p.name}</Link>
@@ -204,7 +204,7 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
                   <td className="px-4 py-3 text-gray-600 text-xs">{primary?.name ?? <span className="text-gray-300">—</span>}</td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
                     <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-gray-800"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-gray-800"
                       style={lastUpdatedColor ? { backgroundColor: lastUpdatedColor } : undefined}
                     >
                       {lastUpdatedDate}

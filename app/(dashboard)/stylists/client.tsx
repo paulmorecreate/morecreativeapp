@@ -184,10 +184,10 @@ export function StylistsClient({ stylists, userProfiles }: { stylists: Stylist[]
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="border border-[#D4D4D4] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
+            <tr className="border-b border-[#2E2E2E] bg-[#141414]">
               <th className="pl-4 pr-2 py-3 w-8">
                 <button
                   onClick={toggleSelectAll}
@@ -200,17 +200,17 @@ export function StylistsClient({ stylists, userProfiles }: { stylists: Stylist[]
                 </button>
               </th>
               {([['name','Name'],['based','Based'],['email','Email']] as const).map(([col, label]) => (
-                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700">
+                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                   {label}<SortIcon col={col} />
                 </th>
               ))}
-              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-gray-700 whitespace-nowrap">
+              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
                 Last Updated<SortIcon col="last_updated" />
               </th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-[#E8E8E8]">
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -224,7 +224,7 @@ export function StylistsClient({ stylists, userProfiles }: { stylists: Stylist[]
               return (
                 <tr
                   key={s.id}
-                  className={`transition-colors group ${isSelected ? 'bg-blue-50/30' : 'hover:bg-gray-50/50'}`}
+                  className={`transition-colors group ${isSelected ? 'bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]'}`}
                 >
                   <td className="pl-4 pr-2 py-3">
                     <button
@@ -243,7 +243,7 @@ export function StylistsClient({ stylists, userProfiles }: { stylists: Stylist[]
                   <td className="px-4 py-3 text-gray-600 text-xs">{s.email ?? <span className="text-gray-300">—</span>}</td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
                     <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-gray-800"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-gray-800"
                       style={lastUpdatedColor ? { backgroundColor: lastUpdatedColor } : undefined}
                     >
                       {lastUpdatedDate}

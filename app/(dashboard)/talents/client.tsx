@@ -797,10 +797,10 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="border border-[#D4D4D4] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-400 bg-gray-800">
+            <tr className="border-b border-[#2E2E2E] bg-[#141414]">
               <th className="pl-4 pr-2 py-3 w-8">
                 <button
                   onClick={toggleSelectAll}
@@ -812,22 +812,22 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                   {someSelected && !allSelected && <Minus className="w-2.5 h-2.5 text-gray-300" />}
                 </button>
               </th>
-              <th onClick={() => toggleSort('name')} className="text-left px-4 py-3 font-medium text-gray-200 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
+              <th onClick={() => toggleSort('name')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                 Name<SortIcon col="name" />
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-200 text-xs uppercase tracking-wide">Links</th>
+              <th className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide">Links</th>
               {([['talent_level','Level'],['category','Cat'],['agent','Agent'],['ig_followers','IG Followers'],['tiktok_followers','TK Followers']] as [string,string][]).map(([col, label]) => (
-                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-gray-200 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
+                <th key={col} onClick={() => toggleSort(col)} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white">
                   {label}<SortIcon col={col} />
                 </th>
               ))}
-              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-gray-200 text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
+              <th onClick={() => toggleSort('last_updated')} className="text-left px-4 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wide cursor-pointer select-none hover:text-white whitespace-nowrap">
                 Last Updated<SortIcon col="last_updated" />
               </th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-400">
+          <tbody className="divide-y divide-[#E8E8E8]">
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -843,7 +843,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                 <tr
                   key={talent.id}
                   onDoubleClick={() => router.push(`/talents/${talent.id}`)}
-                  className={`transition-colors group cursor-pointer ${isSelected ? 'bg-blue-50/30' : i % 2 === 1 ? 'bg-slate-100' : 'bg-white'} hover:bg-blue-50/40`}
+                  className={`transition-colors group cursor-pointer ${isSelected ? 'bg-[#E8E8E8]' : i % 2 === 1 ? 'bg-[#F4F4F4]' : 'bg-white'} hover:bg-[#E8E8E8]`}
                 >
                   <td className="pl-4 pr-2 py-3">
                     <button
@@ -877,7 +877,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                   <td className="px-4 py-3 text-gray-600 text-xs">{talent.tiktok_followers ?? <span className="text-gray-300">—</span>}</td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
                     <span
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-gray-800"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-gray-800"
                       style={lastUpdatedColor ? { backgroundColor: lastUpdatedColor } : undefined}
                     >
                       {lastUpdatedDate}
