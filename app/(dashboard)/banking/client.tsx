@@ -1415,8 +1415,7 @@ export function BankingClient({ transactions: initialTransactions, openingBalanc
                         <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', {
                           'bg-red-50 text-red-700': c.ledger_type === 'expense',
                           'bg-green-50 text-green-700': c.ledger_type === 'income',
-                          'bg-[#F4F4F4] text-[#5C5C5C]': c.ledger_type === 'shareholder',
-                          'bg-[#F4F4F4] text-[#5C5C5C]': c.ledger_type === 'transfer',
+                          'bg-[#F4F4F4] text-[#5C5C5C]': c.ledger_type === 'shareholder' || c.ledger_type === 'transfer',
                           'bg-[#E8E8E8] text-gray-500': c.ledger_type === 'neutral',
                         })}>
                           {c.ledger_type}
