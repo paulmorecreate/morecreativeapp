@@ -54,14 +54,14 @@ const BRAND_SHOW_STATUS_OPTS = [
   { value: 'Cancelled',       label: 'Cancelled' },
 ]
 
-// Header bar gradient per brand-show status; null = default red
+// Header bar colour per brand-show status; null = brand red
 function showHeaderGradient(status: string | null): string {
   switch (status) {
-    case 'In Conversation': return 'bg-gradient-to-r from-orange-600 via-orange-400 to-orange-600'
-    case 'Confirmed':       return 'bg-gradient-to-r from-green-700 via-green-500 to-green-700'
-    case 'Rejected':        return 'bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700'
-    case 'Cancelled':       return 'bg-gradient-to-r from-gray-500 via-gray-400 to-gray-500'
-    default:                return 'bg-gradient-to-r from-[#b80024] via-[#ff3355] to-[#b80024]'
+    case 'In Conversation': return 'bg-orange-500'
+    case 'Confirmed':       return 'bg-green-700'
+    case 'Rejected':        return 'bg-[#2E2E2E]'
+    case 'Cancelled':       return 'bg-[#707070]'
+    default:                return 'bg-[#EA333C]'
   }
 }
 
@@ -2515,7 +2515,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 const previewTalents = talents.slice(0, 4)
                 const overflow = talents.length - previewTalents.length
                 return (
-                  <div key={show.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col">
+                  <div key={show.id} className="bg-white border border-[#D4D4D4] overflow-hidden flex flex-col">
                     {/* Coloured header */}
                     <div className={cn('px-3 py-2', showHeaderGradient(status))}>
                       <div className="flex items-start justify-between gap-1">
@@ -2604,12 +2604,12 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
             <div
               key={show.id}
               className={cn(
-                'bg-white rounded-xl border transition-all',
+                'bg-white border transition-all',
                 dragDuplicateShowId === show.id
                   ? 'border-amber-400 ring-2 ring-amber-100'
                   : dragOverShowId === show.id && draggingTalentId
                   ? 'border-[#FF0031] ring-2 ring-red-100'
-                  : 'border-gray-200'
+                  : 'border-[#D4D4D4]'
               )}
               onDragOver={e => { e.preventDefault(); if (draggingTalentId) setDragOverShowId(show.id) }}
               onDragEnter={e => { e.preventDefault(); if (draggingTalentId) setDragOverShowId(show.id) }}
@@ -2617,7 +2617,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
               onDrop={e => { e.preventDefault(); handleDrop(show); setDragOverShowId(null) }}
             >
               {/* Thinner coloured bar */}
-              <div className={cn('flex items-center justify-between px-3 py-1.5 rounded-t-xl', showHeaderGradient(showStatuses[show.id] ?? null))}>
+              <div className={cn('flex items-center justify-between px-3 py-1.5', showHeaderGradient(showStatuses[show.id] ?? null))}>
                 <div className="flex items-center gap-2 min-w-0">
                   <button
                     onClick={() => toggleShowCollapse(show.id)}
@@ -2899,7 +2899,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setGridDetailShowId(null)}>
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
               {/* Header */}
-              <div className={cn('flex items-center justify-between px-5 py-3 rounded-t-2xl', showHeaderGradient(status))}>
+              <div className={cn('flex items-center justify-between px-5 py-3', showHeaderGradient(status))}>
                 <div className="flex items-center gap-2 min-w-0">
                   <Link href={`/brands/${show.brand?.id}`} className="text-base font-semibold text-white hover:text-white/80 truncate">
                     {show.brand?.name ?? '—'}
