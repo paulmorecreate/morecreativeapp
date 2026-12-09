@@ -31,6 +31,16 @@ function fmtDate(d: string | null): string {
 }
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    return await generatePdf(req, params)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.stack ?? err.message : String(err)
+    console.error('[pdf-route]', message)
+    return new NextResponse(`PDF generation failed:\n\n${message}`, { status: 500, headers: { 'Content-Type': 'text/plain' } })
+  }
+}
+
+async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
   const { id } = await params
   const supabase = await createClient()
 
