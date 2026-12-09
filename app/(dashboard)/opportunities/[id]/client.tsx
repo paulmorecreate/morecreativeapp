@@ -485,7 +485,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                         value={ot.status}
                         onChange={e => updateTalentStatus(ot.id, e.target.value)}
                         className={cn(
-                          'text-xs font-medium px-2 py-1 rounded-full border-0 focus:outline-none focus:ring-1 focus:ring-black/10 cursor-pointer',
+                          'text-xs font-medium px-2 py-1 rounded border-0 focus:outline-none focus:ring-1 focus:ring-black/10 cursor-pointer',
                           TALENT_STATUS_COLORS[ot.status] ?? 'bg-[#F4F4F4] text-[#707070]'
                         )}
                       >
@@ -530,7 +530,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             </div>
 
             {addingDoc && (
-              <form onSubmit={handleAddDoc} className="px-5 py-4 border-b border-[#E8E8E8] space-y-3 bg-gray-50/50">
+              <form onSubmit={handleAddDoc} className="px-5 py-4 border-b border-[#E8E8E8] space-y-3 bg-[#F4F4F4]/50">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-gray-700">Title *</label>
                   <Input
@@ -559,7 +559,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                   />
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => { setAddingDoc(false); setDocForm({ title: '', url: '', notes: '' }) }} className="px-3 py-1.5 text-xs text-gray-500 border border-gray-200 rounded-lg hover:bg-gray-50">Cancel</button>
+                  <button type="button" onClick={() => { setAddingDoc(false); setDocForm({ title: '', url: '', notes: '' }) }} className="px-3 py-1.5 text-xs text-gray-500 border border-[#D4D4D4] hover:bg-[#F4F4F4]">Cancel</button>
                   <button type="submit" disabled={savingDoc || !docForm.title.trim() || !docForm.url.trim()} className="px-3 py-1.5 text-xs font-medium bg-gray-900 text-white rounded-lg disabled:opacity-40">
                     {savingDoc ? 'Saving…' : 'Save'}
                   </button>
@@ -678,7 +678,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
           <p className="text-sm text-gray-600">
             This will create a new Project from this opportunity and move the talent shortlist across.
           </p>
-          <div className="bg-gray-50 rounded-lg px-4 py-3 space-y-1 text-sm">
+          <div className="bg-[#F4F4F4] px-4 py-3 space-y-1 text-sm">
             <p><span className="text-gray-400">Name:</span> <span className="font-medium text-gray-900">{opp.name}</span></p>
             {opp.event_date && <p><span className="text-gray-400">Date:</span> {new Date(opp.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>}
             {opp.location && <p><span className="text-gray-400">Location:</span> {opp.location}</p>}
@@ -689,7 +689,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             <button type="button" onClick={() => setConvertOpen(false)} className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
               Cancel
             </button>
-            <button type="button" onClick={handleConvert} disabled={converting} className="flex-1 px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium transition-colors disabled:opacity-50">
+            <button type="button" onClick={handleConvert} disabled={converting} className="flex-1 px-4 py-2 bg-[#000000] hover:bg-[#141414] text-white text-sm font-medium transition-colors disabled:opacity-50">
               {converting ? 'Converting…' : 'Convert to Project'}
             </button>
           </div>

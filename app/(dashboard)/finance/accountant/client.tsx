@@ -62,7 +62,7 @@ function SelectCell({ value, options, onChange }: {
         value={value ?? ''}
         onChange={e => { onChange(e.target.value || null); setEditing(false) }}
         onBlur={() => setEditing(false)}
-        className="text-xs border border-gray-300 rounded px-1.5 py-1 bg-white focus:outline-none focus:border-gray-500 max-w-[160px]"
+        className="text-xs border border-[#A3A3A3] rounded px-1.5 py-1 bg-white focus:outline-none focus:border-[#5C5C5C] max-w-[160px]"
       >
         <option value="">— clear —</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -89,7 +89,7 @@ function TextCell({ value, onChange }: { value: string | null; onChange: (v: str
       <input
         autoFocus value={draft} onChange={e => setDraft(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(false) }}
-        className="text-xs border border-gray-300 rounded px-1.5 py-1 focus:outline-none focus:border-gray-500 w-40"
+        className="text-xs border border-[#A3A3A3] rounded px-1.5 py-1 focus:outline-none focus:border-[#5C5C5C] w-40"
       />
       <button onClick={save} className="text-green-600 hover:text-green-700"><Check className="w-3 h-3" /></button>
       <button onClick={() => setEditing(false)} className="text-gray-400 hover:text-gray-600"><X className="w-3 h-3" /></button>
@@ -452,14 +452,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
     return (
       <div>
         {rows.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-xl px-5 py-10 text-center">
+          <div className="bg-white border border-[#D4D4D4] px-5 py-10 text-center">
             <p className="text-sm text-gray-400">No transactions found.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+          <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
             <table className="w-full text-xs min-w-[900px]">
               <thead>
-                <tr className="border-b border-gray-100">
+                <tr className="border-b border-[#E8E8E8]">
                   <th className="px-3 py-2.5 text-left font-semibold text-gray-500 cursor-pointer whitespace-nowrap" onClick={() => toggleSort('date')}>
                     Date <SortIcon col="date" />
                   </th>
@@ -487,18 +487,18 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
                 {rows.map(t => {
                   const isExpanded = expandedTxId === t.id
                   return (
                     <React.Fragment key={t.id}>
                       <tr
                         onClick={() => setExpandedTxId(isExpanded ? null : t.id)}
-                        className={cn('transition-colors cursor-pointer', !t.accounting_category ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
+                        className={cn('transition-colors cursor-pointer', !t.accounting_category ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-[#F4F4F4]', isExpanded && '!bg-[#E8E8E8]')}
                       >
                         <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{fmtDate(t.date)}</td>
                         <td className="px-3 py-2 text-gray-400 whitespace-nowrap">
-                          <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.currency === 'EUR' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')}>
+                          <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.currency === 'EUR' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : 'bg-[#F4F4F4] text-[#5C5C5C]')}>
                             {t.currency}
                           </span>
                         </td>
@@ -528,8 +528,8 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-gray-50">
-                          <td colSpan={9} className="px-4 py-3 border-b border-gray-200">
+                        <tr className="bg-[#F4F4F4]">
+                          <td colSpan={9} className="px-4 py-3 border-b border-[#D4D4D4]">
                             <div className="flex gap-8">
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Full Description</p>
@@ -548,11 +548,11 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                                         if (url !== t.document_url) updateTransaction(t.id, { document_url: url })
                                       }}
                                       placeholder="Paste Google Drive link…"
-                                      className="flex-1 text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400 bg-white"
+                                      className="flex-1 text-xs border border-[#D4D4D4] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#707070] bg-white"
                                       onClick={e => e.stopPropagation()}
                                     />
                                     {t.document_url && (
-                                      <a href={t.document_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="text-blue-500 hover:text-blue-700 shrink-0">
+                                      <a href={t.document_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="text-[#5C5C5C] hover:text-[#000000] shrink-0">
                                         <ExternalLink className="w-4 h-4" />
                                       </a>
                                     )}
@@ -568,10 +568,10 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                 })}
               </tbody>
             </table>
-            <div className="px-3 py-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+            <div className="px-3 py-2 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
               {rows.length} transaction{rows.length !== 1 ? 's' : ''}
               {rows.some(t => t.currency !== 'AED') && (
-                <span className="ml-3 text-blue-500">EUR amounts converted using monthly average rates</span>
+                <span className="ml-3 text-[#5C5C5C]">EUR amounts converted using monthly average rates</span>
               )}
             </div>
           </div>
@@ -600,14 +600,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-1 border-b border-gray-200 mb-6 overflow-x-auto">
+      <div className="flex gap-1 border-b border-[#D4D4D4] mb-6 overflow-x-auto">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => switchTab(key)}
             className={cn(
               'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap -mb-px',
-              tab === key ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
+              tab === key ? 'border-[#000000] text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
             )}
           >
             {label}
@@ -622,14 +622,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <div className="flex gap-1">
               {[2025, 2026, 2027].map(y => (
-                <button key={y} onClick={() => setLedgerYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', ledgerYear === y ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={y} onClick={() => setLedgerYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', ledgerYear === y ? 'bg-[#000000] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {y}
                 </button>
               ))}
             </div>
             <div className="flex gap-1">
               {(['all', 'AED', 'EUR', 'CC'] as const).map(v => (
-                <button key={v} onClick={() => setExpType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', expType === v ? 'bg-gray-700 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={v} onClick={() => setExpType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', expType === v ? 'bg-[#141414] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {v === 'all' ? 'All' : v === 'CC' ? 'Card' : v}
                 </button>
               ))}
@@ -637,7 +637,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             <select
               value={expCategory}
               onChange={e => setExpCategory(e.target.value)}
-              className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-gray-400"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-[#707070]"
             >
               <option value="all">All categories</option>
               {expCategoryOptions.hasNone && <option value="__none__">Uncategorised</option>}
@@ -648,7 +648,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               value={expSearch}
               onChange={e => setExpSearch(e.target.value)}
               placeholder="Search…"
-              className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-gray-400 w-44"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#707070] w-44"
             />
           </div>
           <TxTable rows={expenseFiltered} />
@@ -662,14 +662,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <div className="flex gap-1">
               {[2025, 2026, 2027].map(y => (
-                <button key={y} onClick={() => setLedgerYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', ledgerYear === y ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={y} onClick={() => setLedgerYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', ledgerYear === y ? 'bg-[#000000] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {y}
                 </button>
               ))}
             </div>
             <div className="flex gap-1">
               {(['all', 'AED', 'EUR', 'CC'] as const).map(v => (
-                <button key={v} onClick={() => setIncType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', incType === v ? 'bg-gray-700 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={v} onClick={() => setIncType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', incType === v ? 'bg-[#141414] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {v === 'all' ? 'All' : v === 'CC' ? 'Card' : v}
                 </button>
               ))}
@@ -677,7 +677,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             <select
               value={incCategory}
               onChange={e => setIncCategory(e.target.value)}
-              className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-gray-400"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-[#707070]"
             >
               <option value="all">All categories</option>
               {incCategoryOptions.hasNone && <option value="__none__">Uncategorised</option>}
@@ -688,7 +688,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               value={incSearch}
               onChange={e => setIncSearch(e.target.value)}
               placeholder="Search…"
-              className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-gray-400 w-44"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#707070] w-44"
             />
           </div>
           <TxTable rows={incomeFiltered} />
@@ -702,14 +702,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           <div className="flex flex-wrap items-center gap-2 mb-5">
             <div className="flex gap-1">
               {[2025, 2026, 2027].map(y => (
-                <button key={y} onClick={() => setShrYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', shrYear === y ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={y} onClick={() => setShrYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', shrYear === y ? 'bg-[#000000] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {y}
                 </button>
               ))}
             </div>
             <div className="flex gap-1">
               {(['all', 'AED', 'EUR', 'CC'] as const).map(v => (
-                <button key={v} onClick={() => setShrType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', shrType === v ? 'bg-gray-700 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+                <button key={v} onClick={() => setShrType(v)} className={cn('px-2.5 py-1 text-xs font-medium rounded-md transition-colors', shrType === v ? 'bg-[#141414] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                   {v === 'all' ? 'All' : v === 'CC' ? 'Card' : v}
                 </button>
               ))}
@@ -718,7 +718,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               <select
                 value={shrCategory}
                 onChange={e => setShrCategory(e.target.value)}
-                className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-gray-400"
+                className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:border-[#707070]"
               >
                 <option value="all">All categories</option>
                 {shrCategoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
@@ -729,12 +729,12 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               value={shrSearch}
               onChange={e => setShrSearch(e.target.value)}
               placeholder="Search…"
-              className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-gray-400 w-44"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-3 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#707070] w-44"
             />
           </div>
 
           <div className="grid grid-cols-4 gap-3 mb-5">
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-500 mb-0.5">Opening Balance</p>
               <p className="text-lg font-semibold text-gray-900">
                 {shrOpeningBalance === 0 ? '—' : `AED ${Math.abs(shrOpeningBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
@@ -743,17 +743,17 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                 {shrYear === 2025 ? 'Year of incorporation' : shrOpeningBalance >= 0 ? 'Company owes shareholder' : 'Shareholder owes company'}
               </p>
             </div>
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+            <div className="bg-green-50 border border-green-100 px-5 py-3.5">
               <p className="text-xs font-medium text-green-600 mb-0.5">Funded (In)</p>
               <p className="text-lg font-semibold text-green-800">AED {shrStats.funded.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
               <p className="text-xs text-green-500 mt-0.5">Money put into company</p>
             </div>
-            <div className="bg-red-50 border border-red-100 rounded-xl px-5 py-3.5">
+            <div className="bg-red-50 border border-red-100 px-5 py-3.5">
               <p className="text-xs font-medium text-red-600 mb-0.5">Drawn (Out)</p>
               <p className="text-lg font-semibold text-red-800">AED {shrStats.drawn.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
               <p className="text-xs text-red-400 mt-0.5">Dividends, expenses, advances</p>
             </div>
-            <div className={cn('rounded-xl px-5 py-3.5 border', shrStats.closing < 0 ? 'bg-red-50 border-red-200' : 'bg-white border-gray-200')}>
+            <div className={cn('px-5 py-3.5 border', shrStats.closing < 0 ? 'bg-red-50 border-red-200' : 'bg-white border-[#D4D4D4]')}>
               <p className={cn('text-xs font-medium mb-0.5', shrStats.closing < 0 ? 'text-red-600' : 'text-gray-500')}>Closing Balance</p>
               <p className={cn('text-lg font-semibold', shrStats.closing < 0 ? 'text-red-700' : 'text-gray-900')}>
                 {shrStats.closing < 0 ? '(' : ''}AED {Math.abs(shrStats.closing).toLocaleString('en-US', { minimumFractionDigits: 2 })}{shrStats.closing < 0 ? ')' : ''}
@@ -765,7 +765,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           </div>
 
           {shrStats.closing < 0 && (
-            <div className="mb-4 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+            <div className="mb-4 bg-red-50 border border-red-200 px-4 py-3">
               <p className="text-sm text-red-800">
                 <strong>Shareholder has drawn more than funded in {shrYear}.</strong> He owes the company AED {Math.abs(shrStats.closing).toLocaleString('en-US', { minimumFractionDigits: 2 })} on a net basis.
               </p>
@@ -773,14 +773,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           )}
 
           {shrTxWithBalance.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-10 text-center">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-10 text-center">
               <p className="text-sm text-gray-400">No shareholder transactions in {shrYear}.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
               <table className="w-full text-xs min-w-[800px]">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50">
+                  <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                     <th className="px-4 py-2.5 text-left font-semibold text-gray-500">Date</th>
                     <th className="px-4 py-2.5 text-left font-semibold text-gray-500">Description</th>
                     <th className="px-4 py-2.5 text-left font-semibold text-gray-500">Category</th>
@@ -789,9 +789,9 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                     <th className="px-4 py-2.5 text-right font-semibold text-gray-500">Running Balance</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {shrYear !== 2025 && (
-                    <tr className="bg-gray-50">
+                    <tr className="bg-[#F4F4F4]">
                       <td className="px-4 py-2 text-gray-400 whitespace-nowrap">1 Jan {shrYear}</td>
                       <td className="px-4 py-2 text-gray-500 italic" colSpan={4}>Opening balance from audited Dec {shrYear - 1} accounts</td>
                       <td className="px-4 py-2 text-right font-semibold font-mono text-gray-700">
@@ -803,14 +803,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                     const aed = t.aed_equivalent ?? 0
                     const isIn = aed > 0
                     return (
-                      <tr key={t.id} className="hover:bg-gray-50">
+                      <tr key={t.id} className="hover:bg-[#F4F4F4]">
                         <td className="px-4 py-2.5 text-gray-600 whitespace-nowrap">{fmtDate(t.date)}</td>
                         <td className="px-4 py-2.5 text-gray-700 max-w-[260px] cursor-pointer" onClick={() => setExpandedTxId(expandedTxId === t.id ? null : t.id)}>
                           <p className={expandedTxId === t.id ? 'whitespace-pre-wrap break-words' : 'truncate'}>{t.description}</p>
                           {t.notes && <p className={cn('text-[10px] text-gray-400', expandedTxId === t.id ? 'break-words' : 'truncate')}>{t.notes}</p>}
                         </td>
                         <td className="px-4 py-2.5">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-600 whitespace-nowrap">{t.accounting_category}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E8E8E8] text-gray-600 whitespace-nowrap">{t.accounting_category}</span>
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium text-green-700 whitespace-nowrap font-mono">
                           {isIn ? Math.abs(aed).toLocaleString('en-US', { minimumFractionDigits: 2 }) : ''}
@@ -826,7 +826,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-gray-300 bg-gray-50">
+                  <tr className="border-t-2 border-[#A3A3A3] bg-[#F4F4F4]">
                     <td colSpan={3} className="px-4 py-3 text-xs font-semibold text-gray-500">Closing Balance – 31 Dec {shrYear}</td>
                     <td className="px-4 py-3 text-right text-xs font-semibold text-green-700 font-mono whitespace-nowrap">{shrStats.funded.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
                     <td className="px-4 py-3 text-right text-xs font-semibold text-red-700 font-mono whitespace-nowrap">{shrStats.drawn.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
@@ -836,7 +836,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                   </tr>
                 </tfoot>
               </table>
-              <p className="px-4 py-2.5 text-[10px] text-gray-400 border-t border-gray-100">
+              <p className="px-4 py-2.5 text-[10px] text-gray-400 border-t border-[#E8E8E8]">
                 Positive balance = company owes shareholder · Negative (in brackets) = shareholder owes company · EUR transactions converted at monthly average rate
               </p>
             </div>
@@ -849,7 +849,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
         <div>
           <div className="flex items-center gap-1 mb-5">
             {[2025, 2026, 2027].map(y => (
-              <button key={y} onClick={() => setPlYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', plYear === y ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-gray-200')}>
+              <button key={y} onClick={() => setPlYear(y)} className={cn('px-3 py-1.5 text-sm font-medium rounded-lg transition-colors', plYear === y ? 'bg-[#000000] text-white' : 'text-gray-500 hover:text-gray-700 bg-white border border-[#D4D4D4]')}>
                 {y}
               </button>
             ))}
@@ -858,7 +858,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           {(() => {
             const uncatCount = transactions.filter(t => !t.accounting_category && t.date.startsWith(String(plYear))).length
             return uncatCount > 0 ? (
-              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+              <div className="mb-4 bg-amber-50 border border-amber-200 px-4 py-3">
                 <p className="text-sm text-amber-800">
                   <strong>{uncatCount} uncategorised transaction{uncatCount !== 1 ? 's' : ''}</strong> in {plYear} are excluded — categorise them in Banking to include them here.
                 </p>
@@ -867,7 +867,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           })()}
 
           {monthlyPl.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-12 text-center">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-12 text-center">
               <p className="text-sm text-gray-400">No categorised transactions for {plYear}.</p>
             </div>
           ) : (() => {
@@ -879,26 +879,26 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             return (
               <>
                 <div className="grid grid-cols-3 gap-3 mb-5">
-                  <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+                  <div className="bg-green-50 border border-green-100 px-5 py-3.5">
                     <p className="text-xs font-medium text-green-600 mb-0.5">Total Income</p>
                     <p className="text-lg font-semibold text-green-800">{fmtAed(totalIncome)}</p>
                     <p className="text-xs text-green-500 mt-0.5">{plYear} year-to-date</p>
                   </div>
-                  <div className="bg-red-50 border border-red-100 rounded-xl px-5 py-3.5">
+                  <div className="bg-red-50 border border-red-100 px-5 py-3.5">
                     <p className="text-xs font-medium text-red-600 mb-0.5">Total Expenses</p>
                     <p className="text-lg font-semibold text-red-800">{fmtAed(totalExpenses)}</p>
                     <p className="text-xs text-red-400 mt-0.5">{plYear} year-to-date</p>
                   </div>
-                  <div className={cn('rounded-xl px-5 py-3.5 border', netPl >= 0 ? 'bg-white border-gray-200' : 'bg-red-50 border-red-100')}>
+                  <div className={cn('px-5 py-3.5 border', netPl >= 0 ? 'bg-white border-[#D4D4D4]' : 'bg-red-50 border-red-100')}>
                     <p className="text-xs font-medium text-gray-500 mb-0.5">Net P&L</p>
                     <p className={cn('text-lg font-semibold', netPl >= 0 ? 'text-gray-900' : 'text-red-700')}>{fmtAed(Math.abs(netPl))}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{netPl >= 0 ? 'Net surplus' : 'Net deficit'}</p>
                   </div>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
                   <table className="w-full text-sm min-w-[700px]">
                     <thead>
-                      <tr className="border-b border-gray-100 bg-gray-50">
+                      <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                         <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Month</th>
                         <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Income (AED)</th>
                         <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Expenses (AED)</th>
@@ -907,15 +907,15 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                         <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Cumulative</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-[#E8E8E8]">
                       {monthlyPl.map(row => {
                         const label = new Date(row.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
                         const isCurrent = row.month === currentMonth
                         return (
-                          <tr key={row.month} className={cn('transition-colors', isCurrent ? 'bg-blue-50/40' : 'hover:bg-gray-50')}>
+                          <tr key={row.month} className={cn('transition-colors', isCurrent ? 'bg-[#F4F4F4]/40' : 'hover:bg-[#F4F4F4]')}>
                             <td className="px-5 py-3 font-medium text-gray-900 whitespace-nowrap">
                               {label}
-                              {isCurrent && <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-700">Current</span>}
+                              {isCurrent && <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F4F4F4] text-[#5C5C5C]">Current</span>}
                             </td>
                             <td className="px-5 py-3 text-right font-medium text-green-700 whitespace-nowrap">
                               {row.income > 0 ? row.income.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : <span className="text-gray-300">—</span>}
@@ -940,7 +940,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                       })}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t-2 border-gray-300 bg-gray-50">
+                      <tr className="border-t-2 border-[#A3A3A3] bg-[#F4F4F4]">
                         <td className="px-5 py-3 text-xs font-semibold text-gray-500">Total {plYear}</td>
                         <td className="px-5 py-3 text-right text-sm font-semibold text-green-700 whitespace-nowrap">
                           {totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -956,7 +956,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                       </tr>
                     </tfoot>
                   </table>
-                  <p className="px-5 py-3 text-[10px] text-gray-400 border-t border-gray-100">
+                  <p className="px-5 py-3 text-[10px] text-gray-400 border-t border-[#E8E8E8]">
                     Income = all bank credits · Expenses = all bank debits · Own-account transfers and shareholder movements excluded · Uncategorised transactions excluded.
                   </p>
                 </div>
@@ -969,14 +969,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
       {/* ── VAT Workings ─────────────────────────────────────────────────────── */}
       {tab === 'vat' && (
         <>
-          <div className="mb-5 bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5">
+          <div className="mb-5 bg-[#F4F4F4] border border-[#D4D4D4] px-5 py-3.5">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <p className="text-xs font-medium text-blue-700 mb-0.5">UAE VAT — Quarterly Returns</p>
-                <p className="text-xs text-blue-500">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
+                <p className="text-xs font-medium text-[#000000] mb-0.5">UAE VAT — Quarterly Returns</p>
+                <p className="text-xs text-[#5C5C5C]">Output VAT = 5% charged on sales invoices (non-cancelled, VAT-enabled). Input VAT = VAT paid on purchase invoices. Returns due 28 days after quarter end.</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs text-blue-600 font-mono font-medium">TRN: {VAT_TRN}</p>
+                <p className="text-xs text-[#5C5C5C] font-mono font-medium">TRN: {VAT_TRN}</p>
               </div>
             </div>
           </div>
@@ -986,10 +986,10 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
               <p className="text-sm text-gray-400">No VAT data yet — add VAT to sales or purchase invoices.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white border border-[#D4D4D4] overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100">
+                  <tr className="border-b border-[#E8E8E8]">
                     <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Reporting Quarter</th>
                     <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Output VAT (Collected)</th>
                     <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Input VAT (Paid)</th>
@@ -998,7 +998,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                     <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {vatByQuarter.map(q => {
                     const isCurrent = !q.preReg && q.key === currentQuarterKey
                     const today = new Date().toISOString().slice(0, 10)
@@ -1010,13 +1010,13 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                       <React.Fragment key={q.key}>
                         <tr
                           onClick={() => setExpandedVatQuarter(isExpanded ? null : q.key)}
-                          className={cn('transition-colors cursor-pointer', q.preReg ? 'bg-gray-50/60 hover:bg-gray-100/60' : isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-gray-50', isExpanded && '!bg-gray-100')}
+                          className={cn('transition-colors cursor-pointer', q.preReg ? 'bg-[#F4F4F4]/60 hover:bg-[#E8E8E8]/60' : isDueSoon ? 'bg-amber-50/60 hover:bg-amber-50' : isCurrent ? 'bg-[#F4F4F4]/50 hover:bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]', isExpanded && '!bg-[#E8E8E8]')}
                         >
                           <td className="px-5 py-4 font-semibold text-gray-900">
                             <div className="flex items-center gap-2">
                               {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
                               <span className={q.preReg ? 'text-gray-500' : ''}>{q.label}</span>
-                              {isCurrent && <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">Current</span>}
+                              {isCurrent && <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-[#F4F4F4] text-[#5C5C5C]">Current</span>}
                             </div>
                           </td>
                           <td className={cn('px-5 py-4 text-right font-medium', q.preReg ? 'text-gray-400' : 'text-gray-900')}>{fmtAed(q.outputVat)}</td>
@@ -1033,21 +1033,21 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                           </td>
                           <td className="px-5 py-4">
                             {q.preReg ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Pre-registration</span>
+                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-[#E8E8E8] text-gray-500">Pre-registration</span>
                             ) : isOverdue ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
+                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">Overdue</span>
                             ) : isDueSoon ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Due in {daysUntilDue}d</span>
+                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700">Due in {daysUntilDue}d</span>
                             ) : isCurrent ? (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In Progress</span>
+                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-[#F4F4F4] text-[#5C5C5C]">In Progress</span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">Filed</span>
+                              <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-50 text-green-700">Filed</span>
                             )}
                           </td>
                         </tr>
                         {isExpanded && (
-                          <tr className="bg-gray-50/80">
-                            <td colSpan={6} className="px-6 py-4 border-b border-gray-200">
+                          <tr className="bg-[#F4F4F4]/80">
+                            <td colSpan={6} className="px-6 py-4 border-b border-[#D4D4D4]">
                               {q.preReg && (
                                 <p className="text-xs text-gray-400 mb-3 italic">Pre-registration period — no formal VAT return required. Figures shown are from invoices with VAT applied.</p>
                               )}
@@ -1059,14 +1059,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                                   ) : (
                                     <table className="w-full text-xs">
                                       <thead>
-                                        <tr className="text-gray-400 border-b border-gray-200">
+                                        <tr className="text-gray-400 border-b border-[#D4D4D4]">
                                           <th className="pb-1.5 text-left font-medium">Invoice</th>
                                           <th className="pb-1.5 text-left font-medium">Billed To</th>
                                           <th className="pb-1.5 text-right font-medium">Subtotal</th>
                                           <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-gray-100">
+                                      <tbody className="divide-y divide-[#E8E8E8]">
                                         {q.outputLines.map((l, i) => (
                                           <tr key={i}>
                                             <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
@@ -1086,14 +1086,14 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                                   ) : (
                                     <table className="w-full text-xs">
                                       <thead>
-                                        <tr className="text-gray-400 border-b border-gray-200">
+                                        <tr className="text-gray-400 border-b border-[#D4D4D4]">
                                           <th className="pb-1.5 text-left font-medium">Invoice</th>
                                           <th className="pb-1.5 text-left font-medium">Supplier</th>
                                           <th className="pb-1.5 text-right font-medium">Net Amount</th>
                                           <th className="pb-1.5 text-right font-medium">VAT (AED)</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-gray-100">
+                                      <tbody className="divide-y divide-[#E8E8E8]">
                                         {q.inputLines.map((l, i) => (
                                           <tr key={i}>
                                             <td className="py-1.5 text-gray-700 font-mono">{l.invoiceNumber}</td>
@@ -1127,7 +1127,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             <p className="text-xs text-gray-400">MORECREATIVE FZCO – {tbYear} PROVISIONAL TRIAL BALANCE</p>
             <div className="flex items-center gap-1">
               {[2025, 2026, 2027].map(y => (
-                <button key={y} onClick={() => setTbYear(y)} className={cn('px-2.5 py-0.5 rounded text-xs font-medium transition-colors', tbYear === y ? 'bg-gray-800 text-white' : 'text-gray-400 hover:text-gray-700')}>
+                <button key={y} onClick={() => setTbYear(y)} className={cn('px-2.5 py-0.5 rounded text-xs font-medium transition-colors', tbYear === y ? 'bg-[#141414] text-white' : 'text-gray-400 hover:text-gray-700')}>
                   {y}
                 </button>
               ))}
@@ -1142,7 +1142,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
           {(() => {
             const uncatCount = transactions.filter(t => !t.accounting_category && t.date.startsWith(String(tbYear))).length
             return uncatCount > 0 ? (
-              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+              <div className="mb-4 bg-amber-50 border border-amber-200 px-4 py-3">
                 <p className="text-sm text-amber-800">
                   <strong>{uncatCount} uncategorised transaction{uncatCount !== 1 ? 's' : ''}</strong> in {tbYear} are excluded — categorise them in Banking to include them here.
                 </p>
@@ -1150,34 +1150,34 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             ) : null
           })()}
 
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
+                <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Account</th>
                   <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Debit (AED)</th>
                   <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Credit (AED)</th>
                   <th className="px-3 py-3 w-8" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
 
                 {tbYear === 2026 && (<>
-                  <tr className="bg-gray-50">
+                  <tr className="bg-[#F4F4F4]">
                     <td colSpan={4} className="px-5 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">
                       Opening Balances – 1 Jan 2026
                     </td>
                   </tr>
                   {openingBalances.filter(b => !b.is_credit_card).map(ob => (
-                    <tr key={ob.id} className="hover:bg-gray-50 group">
+                    <tr key={ob.id} className="hover:bg-[#F4F4F4] group">
                       {editingOb?.id === ob.id ? (
                         <>
                           <td className="px-5 py-2 text-sm text-gray-700">{ob.account_name}</td>
                           <td className="px-5 py-2">
-                            <input type="number" step="0.01" value={obDraft.debit_aed} onChange={e => setObDraft(d => ({ ...d, debit_aed: e.target.value }))} className="text-xs border border-gray-300 rounded px-2 py-1 w-28 text-right focus:outline-none" />
+                            <input type="number" step="0.01" value={obDraft.debit_aed} onChange={e => setObDraft(d => ({ ...d, debit_aed: e.target.value }))} className="text-xs border border-[#A3A3A3] rounded px-2 py-1 w-28 text-right focus:outline-none" />
                           </td>
                           <td className="px-5 py-2">
-                            <input type="number" step="0.01" value={obDraft.credit_aed} onChange={e => setObDraft(d => ({ ...d, credit_aed: e.target.value }))} className="text-xs border border-gray-300 rounded px-2 py-1 w-28 text-right focus:outline-none" />
+                            <input type="number" step="0.01" value={obDraft.credit_aed} onChange={e => setObDraft(d => ({ ...d, credit_aed: e.target.value }))} className="text-xs border border-[#A3A3A3] rounded px-2 py-1 w-28 text-right focus:outline-none" />
                           </td>
                           <td className="px-3 py-2">
                             <div className="flex gap-1">
@@ -1204,11 +1204,11 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
                 {trialBalance.expenseMap.size > 0 && (
                   <>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">{tbYear} P&L Movements</td>
                     </tr>
                     {Array.from(trialBalance.expenseMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([cat, { debit, credit }]) => (
-                      <tr key={cat} className="hover:bg-gray-50">
+                      <tr key={cat} className="hover:bg-[#F4F4F4]">
                         <td className="px-5 py-2.5 text-sm text-gray-700">{cat}</td>
                         <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{debit > 0 ? debit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
                         <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{credit > 0 ? credit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
@@ -1220,10 +1220,10 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
                 {trialBalance.incomeCredit > 0 && (
                   <>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">{tbYear} Income Movements</td>
                     </tr>
-                    <tr className="hover:bg-gray-50">
+                    <tr className="hover:bg-[#F4F4F4]">
                       <td className="px-5 py-2.5 text-sm text-gray-700">Client receipts</td>
                       <td className="px-5 py-2.5 text-right text-sm font-mono text-gray-700" />
                       <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{trialBalance.incomeCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -1234,11 +1234,11 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
                 {trialBalance.shareholderMap.size > 0 && (
                   <>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">{tbYear} Shareholder Current Account Movements</td>
                     </tr>
                     {Array.from(trialBalance.shareholderMap.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([cat, { debit, credit }]) => (
-                      <tr key={cat} className="hover:bg-gray-50">
+                      <tr key={cat} className="hover:bg-[#F4F4F4]">
                         <td className="px-5 py-2.5 text-sm text-gray-700">{cat}</td>
                         <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{debit > 0 ? debit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
                         <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{credit > 0 ? credit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
@@ -1250,10 +1250,10 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
 
                 {(trialBalance.capitalDebit > 0 || trialBalance.capitalCredit > 0) && (
                   <>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wide">{tbYear} Share Capital</td>
                     </tr>
-                    <tr className="hover:bg-gray-50">
+                    <tr className="hover:bg-[#F4F4F4]">
                       <td className="px-5 py-2.5 text-sm text-gray-700">Share Capital</td>
                       <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{trialBalance.capitalDebit > 0 ? trialBalance.capitalDebit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
                       <td className="px-5 py-2.5 text-right text-sm text-gray-700 font-mono">{trialBalance.capitalCredit > 0 ? trialBalance.capitalCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}</td>
@@ -1262,9 +1262,9 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                   </>
                 )}
 
-                <tr className="border-t-2 border-gray-300 bg-gray-50">
+                <tr className="border-t-2 border-[#A3A3A3] bg-[#F4F4F4]">
                   <td className="px-5 py-3 text-sm font-semibold text-gray-900">Totals</td>
-                  <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-gray-300">
+                  <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-[#A3A3A3]">
                     {(() => {
                       const obDebit = tbYear === 2026 ? openingBalances.filter(b => !b.is_credit_card).reduce((s, b) => s + b.debit_aed, 0) : 0
                       const expDebit = Array.from(trialBalance.expenseMap.values()).reduce((s, v) => s + v.debit, 0)
@@ -1272,7 +1272,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                       return (obDebit + expDebit + shrDebit + trialBalance.capitalDebit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                     })()}
                   </td>
-                  <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-gray-300">
+                  <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900 font-mono border-t border-b-2 border-[#A3A3A3]">
                     {(() => {
                       const obCredit = tbYear === 2026 ? openingBalances.filter(b => !b.is_credit_card).reduce((s, b) => s + b.credit_aed, 0) : 0
                       const expCredit = Array.from(trialBalance.expenseMap.values()).reduce((s, v) => s + v.credit, 0)
@@ -1284,7 +1284,7 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                 </tr>
               </tbody>
             </table>
-            <p className="px-5 py-3 text-[10px] text-gray-400 border-t border-gray-100">
+            <p className="px-5 py-3 text-[10px] text-gray-400 border-t border-[#E8E8E8]">
               Working schedule only. Final audit entries will also include bank reconciliation, year-end EUR retranslation, receivables/payables/accruals and auditor adjustments.
             </p>
           </div>
@@ -1293,13 +1293,13 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
             <div className="mt-8">
               <div className="flex items-center gap-2 mb-3">
                 <h3 className="text-sm font-semibold text-gray-800">Excluded from Trial Balance</h3>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">{excludedFromTb.length}</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#E8E8E8] text-gray-600">{excludedFromTb.length}</span>
                 <span className="text-xs text-gray-400">{tbYear} transactions not included above</span>
               </div>
-              <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+              <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
                 <table className="w-full text-sm min-w-[700px]">
                   <thead>
-                    <tr className="border-b border-gray-100 bg-gray-50">
+                    <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Description</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Acct</th>
@@ -1310,16 +1310,16 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Reason</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {excludedFromTb.map(t => (
-                      <tr key={t.id} className="hover:bg-gray-50">
+                      <tr key={t.id} className="hover:bg-[#F4F4F4]">
                         <td className="px-4 py-2 text-xs text-gray-500 whitespace-nowrap">{t.date}</td>
                         <td className="px-4 py-2 text-xs text-gray-700 max-w-xs">
                           <p className="truncate" title={t.description}>{t.description}</p>
                           {t.reference && <p className="text-[10px] text-gray-400 font-mono truncate">{t.reference}</p>}
                         </td>
                         <td className="px-4 py-2">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-600">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E8E8E8] text-gray-600">
                             {t.account_type === 'credit_card' ? 'CC' : t.currency}
                           </span>
                         </td>
@@ -1338,13 +1338,13 @@ export function AccountantClient({ transactions: initialTransactions, openingBal
                         <td className="px-4 py-2 text-xs">
                           {!t.accounting_category
                             ? <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-700">No category</span>
-                            : <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-500">Own-account transfer</span>}
+                            : <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E8E8E8] text-gray-500">Own-account transfer</span>}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <div className="px-4 py-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+                <div className="px-4 py-2 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
                   {excludedFromTb.filter(t => !t.accounting_category).length} uncategorised ·{' '}
                   {excludedFromTb.filter(t => t.accounting_category === 'Own-account transfer').length} own-account transfers
                 </div>

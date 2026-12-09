@@ -104,17 +104,17 @@ const ROLE_LABELS: Record<UserRole, string> = {
 }
 
 function roleBadgeClass(role: UserRole | null) {
-  if (role === 'super_user') return 'bg-violet-600 text-white'
-  if (role === 'admin') return 'bg-gray-900 text-white'
-  if (role === 'finance') return 'bg-blue-50 text-blue-700 border border-blue-100'
-  return 'bg-gray-100 text-gray-500'
+  if (role === 'super_user') return 'bg-[#141414] text-white'
+  if (role === 'admin') return 'bg-[#000000] text-white'
+  if (role === 'finance') return 'bg-[#F4F4F4] text-[#5C5C5C] border border-[#D4D4D4]'
+  return 'bg-[#F4F4F4] text-[#5C5C5C]'
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+      <div className="bg-white w-full max-w-sm mx-4">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
           <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700"><X className="w-4 h-4" /></button>
         </div>
@@ -284,15 +284,15 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
 
   if (!isAdmin) {
     return (
-      <div className="bg-white rounded-xl border border-gray-200 px-5 py-8 text-center max-w-xl">
+      <div className="bg-white border border-[#D4D4D4] px-5 py-8 text-center max-w-xl">
         <p className="text-sm text-gray-400">User management is restricted to Admin users.</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 max-w-xl">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4] max-w-xl">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
         <div>
           <h2 className="text-sm font-semibold text-gray-900">Users</h2>
           <p className="text-xs text-gray-400 mt-0.5">People who can sign in to the app</p>
@@ -307,7 +307,7 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
       {error && <div className="px-5 py-4 text-sm text-red-500">{error}</div>}
 
       {!loading && !error && (
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-[#E8E8E8]">
           {users.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No users found.</p>}
           {users.map(u => {
             const profile = profiles.find(p => p.id === u.id)
@@ -320,11 +320,11 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
               <div key={u.id}>
                 {/* Compact row */}
                 <div
-                  className={`flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-gray-50 group transition-colors ${isLocked ? 'opacity-60' : ''}`}
+                  className={`flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-[#F4F4F4] group transition-colors ${isLocked ? 'opacity-60' : ''}`}
                   onClick={() => setExpandedUserId(isExpanded ? null : u.id)}
                 >
                   <div
-                    className="w-6 h-6 rounded-full shrink-0 border border-gray-200"
+                    className="w-6 h-6 rounded shrink-0 border border-[#D4D4D4]"
                     style={{ backgroundColor: profile?.color ?? '#f3f4f6' }}
                   />
                   <div className="flex-1 min-w-0">
@@ -332,8 +332,8 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
                     {displayName && <p className="text-xs text-gray-400 truncate">{u.email}</p>}
                   </div>
                   {isLocked
-                    ? <span className="text-xs px-2 py-0.5 rounded-full shrink-0 bg-red-50 text-red-600 border border-red-100">Locked</span>
-                    : <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${roleBadgeClass(role)}`}>{ROLE_LABELS[role]}</span>
+                    ? <span className="text-xs px-2 py-0.5 rounded shrink-0 bg-red-50 text-red-600 border border-red-100">Locked</span>
+                    : <span className={`text-xs px-2 py-0.5 rounded shrink-0 ${roleBadgeClass(role)}`}>{ROLE_LABELS[role]}</span>
                   }
                   <div
                     className="flex items-center gap-2"
@@ -366,19 +366,19 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
 
                 {/* Expanded editing panel */}
                 {isExpanded && (
-                  <div className="px-5 pb-4 pt-3 bg-gray-50 border-t border-gray-100 space-y-3">
+                  <div className="px-5 pb-4 pt-3 bg-[#F4F4F4] border-t border-[#E8E8E8] space-y-3">
                     <div className="flex gap-2">
                       <input
                         defaultValue={profile?.first_name ?? ''}
                         onBlur={e => saveUserName(u, 'first_name', e.target.value.trim())}
                         placeholder="First name"
-                        className="text-xs border border-gray-200 rounded-md px-2 py-1.5 text-gray-700 outline-none focus:border-gray-400 flex-1"
+                        className="text-xs border border-[#D4D4D4] rounded-md px-2 py-1.5 text-gray-700 outline-none focus:border-[#707070] flex-1"
                       />
                       <input
                         defaultValue={profile?.surname ?? ''}
                         onBlur={e => saveUserName(u, 'surname', e.target.value.trim())}
                         placeholder="Surname"
-                        className="text-xs border border-gray-200 rounded-md px-2 py-1.5 text-gray-700 outline-none focus:border-gray-400 flex-1"
+                        className="text-xs border border-[#D4D4D4] rounded-md px-2 py-1.5 text-gray-700 outline-none focus:border-[#707070] flex-1"
                       />
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -389,7 +389,7 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
                           onClick={() => setUserColor(u, c.value)}
                           title={c.label}
                           className={`w-5 h-5 rounded-full border-2 transition-all ${
-                            profile?.color === c.value ? 'border-gray-700 scale-110' : 'border-transparent hover:border-gray-300'
+                            profile?.color === c.value ? 'border-[#000000] scale-110' : 'border-transparent hover:border-[#A3A3A3]'
                           }`}
                           style={{ backgroundColor: c.value }}
                         />
@@ -402,10 +402,10 @@ function UsersSection({ isAdmin, isSuperUser }: { isAdmin: boolean; isSuperUser:
                           <button
                             key={r}
                             onClick={() => setUserRole(u, r)}
-                            className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                            className={`text-xs px-2.5 py-1 rounded border transition-all ${
                               role === r
-                                ? r === 'super_user' ? 'bg-violet-600 text-white border-violet-600' : 'bg-gray-900 text-white border-gray-900'
-                                : 'text-gray-500 border-gray-200 hover:border-gray-400'
+                                ? r === 'super_user' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#000000] text-white border-[#000000]'
+                                : 'text-gray-500 border-[#D4D4D4] hover:border-[#707070]'
                             }`}
                           >
                             {ROLE_LABELS[r]}
@@ -534,12 +534,12 @@ function StaticList({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 flex flex-col">
-      <div className="px-4 py-3.5 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4] flex flex-col">
+      <div className="px-4 py-3.5 border-b border-[#E8E8E8]">
         <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         <p className="text-xs text-gray-400 mt-0.5">{description}</p>
       </div>
-      <div className="divide-y divide-gray-50 flex-1">
+      <div className="divide-y divide-[#E8E8E8] flex-1">
         {items.length === 0 && <p className="px-4 py-3 text-sm text-gray-400">None yet.</p>}
         {items.map(item => (
           <div key={item.id} className="flex items-center justify-between px-4 py-2.5 group">
@@ -550,7 +550,7 @@ function StaticList({
           </div>
         ))}
       </div>
-      <div className="px-4 py-3 border-t border-gray-100">
+      <div className="px-4 py-3 border-t border-[#E8E8E8]">
         <form onSubmit={handleAdd} className="flex gap-2">
           <Input value={name} onChange={e => setName(e.target.value)} placeholder="New item…" className="flex-1" />
           <Button type="submit" disabled={saving || !name.trim()}>
@@ -618,8 +618,8 @@ function CurrencyRatesPanel({ rates: initial }: { rates: CurrencyRate[] }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-start justify-between gap-4">
+    <div className="bg-white border border-[#D4D4D4]">
+      <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-start justify-between gap-4">
         <div>
           <h2 className="text-sm font-semibold text-gray-900">Currency Rates → AED</h2>
           <p className="text-xs text-gray-400 mt-0.5">Used to convert income and expenses to AED in the project P&L</p>
@@ -631,7 +631,7 @@ function CurrencyRatesPanel({ rates: initial }: { rates: CurrencyRate[] }) {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="shrink-0 flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 disabled:opacity-50 transition-colors mt-0.5"
+          className="shrink-0 flex items-center gap-1.5 text-xs font-medium text-[#5C5C5C] hover:text-[#000000] disabled:opacity-50 transition-colors mt-0.5"
         >
           {refreshing ? 'Fetching…' : refreshed ? '✓ Updated' : '↻ Refresh Live Rates'}
         </button>
@@ -704,8 +704,8 @@ function InvoiceSettingsPanel({ settings }: { settings: InvoiceSettings | null }
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
-      <div className="px-5 py-4 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4]">
+      <div className="px-5 py-4 border-b border-[#E8E8E8]">
         <h2 className="text-sm font-semibold text-gray-900">Invoice Settings</h2>
         <p className="text-xs text-gray-400 mt-0.5">Company address and bank details printed on every invoice PDF</p>
       </div>
@@ -846,7 +846,7 @@ function ReportCard({ title, loading, headers, rows, onExport }: {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
+    <div className="bg-white border border-[#D4D4D4]">
       <button
         onClick={() => setExpanded(e => !e)}
         className="w-full px-5 py-4 flex items-center justify-between text-left"
@@ -854,7 +854,7 @@ function ReportCard({ title, loading, headers, rows, onExport }: {
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
           {!loading && (
-            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${rows.length === 0 ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>
+            <span className={`text-xs px-2 py-0.5 rounded font-medium ${rows.length === 0 ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>
               {rows.length === 0 ? 'All clear' : rows.length}
             </span>
           )}
@@ -878,18 +878,18 @@ function ReportCard({ title, loading, headers, rows, onExport }: {
         ) : rows.length === 0 ? (
           <p className="px-5 pb-6 text-sm text-gray-400">Nothing to report — all clear.</p>
         ) : (
-          <div className="overflow-x-auto border-t border-gray-100">
+          <div className="overflow-x-auto border-t border-[#E8E8E8]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100">
+                <tr className="border-b border-[#E8E8E8]">
                   {headers.map(h => (
                     <th key={h} className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
                 {rows.map((row, i) => (
-                  <tr key={i} className="hover:bg-gray-50 transition-colors">
+                  <tr key={i} className="hover:bg-[#F4F4F4] transition-colors">
                     {row.cells.map((cell, j) => (
                       <td key={j} className="px-5 py-3">
                         {j === 0 && row.href
@@ -1009,7 +1009,7 @@ function UsageBar({ used, total, label, valueLabel, limitLabel }: {
         <span className="text-sm font-medium text-gray-700">{label}</span>
         <span className={`text-sm font-semibold ${textColor}`}>{valueLabel} <span className="text-gray-400 font-normal">/ {limitLabel}</span></span>
       </div>
-      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-2 bg-[#E8E8E8] rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${pct}%` }} />
       </div>
       <p className="text-xs text-gray-400">{pct.toFixed(1)}% used</p>
@@ -1041,8 +1041,8 @@ function DiagnosticsSection() {
     <div className="space-y-5 max-w-2xl">
 
       {/* Free Tier Usage */}
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="px-5 py-4 border-b border-gray-100">
+      <div className="bg-white border border-[#D4D4D4]">
+        <div className="px-5 py-4 border-b border-[#E8E8E8]">
           <h2 className="text-sm font-semibold text-gray-900">Supabase Free Plan Usage</h2>
           <p className="text-xs text-gray-400 mt-0.5">Limits reset monthly for MAU; database is cumulative</p>
         </div>
@@ -1062,7 +1062,7 @@ function DiagnosticsSection() {
             limitLabel="50,000"
           />
         </div>
-        <div className="px-5 py-3 border-t border-gray-100 bg-gray-50 rounded-b-xl">
+        <div className="px-5 py-3 border-t border-[#E8E8E8] bg-[#F4F4F4] rounded-b-xl">
           <p className="text-xs text-gray-400">
             Remaining database capacity: <span className="font-medium text-gray-600">{formatBytes(DB_LIMIT_BYTES - data.db_size_bytes)}</span>
             {' · '}At current usage you have plenty of headroom.
@@ -1071,15 +1071,15 @@ function DiagnosticsSection() {
       </div>
 
       {/* Table Breakdown */}
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+      <div className="bg-white border border-[#D4D4D4]">
+        <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-gray-900">Table Storage Breakdown</h2>
             <p className="text-xs text-gray-400 mt-0.5">{data.table_stats.length} tables · sizes include indexes</p>
           </div>
           <span className="text-xs text-gray-400 font-medium">{formatBytes(data.db_size_bytes)} total</span>
         </div>
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-[#E8E8E8]">
           {topTables.map(t => {
             const pct = (t.size_bytes / data.db_size_bytes) * 100
             return (
@@ -1094,8 +1094,8 @@ function DiagnosticsSection() {
                       <span className="text-xs font-medium text-gray-600 w-16 text-right">{formatBytes(t.size_bytes)}</span>
                     </div>
                   </div>
-                  <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-400 rounded-full" style={{ width: `${Math.max(pct, 0.5)}%` }} />
+                  <div className="h-1.5 bg-[#E8E8E8] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#5C5C5C] rounded-full" style={{ width: `${Math.max(pct, 0.5)}%` }} />
                   </div>
                 </div>
               </div>
@@ -1103,7 +1103,7 @@ function DiagnosticsSection() {
           })}
         </div>
         {data.table_stats.length > 10 && (
-          <div className="px-5 py-3 border-t border-gray-100">
+          <div className="px-5 py-3 border-t border-[#E8E8E8]">
             <button
               onClick={() => setShowAllTables(v => !v)}
               className="text-xs text-gray-500 hover:text-gray-800 transition-colors"
@@ -1191,7 +1191,7 @@ function StorageTestSection() {
   return (
     <div className="max-w-2xl space-y-5">
       {/* Banner */}
-      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 px-4 py-3">
         <AlertCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
         <div className="text-xs text-amber-700 space-y-1">
           <p>This is a test area for evaluating Supabase file storage. Upload sample files to gauge how much space they take before deciding whether to upgrade.</p>
@@ -1200,7 +1200,7 @@ function StorageTestSection() {
       </div>
 
       {/* Usage bar */}
-      <div className="bg-white rounded-xl border border-gray-200 px-5 py-4">
+      <div className="bg-white border border-[#D4D4D4] px-5 py-4">
         <div className="flex items-center justify-between mb-2">
           <div>
             <h2 className="text-sm font-semibold text-gray-900">Storage Used</h2>
@@ -1208,7 +1208,7 @@ function StorageTestSection() {
           </div>
           <span className="text-xs font-medium text-gray-500">{pct.toFixed(2)}%</span>
         </div>
-        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+        <div className="h-2 bg-[#E8E8E8] rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${pct > 80 ? 'bg-red-500' : pct > 50 ? 'bg-amber-400' : 'bg-emerald-500'}`}
             style={{ width: `${pct}%` }}
@@ -1217,9 +1217,9 @@ function StorageTestSection() {
       </div>
 
       {/* Upload */}
-      <div className="bg-white rounded-xl border border-gray-200 px-5 py-4">
+      <div className="bg-white border border-[#D4D4D4] px-5 py-4">
         <h2 className="text-sm font-semibold text-gray-900 mb-3">Upload a File</h2>
-        <label className={`flex items-center gap-3 cursor-pointer border-2 border-dashed rounded-xl px-5 py-6 transition-colors ${uploading ? 'border-gray-200 bg-gray-50 cursor-not-allowed' : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50'}`}>
+        <label className={`flex items-center gap-3 cursor-pointer border-2 border-dashed px-5 py-6 transition-colors ${uploading ? 'border-[#D4D4D4] bg-[#F4F4F4] cursor-not-allowed' : 'border-[#D4D4D4] hover:border-[#707070] hover:bg-[#F4F4F4]'}`}>
           <Upload className="w-5 h-5 text-gray-400 shrink-0" />
           <div>
             <p className="text-sm font-medium text-gray-700">{uploadProgress ?? 'Click to choose a file'}</p>
@@ -1231,8 +1231,8 @@ function StorageTestSection() {
       </div>
 
       {/* File list */}
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="px-5 py-4 border-b border-gray-100">
+      <div className="bg-white border border-[#D4D4D4]">
+        <div className="px-5 py-4 border-b border-[#E8E8E8]">
           <h2 className="text-sm font-semibold text-gray-900">Uploaded Files</h2>
         </div>
         {loading ? (
@@ -1242,7 +1242,7 @@ function StorageTestSection() {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100">
+              <tr className="border-b border-[#E8E8E8]">
                 <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-400">File</th>
                 <th className="text-right px-5 py-2.5 text-xs font-medium text-gray-400">Size</th>
                 <th className="text-right px-5 py-2.5 text-xs font-medium text-gray-400">Uploaded</th>
@@ -1251,7 +1251,7 @@ function StorageTestSection() {
             </thead>
             <tbody>
               {files.map(f => (
-                <tr key={f.name} className="border-b border-gray-50 last:border-0 hover:bg-gray-50">
+                <tr key={f.name} className="border-b border-[#F4F4F4] last:border-0 hover:bg-[#F4F4F4]">
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2">
                       <FileText className="w-3.5 h-3.5 text-gray-400 shrink-0" />
@@ -1273,7 +1273,7 @@ function StorageTestSection() {
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => getDownloadUrl(f.name)}
-                        className="p-1.5 text-gray-400 hover:text-blue-600 rounded transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-gray-700 rounded transition-colors"
                         title="Download"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -1366,14 +1366,14 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-0.5 mb-6 border-b border-gray-200">
+      <div className="flex gap-0.5 mb-6 border-b border-[#D4D4D4]">
         {(['users', 'lookups', 'reports', ...(canViewFinance ? ['finance'] : []), ...(isAdmin ? ['audit', 'diagnostics'] : []), ...(isSuperUser ? ['storage'] : [])] as Tab[]).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
               activeTab === tab
-                ? 'border-gray-900 text-gray-900'
+                ? 'border-[#000000] text-gray-900'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -1416,8 +1416,8 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
         <div className="space-y-6 max-w-4xl">
 
           {/* Login Audit */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold text-gray-900">Login Audit</h2>
                 <p className="text-xs text-gray-400 mt-0.5">
@@ -1430,7 +1430,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                 value={loginSearch}
                 onChange={e => { setLoginSearch(e.target.value); setLoginLimit(10) }}
                 placeholder="Search by user, browser, OS…"
-                className="w-56 rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-gray-400 transition-all"
+                className="w-56 rounded-lg border border-[#D4D4D4] px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#707070] transition-all"
               />
             </div>
             {loginAudit.length === 0 ? (
@@ -1442,7 +1442,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-100">
+                      <tr className="border-b border-[#E8E8E8]">
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">User</th>
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">When</th>
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Session</th>
@@ -1451,9 +1451,9 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">IP</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-[#E8E8E8]">
                       {filteredLogin.slice(0, loginLimit).map(row => (
-                        <tr key={row.id} className="hover:bg-gray-50 transition-colors">
+                        <tr key={row.id} className="hover:bg-[#F4F4F4] transition-colors">
                           <td className="px-5 py-3 text-gray-900">{row.email}</td>
                           <td className="px-5 py-3 text-gray-500 whitespace-nowrap">
                             {new Date(row.logged_in_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -1470,7 +1470,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                   </table>
                 </div>
                 {filteredLogin.length > loginLimit && (
-                  <div className="px-5 py-3 border-t border-gray-100">
+                  <div className="px-5 py-3 border-t border-[#E8E8E8]">
                     <button
                       onClick={() => setLoginLimit(l => l + 10)}
                       className="text-xs text-gray-500 hover:text-gray-800 transition-colors"
@@ -1484,8 +1484,8 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
           </div>
 
           {/* Record Activity */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold text-gray-900">Record Activity</h2>
                 <p className="text-xs text-gray-400 mt-0.5">
@@ -1498,7 +1498,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                 <select
                   value={recordType}
                   onChange={e => { setRecordType(e.target.value); setRecordLimit(10) }}
-                  className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-gray-400 transition-all bg-white"
+                  className="rounded-lg border border-[#D4D4D4] px-2.5 py-1.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#707070] transition-all bg-white"
                 >
                   <option value="">All types</option>
                   {recordTypes.map(t => <option key={t} value={t} className="capitalize">{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
@@ -1507,7 +1507,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                   value={recordSearch}
                   onChange={e => { setRecordSearch(e.target.value); setRecordLimit(10) }}
                   placeholder="Search records or users…"
-                  className="w-52 rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-gray-400 transition-all"
+                  className="w-52 rounded-lg border border-[#D4D4D4] px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#707070] transition-all"
                 />
               </div>
             </div>
@@ -1520,7 +1520,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-100">
+                      <tr className="border-b border-[#E8E8E8]">
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Type</th>
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Record</th>
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Added by</th>
@@ -1529,11 +1529,11 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                         <th className="text-left px-5 py-2.5 text-xs font-medium text-gray-500">Last edited</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-[#E8E8E8]">
                       {filteredRecord.slice(0, recordLimit).map(row => (
-                        <tr key={`${row.entity_type}-${row.id}`} className="hover:bg-gray-50 transition-colors">
+                        <tr key={`${row.entity_type}-${row.id}`} className="hover:bg-[#F4F4F4] transition-colors">
                           <td className="px-5 py-3">
-                            <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">
+                            <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-gray-500 bg-[#E8E8E8] rounded px-1.5 py-0.5">
                               {row.entity_type}
                             </span>
                           </td>
@@ -1561,7 +1561,7 @@ export function AdminClient({ categories, industries, agentTypes, talentCategori
                   </table>
                 </div>
                 {filteredRecord.length > recordLimit && (
-                  <div className="px-5 py-3 border-t border-gray-100">
+                  <div className="px-5 py-3 border-t border-[#E8E8E8]">
                     <button
                       onClick={() => setRecordLimit(l => l + 10)}
                       className="text-xs text-gray-500 hover:text-gray-800 transition-colors"

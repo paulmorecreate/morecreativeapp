@@ -148,13 +148,13 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
               {form.supplier || <span className="text-gray-300">New Purchase Invoice</span>}
             </h1>
             {isNew && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Unsaved</span>
+              <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700">Unsaved</span>
             )}
           </div>
           {form.invoice_number && (
             <p className="text-sm text-gray-400 mt-0.5">{form.invoice_number}</p>
           )}
-          <span className={cn('inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium capitalize', STATUS_STYLES[form.status])}>
+          <span className={cn('inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium capitalize', STATUS_STYLES[form.status])}>
             {form.status}
           </span>
         </div>
@@ -171,7 +171,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
 
       <div className="space-y-6">
         {/* Invoice Details */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">Invoice Details</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -242,7 +242,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
                     href={form.invoice_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-lg border border-gray-200 text-gray-400 hover:text-blue-600 hover:border-blue-300 transition-colors"
+                    className="p-2 border border-[#D4D4D4] text-gray-400 hover:text-gray-700 hover:border-[#A3A3A3] transition-colors"
                     title="Open invoice"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -254,7 +254,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
         </div>
 
         {/* Amounts */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">Amounts</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -327,7 +327,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
           </div>
 
           {/* Computed totals */}
-          <div className="border-t border-gray-100 pt-4 flex justify-end">
+          <div className="border-t border-[#E8E8E8] pt-4 flex justify-end">
             <div className="w-64 space-y-1.5 text-sm">
               <div className="flex justify-between text-gray-600">
                 <span>Net Amount</span>
@@ -337,7 +337,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
                 <span>VAT ({form.vat_rate}%)</span>
                 <span>{fmt(form.currency, vatAmount)}</span>
               </div>
-              <div className="flex justify-between font-semibold text-gray-900 border-t border-gray-100 pt-1.5">
+              <div className="flex justify-between font-semibold text-gray-900 border-t border-[#E8E8E8] pt-1.5">
                 <span>Gross Amount</span>
                 <span>{fmt(form.currency, grossAmount)}</span>
               </div>
@@ -349,7 +349,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
               )}
               {form.status === 'partial' && form.amount_paid > 0 && (
                 <>
-                  <div className="flex justify-between text-green-600 text-sm pt-2 border-t border-gray-100 mt-1">
+                  <div className="flex justify-between text-green-600 text-sm pt-2 border-t border-[#E8E8E8] mt-1">
                     <span>Paid</span>
                     <span>{fmt(form.currency, form.amount_paid)}</span>
                   </div>
@@ -364,7 +364,7 @@ export function PurchaseInvoiceDetailClient({ invoice, projects, currencyRates, 
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">Notes</h2>
           <Textarea
             value={form.notes}

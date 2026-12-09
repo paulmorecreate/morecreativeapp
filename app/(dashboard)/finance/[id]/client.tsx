@@ -240,11 +240,11 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold text-gray-900">{form.invoice_number}</h1>
             {invoice.document_type === 'credit_note' && (
-              <span className="px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-700">Credit Note</span>
+              <span className="px-2 py-0.5 rounded text-xs font-semibold bg-[#F4F4F4] text-[#5C5C5C]">Credit Note</span>
             )}
           </div>
           <div className="flex items-center gap-2 mt-1">
-            <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium capitalize', STATUS_STYLES[form.status])}>
+            <span className={cn('px-2 py-0.5 rounded text-xs font-medium capitalize', STATUS_STYLES[form.status])}>
               {form.status}
             </span>
             {linkedInvoice && (
@@ -283,7 +283,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
 
       <div className="space-y-6">
         {/* Invoice meta */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">{invoice.document_type === 'credit_note' ? 'Credit Note Details' : 'Invoice Details'}</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -362,7 +362,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
         </div>
 
         {/* Billed To */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">Billed To</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -386,7 +386,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
         </div>
 
         {/* Line items */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-900">Line Items</h2>
             <Button variant="secondary" onClick={addLineItem}>
@@ -443,7 +443,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
           )}
 
           {/* Totals */}
-          <div className="border-t border-gray-100 pt-4 flex justify-end">
+          <div className="border-t border-[#E8E8E8] pt-4 flex justify-end">
             <div className="w-56 space-y-1.5 text-sm">
               <div className="flex justify-between text-gray-600">
                 <span>Subtotal</span>
@@ -453,7 +453,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
                 <span>Tax {form.apply_vat ? '(UAE VAT 5%)' : ''}</span>
                 <span>{fmt(currency, tax)}</span>
               </div>
-              <div className="flex justify-between font-semibold text-gray-900 border-t border-gray-100 pt-1.5">
+              <div className="flex justify-between font-semibold text-gray-900 border-t border-[#E8E8E8] pt-1.5">
                 <span>Total</span>
                 <span>{fmt(currency, total)}</span>
               </div>
@@ -476,7 +476,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
                   <span className="font-medium">{fmt(currency, form.amount_paid)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-semibold text-blue-700 border-t border-gray-100 pt-1.5">
+              <div className="flex justify-between font-semibold text-blue-700 border-t border-[#E8E8E8] pt-1.5">
                 <span>Amount Due ({currency})</span>
                 <span>{fmt(currency, amountDue)}</span>
               </div>
@@ -485,7 +485,7 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-gray-900">Notes</h2>
           <Textarea
             value={form.notes}

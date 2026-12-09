@@ -201,7 +201,7 @@ export function AgentDetailClient({ agent, talentLinks, agentTypes, allTalents, 
 
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
             <dl className="space-y-3">
               <div>
@@ -232,7 +232,7 @@ export function AgentDetailClient({ agent, talentLinks, agentTypes, allTalents, 
           </div>
 
           {agent.notes && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Notes</h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{agent.notes}</p>
             </div>
@@ -240,14 +240,14 @@ export function AgentDetailClient({ agent, talentLinks, agentTypes, allTalents, 
         </div>
 
         <div className="col-span-2 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Talents</h2>
               <button onClick={() => { setLinkTalentId(''); setLinkOpen(true) }} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
                 <Plus className="w-3 h-3" /> Link Talent
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {talentLinks.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No talents linked yet.</p>}
               {talentLinks.map(link => (
                 <div key={link.id} className="px-5 py-3 group flex items-center justify-between">
@@ -265,15 +265,15 @@ export function AgentDetailClient({ agent, talentLinks, agentTypes, allTalents, 
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
               <div className="flex items-center gap-3">
                 <button onClick={() => setWhatsappImportOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><MessageCircle className="w-3 h-3" /> Import WhatsApp</button>
                 <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Log</button>
               </div>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations?.length && <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>}
               {conversations?.map(c => (
                 <div key={c.id} className="px-5 py-3 group">

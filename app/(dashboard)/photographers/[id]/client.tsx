@@ -259,7 +259,7 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
 
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
             <dl className="space-y-3">
               <div>
@@ -293,7 +293,7 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
             </dl>
           </div>
           {photographer.notes && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Notes</h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{photographer.notes}</p>
             </div>
@@ -302,19 +302,19 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
 
         <div className="col-span-2 space-y-5">
           {/* Talents */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Talents</h2>
               <button onClick={openLinkTalent} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
                 <Plus className="w-3 h-3" /> Link
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {talentLinks.length === 0 && (
                 <p className="px-5 py-4 text-sm text-gray-400">No talents linked.</p>
               )}
               {talentLinks.map(link => (
-                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <Link href={`/talents/${link.talent?.id}`} className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900">{link.talent?.name ?? '—'}</div>
                   </Link>
@@ -330,14 +330,14 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Contacts</h2>
               <button onClick={openAddContact} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
                 <Plus className="w-3 h-3" /> Add
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {contacts.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No contacts yet.</p>}
               {contacts.map(c => (
                 <div key={c.id} className="px-5 py-3 group flex items-start justify-between">
@@ -371,15 +371,15 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
               <div className="flex items-center gap-3">
                 <button onClick={() => setWhatsappImportOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><MessageCircle className="w-3 h-3" /> Import WhatsApp</button>
                 <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Log</button>
               </div>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations?.length && <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>}
               {conversations?.map(c => (
                 <div key={c.id} className="px-5 py-3 group">
@@ -479,7 +479,7 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
               onChange={e => setLinkSearch(e.target.value)}
               autoFocus
             />
-            <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-100 divide-y divide-gray-50">
+            <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-100 divide-y divide-[#E8E8E8]">
               {(() => {
                 const filtered = availableTalents.filter(t =>
                   t.name.toLowerCase().includes(linkSearch.toLowerCase())
@@ -492,14 +492,14 @@ export function PhotographerDetailClient({ photographer, contacts, talentLinks, 
                     key={t.id}
                     onClick={() => handleLinkExisting(t.id)}
                     disabled={linkTalentSaving}
-                    className="w-full text-left px-3 py-2.5 text-sm text-gray-900 hover:bg-gray-50 transition-colors first:rounded-t-lg last:rounded-b-lg"
+                    className="w-full text-left px-3 py-2.5 text-sm text-gray-900 hover:bg-[#F4F4F4] transition-colors "
                   >
                     {t.name}
                   </button>
                 ))
               })()}
             </div>
-            <div className="border-t border-gray-100 pt-2 flex items-center justify-between">
+            <div className="border-t border-[#E8E8E8] pt-2 flex items-center justify-between">
               <button
                 onClick={() => setLinkMode('create')}
                 className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-700"

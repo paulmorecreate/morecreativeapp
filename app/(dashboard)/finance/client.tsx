@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$', GBP: '£' }
 
 const SALE_STATUS_STYLES: Record<string, string> = {
-  draft: 'bg-gray-100 text-gray-600',
-  sent: 'bg-blue-50 text-blue-700',
+  draft: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  sent: 'bg-[#F4F4F4] text-[#5C5C5C]',
   partial: 'bg-amber-50 text-amber-700',
   received: 'bg-green-50 text-green-700',
   cancelled: 'bg-red-50 text-red-600',
@@ -23,15 +23,15 @@ const SALE_STATUS_STYLES: Record<string, string> = {
 
 const PO_STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700',
-  partial: 'bg-blue-50 text-blue-700',
+  partial: 'bg-[#F4F4F4] text-[#5C5C5C]',
   paid: 'bg-green-50 text-green-700',
   cancelled: 'bg-red-50 text-red-600',
 }
 
 const FORECAST_SOURCE_STYLES: Record<string, string> = {
   'Purchase Invoice': 'bg-amber-50 text-amber-700',
-  'Annual Expense': 'bg-purple-50 text-purple-700',
-  'Salary': 'bg-blue-50 text-blue-700',
+  'Annual Expense': 'bg-[#F4F4F4] text-[#5C5C5C]',
+  'Salary': 'bg-[#F4F4F4] text-[#5C5C5C]',
 }
 
 function fmtAed(amount: number) {
@@ -117,9 +117,9 @@ function daysUntil(dateStr: string | null): number | null {
 function AnnualStatusBadge({ dueDate }: { dueDate: string | null }) {
   const days = daysUntil(dueDate)
   if (days === null) return <span className="text-gray-300 text-xs">—</span>
-  if (days < 0) return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">Overdue</span>
-  if (days <= 30) return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">Due Soon</span>
-  return <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">OK</span>
+  if (days < 0) return <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">Overdue</span>
+  if (days <= 30) return <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700">Due Soon</span>
+  return <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-50 text-green-700">OK</span>
 }
 
 const SALE_STATUS_FILTERS = ['all', 'outstanding', 'draft', 'sent', 'partial', 'received', 'cancelled'] as const
@@ -128,11 +128,11 @@ const PO_STATUS_FILTERS = ['all', 'outstanding', 'pending', 'partial', 'paid', '
 function SummaryBar({ paid, pending, paidLabel = 'Total Received', pendingLabel = 'Total Owed' }: { paid: number; pending: number; paidLabel?: string; pendingLabel?: string }) {
   return (
     <div className="grid grid-cols-2 gap-3 mb-5">
-      <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+      <div className="bg-green-50 border border-green-100 px-5 py-3.5">
         <p className="text-xs font-medium text-green-600 mb-0.5">{paidLabel}</p>
         <p className="text-lg font-semibold text-green-800">{fmtAed(paid)}</p>
       </div>
-      <div className="bg-amber-50 border border-amber-100 rounded-xl px-5 py-3.5">
+      <div className="bg-amber-50 border border-amber-100 px-5 py-3.5">
         <p className="text-xs font-medium text-amber-600 mb-0.5">{pendingLabel}</p>
         <p className="text-lg font-semibold text-amber-800">{fmtAed(pending)}</p>
       </div>
@@ -767,7 +767,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-1 mb-5 border-b border-gray-200">
+      <div className="flex gap-1 mb-5 border-b border-[#D4D4D4]">
         {([
           { key: 'overview', label: 'Overview' },
           { key: 'sales', label: 'Sales Invoices' },
@@ -781,7 +781,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
             className={cn(
               'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap',
               tab === key
-                ? 'border-gray-900 text-gray-900'
+                ? 'border-[#000000] text-[#000000]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             )}
           >
@@ -804,7 +804,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               <p className="text-xs font-medium text-amber-600 mb-0.5">Outstanding</p>
               <p className="text-base font-semibold text-amber-800">{fmtAed(saleSummary.owed)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-lg px-4 py-3">
+            <div className="bg-white border border-[#D4D4D4] rounded-lg px-4 py-3">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Collection Rate</p>
               <p className="text-base font-semibold text-gray-900">
                 {overviewStats.collectionRate !== null ? `${overviewStats.collectionRate}%` : '—'}
@@ -815,21 +815,21 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
           {/* Costs */}
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Costs</p>
           <div className="grid grid-cols-3 gap-2 mb-3">
-            <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
-              <p className="text-xs font-medium text-blue-600 mb-0.5">Monthly Burn</p>
-              <p className="text-base font-semibold text-blue-900">{fmtAed(runningSummary.totalMonthly)}</p>
-              <p className="text-xs text-blue-400 mt-0.5">
+            <div className="bg-[#F4F4F4] border border-[#D4D4D4] rounded-lg px-4 py-3">
+              <p className="text-xs font-medium text-[#5C5C5C] mb-0.5">Monthly Burn</p>
+              <p className="text-base font-semibold text-[#000000]">{fmtAed(runningSummary.totalMonthly)}</p>
+              <p className="text-xs text-[#A3A3A3] mt-0.5">
                 Salaries {fmtAedShort(runningSummary.salaryMonthly)} · Ops {fmtAedShort(runningSummary.opsMonthly)}
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-lg px-4 py-3">
+            <div className="bg-white border border-[#D4D4D4] rounded-lg px-4 py-3">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Annual One-offs</p>
               <p className="text-base font-semibold text-gray-900">{fmtAed(annualSummary.annualisedTotal)}</p>
               {annualSummary.annualisedTotal !== annualSummary.total && (
                 <p className="text-xs text-gray-400 mt-0.5">Amortised — actual {fmtAedShort(annualSummary.total)}</p>
               )}
             </div>
-            <div className={cn('rounded-lg px-4 py-3', poSummary.pending > 0 ? 'bg-amber-50 border border-amber-100' : 'bg-white border border-gray-200')}>
+            <div className={cn('rounded-lg px-4 py-3', poSummary.pending > 0 ? 'bg-amber-50 border border-amber-100' : 'bg-white border border-[#D4D4D4]')}>
               <p className={cn('text-xs font-medium mb-0.5', poSummary.pending > 0 ? 'text-amber-600' : 'text-gray-400')}>Purchase Outstanding</p>
               <p className={cn('text-base font-semibold', poSummary.pending > 0 ? 'text-amber-800' : 'text-gray-500')}>
                 {fmtAed(poSummary.pending)}
@@ -899,8 +899,8 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     className={cn(
                       'px-3 py-1 text-xs font-medium rounded-lg transition-colors',
                       forecastDays === d
-                        ? 'bg-gray-900 text-white'
-                        : 'bg-white border border-gray-200 text-gray-500 hover:text-gray-700'
+                        ? 'bg-[#000000] text-white'
+                        : 'bg-white border border-[#D4D4D4] text-gray-500 hover:text-gray-700'
                     )}
                   >
                     {d} days
@@ -909,23 +909,23 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               </div>
             </div>
             {forecastItems.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-xl px-5 py-6 text-center">
+              <div className="bg-white border border-[#D4D4D4] px-5 py-6 text-center">
                 <p className="text-sm text-gray-400">No payments due in the next {forecastDays} days.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white border border-[#D4D4D4] overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100">
+                    <tr className="border-b border-[#E8E8E8]">
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Due Date</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Description</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Type</th>
                       <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500">Amount (AED)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {forecastItems.map(item => (
-                      <tr key={`${item.source}-${item.id}`} className={cn('transition-colors', item.days < 0 ? 'bg-red-50/40' : 'hover:bg-gray-50')}>
+                      <tr key={`${item.source}-${item.id}`} className={cn('transition-colors', item.days < 0 ? 'bg-red-50/40' : 'hover:bg-[#F4F4F4]')}>
                         <td className="px-5 py-3 text-gray-700 whitespace-nowrap">
                           <span className={cn('font-medium', item.days < 0 && 'text-red-700')}>
                             {formatDate(item.date)}
@@ -939,7 +939,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                         </td>
                         <td className="px-5 py-3 text-gray-700">{item.label}</td>
                         <td className="px-5 py-3">
-                          <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', FORECAST_SOURCE_STYLES[item.source])}>
+                          <span className={cn('px-2 py-0.5 rounded text-xs font-medium', FORECAST_SOURCE_STYLES[item.source])}>
                             {item.source}
                           </span>
                         </td>
@@ -953,7 +953,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-gray-200 bg-gray-50">
+                    <tr className="border-t border-[#D4D4D4] bg-[#F4F4F4]">
                       <td colSpan={3} className="px-5 py-3 text-xs font-semibold text-gray-500">
                         Total due within {forecastDays} days
                       </td>
@@ -973,21 +973,21 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
       {tab === 'sales' && (
         <>
           <div className="grid grid-cols-4 gap-3 mb-5">
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+            <div className="bg-green-50 border border-green-100 px-5 py-3.5">
               <p className="text-xs font-medium text-green-600 mb-0.5">Total Received</p>
               <p className="text-lg font-semibold text-green-800">{fmtAed(saleSummary.paid)}</p>
             </div>
-            <div className={cn('border rounded-xl px-5 py-3.5', saleSummary.owed > 0 ? 'bg-amber-50 border-amber-100' : 'bg-white border-gray-200')}>
+            <div className={cn('border px-5 py-3.5', saleSummary.owed > 0 ? 'bg-amber-50 border-amber-100' : 'bg-white border-[#D4D4D4]')}>
               <p className={cn('text-xs font-medium mb-0.5', saleSummary.owed > 0 ? 'text-amber-600' : 'text-gray-400')}>Total Owed</p>
               <p className={cn('text-lg font-semibold', saleSummary.owed > 0 ? 'text-amber-800' : 'text-gray-500')}>{fmtAed(saleSummary.owed)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Total Partial</p>
               <p className="text-lg font-semibold text-gray-700">{fmtAed(saleSummary.partialOnly)}</p>
             </div>
-            <div className={cn('border rounded-xl px-5 py-3.5', saleSummary.creditNoteOutstanding > 0 ? 'bg-purple-50 border-purple-100' : 'bg-white border-gray-200')}>
-              <p className={cn('text-xs font-medium mb-0.5', saleSummary.creditNoteOutstanding > 0 ? 'text-purple-600' : 'text-gray-400')}>Outstanding Credit Notes</p>
-              <p className={cn('text-lg font-semibold', saleSummary.creditNoteOutstanding > 0 ? 'text-purple-800' : 'text-gray-500')}>{fmtAed(saleSummary.creditNoteOutstanding)}</p>
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
+              <p className="text-xs font-medium text-gray-400 mb-0.5">Outstanding Credit Notes</p>
+              <p className={cn('text-lg font-semibold', saleSummary.creditNoteOutstanding > 0 ? 'text-[#000000]' : 'text-gray-500')}>{fmtAed(saleSummary.creditNoteOutstanding)}</p>
             </div>
           </div>
 
@@ -999,10 +999,10 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                   key={s}
                   onClick={() => setSaleFilter(s)}
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium capitalize transition-all',
+                    'px-3 py-1.5 rounded text-xs font-medium capitalize transition-all',
                     saleFilter === s
-                      ? 'bg-gray-900 text-white'
-                      : 'bg-white text-gray-500 border border-gray-200 hover:border-gray-300'
+                      ? 'bg-[#000000] text-white'
+                      : 'bg-white text-gray-500 border border-[#D4D4D4] hover:border-[#A3A3A3]'
                   )}
                 >
                   {s}
@@ -1016,7 +1016,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                 value={saleSearch}
                 onChange={e => setSaleSearch(e.target.value)}
                 placeholder="Search invoices…"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-gray-300 placeholder:text-gray-400"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#A3A3A3] placeholder:text-gray-400"
               />
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -1054,17 +1054,17 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               <p className="text-sm text-gray-400">No sales invoices match these filters.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white border border-[#D4D4D4] overflow-hidden">
               <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100">
+                  <tr className="border-b border-[#E8E8E8]">
                     <th className="pl-3 pr-1 py-2 w-8">
                       <input
                         type="checkbox"
                         checked={filteredSales.length > 0 && selectedSaleIds.size === filteredSales.length}
                         onChange={() => toggleAllSales(filteredSales)}
-                        className="rounded border-gray-300 cursor-pointer"
+                        className="rounded border-[#A3A3A3] cursor-pointer"
                       />
                     </th>
                     {([
@@ -1111,7 +1111,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     <th className="px-3 py-3 w-16" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {filteredSales.map(inv => {
                     const subtotal = (inv.line_items ?? []).reduce((s, l) => s + l.rate * l.qty, 0)
                     const vatAmount = inv.apply_vat ? subtotal * 0.05 : 0
@@ -1120,10 +1120,10 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                       <tr
                         key={inv.id}
                         onClick={() => router.push(`/finance/${inv.id}?from=finance`)}
-                        className={cn('cursor-pointer transition-colors group', selectedSaleIds.has(inv.id) ? 'bg-blue-50' : 'hover:bg-gray-50')}
+                        className={cn('cursor-pointer transition-colors group', selectedSaleIds.has(inv.id) ? 'bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]')}
                       >
                         <td className="pl-3 pr-1 py-2 w-8" onClick={e => e.stopPropagation()}>
-                          <input type="checkbox" checked={selectedSaleIds.has(inv.id)} onChange={() => toggleSaleRow(inv.id)} className="rounded border-gray-300 cursor-pointer" />
+                          <input type="checkbox" checked={selectedSaleIds.has(inv.id)} onChange={() => toggleSaleRow(inv.id)} className="rounded border-[#A3A3A3] cursor-pointer" />
                         </td>
                         <td className="px-3 py-2 text-gray-700 max-w-[180px]">
                           <div className="truncate">{inv.billed_to_name ?? <span className="text-gray-300">—</span>}</div>
@@ -1158,7 +1158,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                           {fmtAed(invoiceTotal(inv) * rateToAed(inv.currency, currencyRates))}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
-                          <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium capitalize', SALE_STATUS_STYLES[inv.status] ?? '')}>
+                          <span className={cn('px-2 py-0.5 rounded text-xs font-medium capitalize', SALE_STATUS_STYLES[inv.status] ?? '')}>
                             {inv.status}
                           </span>
                         </td>
@@ -1167,7 +1167,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                             <button
                               onClick={e => { e.stopPropagation(); handleCloneSale(inv) }}
                               disabled={cloningSaleId === inv.id}
-                              className="p-1 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors disabled:opacity-40"
+                              className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-[#F4F4F4] transition-colors disabled:opacity-40"
                               title="Clone invoice"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -1192,12 +1192,12 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
 
           {/* Sales selection bar */}
           {selectedSaleIds.size > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-gray-900 text-white rounded-2xl shadow-xl px-5 py-3">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-[#000000] text-white px-5 py-3">
               <span className="text-sm font-medium">{selectedSaleIds.size} selected</span>
               <button
                 onClick={downloadSelectedSales}
                 disabled={downloadingSales}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold hover:bg-gray-100 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold hover:bg-[#E8E8E8] disabled:opacity-50 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 {downloadingSales ? 'Preparing…' : `Download PDF${selectedSaleIds.size > 1 ? 's' : ''}`}
@@ -1214,19 +1214,19 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
       {tab === 'purchase' && (
         <>
           <div className="grid grid-cols-4 gap-3 mb-5">
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+            <div className="bg-green-50 border border-green-100 px-5 py-3.5">
               <p className="text-xs font-medium text-green-600 mb-0.5">Total Paid</p>
               <p className="text-lg font-semibold text-green-800">{fmtAed(poSummary.paid)}</p>
             </div>
-            <div className={cn('border rounded-xl px-5 py-3.5', poSummary.pending > 0 ? 'bg-amber-50 border-amber-100' : 'bg-white border-gray-200')}>
+            <div className={cn('border px-5 py-3.5', poSummary.pending > 0 ? 'bg-amber-50 border-amber-100' : 'bg-white border-[#D4D4D4]')}>
               <p className={cn('text-xs font-medium mb-0.5', poSummary.pending > 0 ? 'text-amber-600' : 'text-gray-400')}>Total Outstanding</p>
               <p className={cn('text-lg font-semibold', poSummary.pending > 0 ? 'text-amber-800' : 'text-gray-500')}>{fmtAed(poSummary.pending)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Total Pending</p>
               <p className="text-lg font-semibold text-gray-700">{fmtAed(poSummary.pendingOnly)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Total Partial</p>
               <p className="text-lg font-semibold text-gray-700">{fmtAed(poSummary.partialOnly)}</p>
             </div>
@@ -1240,10 +1240,10 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                   key={s}
                   onClick={() => setPoFilter(s)}
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium capitalize transition-all',
+                    'px-3 py-1.5 rounded text-xs font-medium capitalize transition-all',
                     poFilter === s
-                      ? 'bg-gray-900 text-white'
-                      : 'bg-white text-gray-500 border border-gray-200 hover:border-gray-300'
+                      ? 'bg-[#000000] text-white'
+                      : 'bg-white text-gray-500 border border-[#D4D4D4] hover:border-[#A3A3A3]'
                   )}
                 >
                   {s}
@@ -1257,7 +1257,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                 value={poSearch}
                 onChange={e => setPoSearch(e.target.value)}
                 placeholder="Search invoices…"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-gray-300 placeholder:text-gray-400"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#A3A3A3] placeholder:text-gray-400"
               />
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -1295,17 +1295,17 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               <p className="text-sm text-gray-400">No purchase invoices match these filters.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white border border-[#D4D4D4] overflow-hidden">
               <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100">
+                  <tr className="border-b border-[#E8E8E8]">
                     <th className="pl-3 pr-1 py-2 w-8">
                       <input
                         type="checkbox"
                         checked={filteredPo.length > 0 && selectedPoIds.size === filteredPo.length}
                         onChange={() => toggleAllPo(filteredPo)}
-                        className="rounded border-gray-300 cursor-pointer"
+                        className="rounded border-[#A3A3A3] cursor-pointer"
                       />
                     </th>
                     {([
@@ -1352,17 +1352,17 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     <th className="px-3 py-2 w-16" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {filteredPo.map(inv => {
                     const isOverdue = inv.status !== 'paid' && inv.status !== 'cancelled' && (daysUntil(inv.due_date) ?? 1) < 0
                     return (
                     <tr
                       key={inv.id}
                       onClick={() => router.push(`/finance/purchase/${inv.id}?from=finance`)}
-                      className={cn('cursor-pointer transition-colors group', selectedPoIds.has(inv.id) ? 'bg-blue-50' : 'hover:bg-gray-50')}
+                      className={cn('cursor-pointer transition-colors group', selectedPoIds.has(inv.id) ? 'bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]')}
                     >
                       <td className="pl-3 pr-1 py-2 w-8" onClick={e => e.stopPropagation()}>
-                        <input type="checkbox" checked={selectedPoIds.has(inv.id)} onChange={() => togglePoRow(inv.id)} className="rounded border-gray-300 cursor-pointer" />
+                        <input type="checkbox" checked={selectedPoIds.has(inv.id)} onChange={() => togglePoRow(inv.id)} className="rounded border-[#A3A3A3] cursor-pointer" />
                       </td>
                       <td className="px-3 py-2 text-gray-700 max-w-[180px]">
                         <div className="flex items-center gap-1.5 truncate">
@@ -1373,7 +1373,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={e => e.stopPropagation()}
-                              className="shrink-0 text-gray-300 hover:text-blue-500 transition-colors"
+                              className="shrink-0 text-gray-300 hover:text-gray-700 transition-colors"
                               title="Open invoice"
                             >
                               <ExternalLink className="w-3 h-3" />
@@ -1412,7 +1412,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                         {fmtAed(inv.gross_amount * (inv.currency === 'AED' || inv.fx_rate !== 1 ? inv.fx_rate : rateToAed(inv.currency, currencyRates)))}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium capitalize', PO_STATUS_STYLES[inv.status] ?? '')}>
+                        <span className={cn('px-2 py-0.5 rounded text-xs font-medium capitalize', PO_STATUS_STYLES[inv.status] ?? '')}>
                           {inv.status}
                         </span>
                       </td>
@@ -1421,7 +1421,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                           <button
                             onClick={e => { e.stopPropagation(); handleClonePo(inv) }}
                             disabled={cloningPoId === inv.id}
-                            className="p-1 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors disabled:opacity-40"
+                            className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-[#F4F4F4] transition-colors disabled:opacity-40"
                             title="Clone invoice"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -1446,12 +1446,12 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
 
           {/* Purchase selection bar */}
           {selectedPoIds.size > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-gray-900 text-white rounded-2xl shadow-xl px-5 py-3">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-[#000000] text-white px-5 py-3">
               <span className="text-sm font-medium">{selectedPoIds.size} selected</span>
               <button
                 onClick={downloadSelectedPo}
                 disabled={downloadingPo}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold hover:bg-gray-100 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-gray-900 rounded-lg text-xs font-semibold hover:bg-[#E8E8E8] disabled:opacity-50 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 {downloadingPo ? 'Preparing…' : 'Download CSV'}
@@ -1583,19 +1583,19 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         <>
           {/* Summary bar */}
           <div className="grid grid-cols-4 gap-3 mb-6">
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Salary (Monthly)</p>
               <p className="text-lg font-semibold text-gray-900">{fmtAed(runningSummary.salaryMonthly)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-white border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-400 mb-0.5">Operating (Monthly)</p>
               <p className="text-lg font-semibold text-gray-900">{fmtAed(runningSummary.opsMonthly)}</p>
             </div>
-            <div className="bg-blue-50 border border-blue-100 rounded-xl px-5 py-3.5">
-              <p className="text-xs font-medium text-blue-600 mb-0.5">Total Monthly</p>
-              <p className="text-lg font-semibold text-blue-900">{fmtAed(runningSummary.totalMonthly)}</p>
+            <div className="bg-[#F4F4F4] border border-[#D4D4D4] px-5 py-3.5">
+              <p className="text-xs font-medium text-[#5C5C5C] mb-0.5">Total Monthly</p>
+              <p className="text-lg font-semibold text-[#000000]">{fmtAed(runningSummary.totalMonthly)}</p>
             </div>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-3.5">
+            <div className="bg-[#F4F4F4] border border-[#D4D4D4] px-5 py-3.5">
               <p className="text-xs font-medium text-gray-500 mb-0.5">True Annual Total</p>
               <p className="text-lg font-semibold text-gray-900">{fmtAed(runningSummary.totalAnnual + annualSummary.annualisedTotal)}</p>
               <p className="text-xs text-gray-400 mt-0.5">Recurring + {fmtAedShort(annualSummary.annualisedTotal)} overhead</p>
@@ -1612,14 +1612,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               </Button>
             </div>
             {salaries.length === 0 ? (
-              <div className="bg-white rounded-xl border border-gray-200 px-5 py-8 text-center">
+              <div className="bg-white border border-[#D4D4D4] px-5 py-8 text-center">
                 <p className="text-sm text-gray-400">No salaries recorded yet.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white border border-[#D4D4D4] overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100">
+                    <tr className="border-b border-[#E8E8E8]">
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Employee</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Role</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Next Payment Date</th>
@@ -1628,9 +1628,9 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                       <th className="px-3 py-3 w-16" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {salaries.map(s => (
-                      <tr key={s.id} className="hover:bg-gray-50 transition-colors group">
+                      <tr key={s.id} className="hover:bg-[#F4F4F4] transition-colors group">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
                             {s.user_profile && (
@@ -1667,7 +1667,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-gray-200 bg-gray-50">
+                    <tr className="border-t border-[#D4D4D4] bg-[#F4F4F4]">
                       <td colSpan={3} className="px-5 py-3 text-xs font-semibold text-gray-500">Total Monthly Salaries</td>
                       <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900">
                         {runningSummary.salaryMonthly.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1690,14 +1690,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               </Button>
             </div>
             {operatingCosts.length === 0 ? (
-              <div className="bg-white rounded-xl border border-gray-200 px-5 py-8 text-center">
+              <div className="bg-white border border-[#D4D4D4] px-5 py-8 text-center">
                 <p className="text-sm text-gray-400">No operating costs recorded yet.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white border border-[#D4D4D4] overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100">
+                    <tr className="border-b border-[#E8E8E8]">
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Item</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Category</th>
                       <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Frequency</th>
@@ -1707,11 +1707,11 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                       <th className="px-3 py-3 w-16" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {operatingCosts.map(op => {
                       const monthly = monthlyEquiv(op.cost_aed, op.frequency)
                       return (
-                        <tr key={op.id} className="hover:bg-gray-50 transition-colors group">
+                        <tr key={op.id} className="hover:bg-[#F4F4F4] transition-colors group">
                           <td className="px-5 py-3 font-medium text-gray-900">{op.expense_item}</td>
                           <td className="px-5 py-3 text-gray-500">{op.category}</td>
                           <td className="px-5 py-3 text-gray-500 capitalize">{op.frequency}</td>
@@ -1737,7 +1737,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     })}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-gray-200 bg-gray-50">
+                    <tr className="border-t border-[#D4D4D4] bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-3 text-xs font-semibold text-gray-500">Total Monthly Operating</td>
                       <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900">
                         {runningSummary.opsMonthly.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1756,12 +1756,12 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               <div className="flex items-center gap-3">
                 <h2 className="text-sm font-semibold text-gray-900">Annual Expenses</h2>
                 {annualSummary.overdue > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700">
+                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">
                     {annualSummary.overdue} overdue
                   </span>
                 )}
                 {annualSummary.dueSoon > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700">
+                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700">
                     {annualSummary.dueSoon} due soon
                   </span>
                 )}
@@ -1772,14 +1772,14 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
               </Button>
             </div>
             {annualExpenses.length === 0 ? (
-              <div className="bg-white rounded-xl border border-gray-200 px-5 py-8 text-center">
+              <div className="bg-white border border-[#D4D4D4] px-5 py-8 text-center">
                 <p className="text-sm text-gray-400">No annual expenses recorded yet.</p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white border border-[#D4D4D4] overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100">
+                    <tr className="border-b border-[#E8E8E8]">
                       {([
                         { col: 'item', label: 'Item', align: 'left' },
                         { col: 'category', label: 'Category', align: 'left' },
@@ -1811,11 +1811,11 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                       <th className="px-3 py-3 w-16" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {sortedAnnualExpenses.map(exp => {
                       const days = daysUntil(exp.due_date)
                       return (
-                        <tr key={exp.id} className="hover:bg-gray-50 transition-colors group">
+                        <tr key={exp.id} className="hover:bg-[#F4F4F4] transition-colors group">
                           <td className="px-5 py-3 font-medium text-gray-900">{exp.item}</td>
                           <td className="px-5 py-3 text-gray-500">{exp.category}</td>
                           <td className="px-5 py-3 text-gray-500">{formatDate(exp.due_date)}</td>
@@ -1841,7 +1841,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                           <td className="px-5 py-3"><AnnualStatusBadge dueDate={exp.due_date} /></td>
                           <td className="px-5 py-3">
                             {exp.document_url ? (
-                              <a href={exp.document_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                              <a href={exp.document_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-[#5C5C5C] hover:text-[#000000] transition-colors">
                                 <ExternalLink className="w-3 h-3" />
                                 Open
                               </a>
@@ -1865,7 +1865,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                     })}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-gray-200 bg-gray-50">
+                    <tr className="border-t border-[#D4D4D4] bg-[#F4F4F4]">
                       <td colSpan={4} className="px-5 py-3 text-xs font-semibold text-gray-500">Total Annual Overhead</td>
                       <td className="px-5 py-3 text-right text-sm font-semibold text-gray-900">
                         {annualSummary.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1898,7 +1898,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                   return { ...f, user_profile_id: uid, employee: uid && !f.employee ? autoName : f.employee }
                 })
               }}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+              className="w-full px-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
             >
               <option value="">— Not linked —</option>
               {allUsers.map(u => (
@@ -2134,10 +2134,10 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         const net = totalIn - totalOut
 
         const TYPE_STYLES: Record<string, string> = {
-          'Sales Invoice': 'bg-blue-50 text-blue-700',
+          'Sales Invoice': 'bg-[#F4F4F4] text-[#5C5C5C]',
           'Income': 'bg-green-50 text-green-700',
           'Purchase Invoice': 'bg-amber-50 text-amber-700',
-          'Expense': 'bg-orange-50 text-orange-700',
+          'Expense': 'bg-[#F4F4F4] text-[#5C5C5C]',
         }
 
         const renderTable = (rows: FcastRow[]) => rows.length === 0 ? (
@@ -2145,7 +2145,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/50">
+              <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]/50">
                 <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Date</th>
                 <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Project</th>
                 <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Description</th>
@@ -2154,9 +2154,9 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                 <th className="px-5 py-2.5 text-right text-xs font-medium text-gray-400">AED equiv.</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-[#E8E8E8]">
               {rows.map(row => (
-                <tr key={row.id} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={row.id} className="hover:bg-[#F4F4F4]/50 transition-colors">
                   <td className="px-5 py-3 text-gray-500 text-xs whitespace-nowrap">{formatDate(row.date)}</td>
                   <td className="px-5 py-3 text-xs">
                     {row.projectId
@@ -2165,7 +2165,7 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
                   </td>
                   <td className="px-5 py-3 text-gray-900">{row.description}</td>
                   <td className="px-5 py-3">
-                    <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', TYPE_STYLES[row.type] ?? 'bg-gray-100 text-gray-600')}>
+                    <span className={cn('px-2 py-0.5 rounded text-xs font-medium', TYPE_STYLES[row.type] ?? 'bg-[#F4F4F4] text-[#5C5C5C]')}>
                       {row.type}
                     </span>
                   </td>
@@ -2182,31 +2182,31 @@ export function FinanceClient({ invoices, purchaseInvoices, currencyRates, annua
         return (
           <>
             <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-3.5">
+              <div className="bg-green-50 border border-green-100 px-5 py-3.5">
                 <p className="text-xs font-medium text-green-600 mb-0.5">Expected In</p>
                 <p className="text-lg font-semibold text-green-800">{fmtAed(totalIn)}</p>
                 <p className="text-xs text-green-600 mt-0.5">{expectedIn.length} item{expectedIn.length !== 1 ? 's' : ''}</p>
               </div>
-              <div className="bg-red-50 border border-red-100 rounded-xl px-5 py-3.5">
+              <div className="bg-red-50 border border-red-100 px-5 py-3.5">
                 <p className="text-xs font-medium text-red-600 mb-0.5">Expected Out</p>
                 <p className="text-lg font-semibold text-red-800">{fmtAed(totalOut)}</p>
                 <p className="text-xs text-red-600 mt-0.5">{expectedOut.length} item{expectedOut.length !== 1 ? 's' : ''}</p>
               </div>
-              <div className={cn('border rounded-xl px-5 py-3.5', net >= 0 ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100')}>
+              <div className={cn('border px-5 py-3.5', net >= 0 ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100')}>
                 <p className={cn('text-xs font-medium mb-0.5', net >= 0 ? 'text-green-600' : 'text-red-600')}>Net Position</p>
                 <p className={cn('text-lg font-semibold', net >= 0 ? 'text-green-800' : 'text-red-800')}>{fmtAed(net)}</p>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 mb-6 overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100">
+            <div className="bg-white border border-[#D4D4D4] mb-6 overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E8E8E8]">
                 <h3 className="text-sm font-semibold text-gray-900">Expected In</h3>
               </div>
               {renderTable(expectedIn)}
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100">
+            <div className="bg-white border border-[#D4D4D4] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E8E8E8]">
                 <h3 className="text-sm font-semibold text-gray-900">Expected Out</h3>
               </div>
               {renderTable(expectedOut)}

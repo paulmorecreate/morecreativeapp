@@ -207,7 +207,7 @@ export function AgencyDetailClient({ agency, agents, allAgents, agentTypes, conv
 
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
             <dl className="space-y-3">
               <div>
@@ -223,24 +223,24 @@ export function AgencyDetailClient({ agency, agents, allAgents, agentTypes, conv
                 </dd>
               </div>
             </dl>
-            {agency.notes && <><div className="border-t border-gray-100 my-4" /><p className="text-sm text-gray-700 whitespace-pre-wrap">{agency.notes}</p></>}
+            {agency.notes && <><div className="border-t border-[#E8E8E8] my-4" /><p className="text-sm text-gray-700 whitespace-pre-wrap">{agency.notes}</p></>}
           </div>
         </div>
 
         <div className="col-span-2 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Agents</h2>
               <button onClick={() => { resetLink(); setLinkOpen(true) }} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
                 <Plus className="w-3 h-3" /> Add Agent
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {agents.length === 0 && (
                 <p className="px-5 py-4 text-sm text-gray-400">No agents linked yet. Use the button above or assign from the agent's own page.</p>
               )}
               {agents.map(agent => (
-                <Link key={agent.id} href={`/agents/${agent.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <Link key={agent.id} href={`/agents/${agent.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <span className="text-sm font-medium text-gray-900">{agent.name}</span>
                   <Badge value={agent.agent_type} />
                   {agent.country && <span className="text-xs text-gray-400">{agent.country}</span>}
@@ -249,15 +249,15 @@ export function AgencyDetailClient({ agency, agents, allAgents, agentTypes, conv
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
               <div className="flex items-center gap-3">
                 <button onClick={() => setWhatsappImportOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><MessageCircle className="w-3 h-3" /> Import WhatsApp</button>
                 <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Log</button>
               </div>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations?.length && <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>}
               {conversations?.map(c => (
                 <div key={c.id} className="px-5 py-3 group">
@@ -381,7 +381,7 @@ export function AgencyDetailClient({ agency, agents, allAgents, agentTypes, conv
                 <p className="text-xs text-gray-400">If the agent is already at another agency, they will be moved here.</p>
               </>
             ) : (
-              <div className="space-y-3 pl-3 border-l-2 border-gray-100">
+              <div className="space-y-3 pl-3 border-l-2 border-[#E8E8E8]">
                 <Input value={newAgentName} onChange={e => setNewAgentName(e.target.value)} placeholder="Full name *" required={linkMode === 'new'} />
                 <div className="grid grid-cols-2 gap-2">
                   <Select value={newAgentType} onChange={e => setNewAgentType(e.target.value)} options={typeOpts} placeholder="Type (optional)…" />
