@@ -1144,7 +1144,7 @@ export function ExceptionsClient({
       {/* ── Snapshot modal ────────────────────────────────────────────────────── */}
       {showSnapshotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowSnapshotModal(false)}>
-          <div className="bg-white shadow-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-white border border-[#D4D4D4] w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
             {snapshotDone ? (
               <div className="text-center py-2">
                 <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
@@ -1189,7 +1189,7 @@ export function ExceptionsClient({
       {/* ── Link Invoice Modal (from transaction) ────────────────────────────── */}
       {txLinkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setTxLinkModal(null)}>
-          <div className="bg-white shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+          <div className="bg-white border border-[#D4D4D4] w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[#E8E8E8]">
               <div>
                 <p className="text-sm font-semibold text-gray-900">Link invoice</p>
@@ -1298,7 +1298,7 @@ export function ExceptionsClient({
       {/* ── Link Payment Modal (from invoice → pick transaction) ─────────────── */}
       {linkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setLinkModal(null)}>
-          <div className="bg-white shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+          <div className="bg-white border border-[#D4D4D4] w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[#E8E8E8]">
               <div>
                 <p className="text-sm font-semibold text-gray-900">Link bank payment</p>

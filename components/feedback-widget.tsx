@@ -59,7 +59,7 @@ export function FeedbackWidget() {
       <button
         onClick={() => setOpen(o => !o)}
         className={cn(
-          'bg-gray-800 text-white text-xs font-medium px-2.5 py-3 rounded-l-lg shadow-lg hover:bg-gray-700 transition-colors',
+          'bg-[#141414] text-white text-xs font-medium px-2.5 py-3 rounded-l-lg hover:bg-[#2E2E2E] transition-colors',
           '[writing-mode:vertical-rl] rotate-180 select-none',
           open && 'invisible'
         )}
@@ -69,8 +69,8 @@ export function FeedbackWidget() {
 
       {/* Expanded panel */}
       {open && (
-        <div className="absolute right-0 w-72 bg-white border border-gray-200 rounded-l-xl shadow-xl overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <div className="absolute right-0 w-72 bg-white border border-[#D4D4D4] overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E8E8]">
             <span className="text-sm font-semibold text-gray-900">Send Feedback</span>
             <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
               <X className="w-4 h-4" />
@@ -90,7 +90,7 @@ export function FeedbackWidget() {
                 <select
                   value={type}
                   onChange={e => setType(e.target.value)}
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white"
+                  className="w-full text-sm border border-[#D4D4D4] rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
                 >
                   <option value="suggestion">Suggestion</option>
                   <option value="bug">Bug / Something&apos;s broken</option>
@@ -105,14 +105,14 @@ export function FeedbackWidget() {
                   placeholder="What would you like to change or report?"
                   rows={4}
                   required
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-900 resize-none"
+                  className="w-full text-sm border border-[#D4D4D4] rounded-lg px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-black/10 resize-none"
                 />
               </div>
               <p className="text-xs text-gray-400 truncate">Page: {pathname}</p>
               <button
                 type="submit"
                 disabled={sending || !message.trim()}
-                className="w-full bg-gray-900 text-white text-sm font-medium py-2 rounded-lg hover:bg-gray-700 disabled:opacity-40 transition-colors"
+                className="w-full bg-[#000000] text-white text-sm font-medium py-2 hover:bg-[#141414] disabled:opacity-40 transition-colors"
               >
                 {sending ? 'Sending…' : 'Send Feedback'}
               </button>

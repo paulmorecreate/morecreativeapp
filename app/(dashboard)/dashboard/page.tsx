@@ -288,7 +288,7 @@ export default async function DashboardPage() {
 
       {/* VAT due-soon warning */}
       {vatWarnings.length > 0 && (
-        <Link href="/finance?tab=vat" className="block bg-amber-50 border border-amber-200 rounded-xl px-5 py-3.5 hover:bg-amber-100 transition-colors">
+        <Link href="/finance?tab=vat" className="block bg-amber-50 border border-amber-200 px-5 py-3.5 hover:bg-amber-100 transition-colors">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <span className="text-amber-500 mt-0.5 shrink-0 text-base">⚠</span>

@@ -31,18 +31,18 @@ export function PendingAcceptances({ initial }: { initial: PendingEntry[] }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4]">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-gray-900">Pending Acceptances</h2>
           {entries.length > 0 && (
-            <span className="text-xs font-medium bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-medium bg-amber-50 text-amber-600 px-2 py-0.5 rounded">
               {entries.length}
             </span>
           )}
         </div>
       </div>
-      <div className="divide-y divide-gray-50">
+      <div className="divide-y divide-[#E8E8E8]">
         {entries.length === 0 && (
           <p className="px-5 py-4 text-sm text-gray-400">No pending acceptances.</p>
         )}
@@ -54,7 +54,7 @@ export function PendingAcceptances({ initial }: { initial: PendingEntry[] }) {
           const isUpdating = updating === entry.id
 
           return (
-            <div key={entry.id} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
+            <div key={entry.id} className="flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
               <Link href={`/projects/${project?.id}`} className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
                   <span>{talent?.name ?? '—'}</span>

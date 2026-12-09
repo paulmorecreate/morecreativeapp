@@ -29,14 +29,14 @@ function SearchableProjectPicker({ projects, selected, onSelect }: {
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search projects…"
-          className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
+          className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
       </div>
-      <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-52 overflow-y-auto">
+      <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-52 overflow-y-auto">
         {visible.length === 0
           ? <p className="px-3 py-2 text-xs text-gray-400">No results.</p>
           : visible.map(p => (
             <button key={p.id} type="button" onClick={() => onSelect(p.id)}
-              className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${selected === p.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50 text-gray-700'}`}>
+              className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${selected === p.id ? 'bg-[#141414] text-white' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
               <span>{p.name}</span>
               {selected === p.id && <Check className="w-3 h-3 shrink-0" />}
             </button>
@@ -269,13 +269,13 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search brands…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+          className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
         >
           <option value="">All categories</option>
           {categoryOpts.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -284,7 +284,7 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
           <select
             value={userFilter}
             onChange={e => setUserFilter(e.target.value)}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+            className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
           >
             <option value="">All users</option>
             {filterableProfiles.map(p => <option key={p.email} value={p.email}>{profileName(p)}</option>)}
@@ -300,7 +300,7 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
                 <button
                   onClick={toggleSelectAll}
                   className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                    allSelected ? 'bg-gray-900 border-gray-900' : someSelected ? 'border-gray-400 bg-white' : 'border-gray-300 hover:border-gray-500 bg-white'
+                    allSelected ? 'bg-[#141414] border-[#141414]' : someSelected ? 'border-[#707070] bg-white' : 'border-[#D4D4D4] hover:border-[#707070] bg-white'
                   }`}
                 >
                   {allSelected && <Check className="w-2.5 h-2.5 text-white" />}
@@ -327,20 +327,20 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
                 </td>
               </tr>
             )}
-            {sorted.map(brand => {
+            {sorted.map((brand, i) => {
               const primaryContact = brand.contacts?.find(c => c.is_primary)
               const isSelected = selected.has(brand.id)
               const { date: lastUpdatedDate, person: lastUpdatedPerson, color: lastUpdatedColor } = formatLastUpdated(brand)
               return (
                 <tr
                   key={brand.id}
-                  className={`transition-colors group ${isSelected ? 'bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]'}`}
+                  className={`transition-colors group ${isSelected ? 'bg-[#E8E8E8]' : i % 2 === 1 ? 'bg-[#F4F4F4]' : 'bg-white'} hover:bg-[#E8E8E8]`}
                 >
                   <td className="pl-4 pr-2 py-3">
                     <button
                       onClick={() => toggleSelect(brand.id)}
                       className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                        isSelected ? 'bg-gray-900 border-gray-900' : 'border-gray-300 hover:border-gray-500 bg-white'
+                        isSelected ? 'bg-[#141414] border-[#141414]' : 'border-[#D4D4D4] hover:border-[#707070] bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
@@ -396,7 +396,7 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
 
       {/* Floating action bar */}
       {selected.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-gray-900 text-white rounded-xl px-4 py-2.5 shadow-xl">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-[#000000] text-white px-4 py-2.5">
           <span className="text-sm font-medium">{selected.size} selected</span>
           <div className="w-px h-4 bg-white/20" />
           <button onClick={() => setSelected(new Set())} className="text-sm text-white/60 hover:text-white transition-colors">Clear</button>
@@ -406,7 +406,7 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
             Add to Project
           </button>
           <button onClick={handleExportList} disabled={exportingList}
-            className="inline-flex items-center gap-1.5 text-sm bg-white text-gray-900 rounded-lg px-3 py-1.5 hover:bg-gray-100 font-medium transition-colors disabled:opacity-60">
+            className="inline-flex items-center gap-1.5 text-sm bg-white text-gray-900 px-3 py-1.5 hover:bg-[#F4F4F4] font-medium transition-colors disabled:opacity-60">
             <FileDown className="w-3.5 h-3.5" />
             {exportingList ? 'Generating…' : 'Export List'}
           </button>
@@ -495,7 +495,7 @@ export function BrandsClient({ brands, industries, brandCategories, allProjects,
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 text-sm font-medium border border-[#D4D4D4] hover:bg-[#F4F4F4] transition-colors"
             >
               Cancel
             </button>

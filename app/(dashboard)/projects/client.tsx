@@ -115,7 +115,7 @@ export function ProjectsClient({ projects, categories }: Props) {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search projects…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
       </div>

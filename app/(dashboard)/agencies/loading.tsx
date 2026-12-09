@@ -20,8 +20,8 @@ export default function Loading() {
         <div className="h-9 w-28 bg-gray-200 rounded-lg animate-pulse" />
       </div>
       <div className="h-9 w-60 bg-gray-100 rounded-lg animate-pulse mb-5" />
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="flex gap-4 px-4 py-3 bg-gray-50/50 border-b border-gray-100">
+      <div className="bg-white border border-[#E8E8E8] overflow-hidden">
+        <div className="flex gap-4 px-4 py-3 bg-[#F4F4F4]/50 border-b border-[#E8E8E8]">
           <div className="h-3 w-16 bg-gray-200 rounded animate-pulse" />
           <div className="h-3 w-20 bg-gray-200 rounded animate-pulse" />
           <div className="h-3 w-12 bg-gray-200 rounded animate-pulse" />

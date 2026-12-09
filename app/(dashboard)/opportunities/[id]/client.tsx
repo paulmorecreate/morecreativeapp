@@ -560,7 +560,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
                 </div>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setAddingDoc(false); setDocForm({ title: '', url: '', notes: '' }) }} className="px-3 py-1.5 text-xs text-gray-500 border border-[#D4D4D4] hover:bg-[#F4F4F4]">Cancel</button>
-                  <button type="submit" disabled={savingDoc || !docForm.title.trim() || !docForm.url.trim()} className="px-3 py-1.5 text-xs font-medium bg-gray-900 text-white rounded-lg disabled:opacity-40">
+                  <button type="submit" disabled={savingDoc || !docForm.title.trim() || !docForm.url.trim()} className="px-3 py-1.5 text-xs font-medium bg-[#000000] text-white disabled:opacity-40">
                     {savingDoc ? 'Saving…' : 'Save'}
                   </button>
                 </div>
@@ -656,7 +656,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             <button
               type="button"
               onClick={() => setDeleteOpen(false)}
-              className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 border border-[#D4D4D4] text-sm font-medium text-gray-700 hover:bg-[#F4F4F4] transition-colors"
             >
               Cancel
             </button>
@@ -686,7 +686,7 @@ export function OpportunityDetailClient({ opp, oppTalents, conversations, talent
             {oppTalents.length > 0 && <p><span className="text-gray-400">Talents:</span> {oppTalents.map(t => t.talent?.name).filter(Boolean).join(', ')}</p>}
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={() => setConvertOpen(false)} className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+            <button type="button" onClick={() => setConvertOpen(false)} className="flex-1 px-4 py-2 border border-[#D4D4D4] text-sm font-medium text-gray-700 hover:bg-[#F4F4F4] transition-colors">
               Cancel
             </button>
             <button type="button" onClick={handleConvert} disabled={converting} className="flex-1 px-4 py-2 bg-[#000000] hover:bg-[#141414] text-white text-sm font-medium transition-colors disabled:opacity-50">

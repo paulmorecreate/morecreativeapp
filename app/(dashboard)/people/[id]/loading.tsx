@@ -13,7 +13,7 @@ export default function Loading() {
       </div>
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#E8E8E8] p-5">
             <div className="h-3 w-16 bg-gray-200 rounded animate-pulse mb-4" />
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (

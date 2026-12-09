@@ -46,14 +46,14 @@ function SearchableProjectPicker({ projects, selected, onSelect }: {
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search projects…"
-          className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
+          className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
       </div>
-      <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-44 overflow-y-auto">
+      <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-44 overflow-y-auto">
         {visible.length === 0
           ? <p className="px-3 py-2 text-xs text-gray-400">No results.</p>
           : visible.map(p => (
             <button key={p.id} type="button" onClick={() => onSelect(p.id)}
-              className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${selected === p.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50 text-gray-700'}`}>
+              className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${selected === p.id ? 'bg-[#141414] text-white' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
               <span>{p.name}</span>
               {selected === p.id && <Check className="w-3 h-3 shrink-0" />}
             </button>
@@ -79,17 +79,17 @@ function MultiSelectList<T extends { id: string; name: string }>({
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="Search…"
-          className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
+          className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
         />
       </div>
-      <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-40 overflow-y-auto">
+      <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-40 overflow-y-auto">
         {visible.length === 0
           ? <p className="px-3 py-2 text-xs text-gray-400">No results.</p>
           : visible.map(item => {
               const isSelected = sel.includes(item.id)
               return (
                 <button key={item.id} type="button" onClick={() => onToggle(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-gray-900 text-white' : 'hover:bg-gray-50 text-gray-700'}`}>
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-[#141414] text-white' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
                   <span>{labelFn ? labelFn(item) : item.name}</span>
                   {isSelected && <Check className="w-3 h-3 shrink-0" />}
                 </button>
@@ -774,13 +774,13 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search talents…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+          className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
         >
           <option value="">All categories</option>
           {categoryOpts.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -789,7 +789,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
           <select
             value={userFilter}
             onChange={e => setUserFilter(e.target.value)}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+            className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
           >
             <option value="">All users</option>
             {filterableProfiles.map(p => <option key={p.email} value={p.email}>{profileName(p)}</option>)}
@@ -849,7 +849,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                     <button
                       onClick={() => toggleSelect(talent.id)}
                       className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                        isSelected ? 'bg-gray-900 border-gray-900' : 'border-gray-300 hover:border-gray-500 bg-white'
+                        isSelected ? 'bg-[#141414] border-[#141414]' : 'border-[#D4D4D4] hover:border-[#707070] bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
@@ -903,7 +903,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
 
       {/* Floating action bar */}
       {selected.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-gray-900 text-white rounded-xl px-4 py-2.5 shadow-xl">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-[#000000] text-white px-4 py-2.5">
           <span className="text-sm font-medium">{selected.size} selected</span>
           <div className="w-px h-4 bg-white/20" />
           <button onClick={() => setSelected(new Set())} className="text-sm text-white/60 hover:text-white transition-colors">Clear</button>
@@ -942,7 +942,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
               {loadingLinks ? (
                 <p className="text-xs text-gray-400 py-2">Checking existing links…</p>
               ) : (
-                <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 overflow-hidden">
+                <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] overflow-hidden">
                   {[{ id: 'project', label: 'Project level', italic: false }, ...selectedProjectBrands.map(pb => ({ id: pb.id, label: pb.brand?.name ?? 'Unknown Brand', italic: false }))].map(({ id, label }) => {
                     const already = existingLinks.get(id) ?? new Set()
                     const totalSel = selected.size
@@ -952,7 +952,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                     const isChecked = addToProjectDests.has(id)
                     return (
                       <button key={id} type="button" onClick={() => !allAdded && toggleDest(id)} disabled={allAdded}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 text-xs text-left transition-colors disabled:cursor-not-allowed ${isChecked ? 'bg-gray-900 text-white' : allAdded ? 'bg-gray-50 text-gray-300' : 'hover:bg-gray-50 text-gray-700'}`}>
+                        className={`w-full flex items-center justify-between px-3 py-2.5 text-xs text-left transition-colors disabled:cursor-not-allowed ${isChecked ? 'bg-[#141414] text-white' : allAdded ? 'bg-[#F4F4F4] text-gray-300' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
                         <span className={id === 'project' ? 'font-medium' : ''}>{label}</span>
                         <div className="flex items-center gap-2 shrink-0">
                           {allAdded && <span className="text-xs text-gray-300">All already added</span>}
@@ -987,14 +987,14 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-gray-700">{selected.size} Talent{selected.size !== 1 ? 's' : ''}</label>
-            <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-72 overflow-y-auto">
+            <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-72 overflow-y-auto">
               {sorted.filter(t => selected.has(t.id)).map(t => (
                 <div key={t.id} className="flex items-center justify-between px-3 py-2">
                   <span className="text-sm text-gray-800 truncate mr-3">{t.name}</span>
                   <select
                     value={talentTypes[t.id] ?? 'Placement'}
                     onChange={e => setTalentTypes(prev => ({ ...prev, [t.id]: e.target.value as 'Placement' | 'Organic' }))}
-                    className="text-xs border border-gray-200 rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-black/10 bg-white shrink-0"
+                    className="text-xs border border-[#D4D4D4] rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-black/10 bg-white shrink-0"
                   >
                     <option value="Placement">Placement</option>
                     <option value="Organic">Organic</option>
@@ -1071,11 +1071,11 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
             <label className="text-xs font-medium text-gray-700">Agent</label>
             <div className="flex gap-2">
               <button type="button" onClick={() => { setAgentMode(agentMode === 'existing' ? '' : 'existing'); setSelectedAgentIds([]); setNewAgentName(''); setNewAgentType('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Select existing
               </button>
               <button type="button" onClick={() => { setAgentMode(agentMode === 'new' ? '' : 'new'); setSelectedAgentIds([]); setNewAgentName(''); setNewAgentType('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Add new agent
               </button>
             </div>
@@ -1105,11 +1105,11 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
             <label className="text-xs font-medium text-gray-700">Stylist</label>
             <div className="flex gap-2">
               <button type="button" onClick={() => { setStylistMode(stylistMode === 'existing' ? '' : 'existing'); setSelectedStylistIds([]); setNewStylistName('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Select existing
               </button>
               <button type="button" onClick={() => { setStylistMode(stylistMode === 'new' ? '' : 'new'); setSelectedStylistIds([]); setNewStylistName('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Add new stylist
               </button>
             </div>
@@ -1131,11 +1131,11 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
             <label className="text-xs font-medium text-gray-700">People</label>
             <div className="flex gap-2">
               <button type="button" onClick={() => { setPersonMode(personMode === 'existing' ? '' : 'existing'); setSelectedPersonIds([]); setNewPersonName(''); setNewPersonType('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Select existing
               </button>
               <button type="button" onClick={() => { setPersonMode(personMode === 'new' ? '' : 'new'); setSelectedPersonIds([]); setNewPersonName(''); setNewPersonType('') }}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
                 Add new person
               </button>
             </div>
@@ -1171,7 +1171,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
         <div className="space-y-4">
           <p className="text-sm text-gray-700">Are you sure you want to permanently delete <strong>{deleteTarget?.name}</strong>? This cannot be undone.</p>
           <div className="flex gap-3">
-            <button type="button" onClick={() => setDeleteTarget(null)} className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+            <button type="button" onClick={() => setDeleteTarget(null)} className="flex-1 px-4 py-2 text-sm font-medium border border-[#D4D4D4] hover:bg-[#F4F4F4] transition-colors">Cancel</button>
             <button type="button" onClick={handleDelete} disabled={deleting} className="flex-1 px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors disabled:opacity-60">
               {deleting ? 'Deleting…' : 'Delete'}
             </button>
@@ -1187,7 +1187,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
               <p className="text-sm text-gray-600 mb-4">
                 Upload a completed template to bulk-add talents. Only rows with a <strong>Name</strong> are imported — all other fields are optional.
               </p>
-              <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl px-6 py-10 cursor-pointer hover:border-gray-400 transition-colors">
+              <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-[#D4D4D4] px-6 py-10 cursor-pointer hover:border-gray-400 transition-colors">
                 <FileSpreadsheet className="w-8 h-8 text-gray-300" />
                 <span className="text-sm text-gray-500">Click to select .xlsx file</span>
                 <span className="text-xs text-gray-400">Use the Template button to download the correct format</span>
@@ -1198,7 +1198,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
 
           {importState === 'parsed' && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 bg-gray-50 rounded-xl px-4 py-3">
+              <div className="flex items-start gap-3 bg-[#F4F4F4] px-4 py-3">
                 <FileSpreadsheet className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <p className="text-sm font-medium text-gray-900">{importRows.length} row{importRows.length !== 1 ? 's' : ''} with names found</p>
@@ -1250,7 +1250,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
                   {importRows.some(r => r.isDuplicate || r.similarTo) && (
                     <button
                       onClick={exportFlaggedRows}
-                      className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50 transition-colors"
+                      className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 border border-[#D4D4D4] px-3 py-1.5 hover:bg-[#F4F4F4] transition-colors"
                     >
                       <FileDown className="w-3.5 h-3.5" />
                       Export flagged ({importRows.filter(r => r.isDuplicate || r.similarTo).length})
@@ -1273,7 +1273,7 @@ export function TalentsClient({ talents, talentCategories, allAgents, agentTypes
 
           {importState === 'done' && importResults && (
             <div className="space-y-4">
-              <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-4 text-center">
+              <div className="bg-green-50 border border-green-100 px-4 py-4 text-center">
                 <p className="text-2xl font-bold text-green-700">{importResults.added}</p>
                 <p className="text-sm text-green-600 mt-0.5">talent{importResults.added !== 1 ? 's' : ''} added</p>
               </div>

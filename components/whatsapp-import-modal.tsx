@@ -149,7 +149,7 @@ export function WhatsAppImportModal({ open, onClose, entityType, entityId }: Pro
             Export the chat in WhatsApp (Chat info → Export Chat → Without Media) and upload the .txt file here.
           </p>
           <div
-            className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center cursor-pointer hover:border-gray-300 hover:bg-gray-50 transition-colors"
+            className="border-2 border-dashed border-[#D4D4D4] p-8 text-center cursor-pointer hover:border-[#707070] hover:bg-[#F4F4F4] transition-colors"
             onClick={() => fileRef.current?.click()}
           >
             <Upload className="w-5 h-5 text-gray-300 mx-auto mb-2" />
@@ -182,7 +182,7 @@ export function WhatsAppImportModal({ open, onClose, entityType, entityId }: Pro
       {step === 'preview' && (
         <div className="space-y-5">
           {dateRange && (
-            <p className="text-xs text-gray-400 bg-gray-50 px-3 py-2 rounded-lg">{dateRange}</p>
+            <p className="text-xs text-gray-400 bg-[#F4F4F4] px-3 py-2">{dateRange}</p>
           )}
 
           <div className="space-y-1.5">
@@ -200,7 +200,7 @@ export function WhatsAppImportModal({ open, onClose, entityType, entityId }: Pro
             <div className="flex gap-1">
               {(['open', 'closed'] as const).map(s => (
                 <button key={s} type="button" onClick={() => setStatus(s)}
-                  className={`px-3 py-1 text-xs rounded-md border transition-colors capitalize ${status === s ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'}`}>
+                  className={`px-3 py-1 text-xs rounded border transition-colors capitalize ${status === s ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-500 border-[#D4D4D4] hover:border-[#707070]'}`}>
                   {s}
                 </button>
               ))}
@@ -210,7 +210,7 @@ export function WhatsAppImportModal({ open, onClose, entityType, entityId }: Pro
           {entityType === 'brand' && contacts.length > 0 && (
             <div className="space-y-2">
               <label className="text-xs font-medium text-gray-700">Contacts found — add to brand?</label>
-              <div className="border border-gray-200 rounded-xl divide-y divide-gray-100">
+              <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8]">
                 {contacts.map((c, i) => (
                   <div key={i} className="flex items-start gap-3 px-3 py-2.5">
                     <input
@@ -235,7 +235,7 @@ export function WhatsAppImportModal({ open, onClose, entityType, entityId }: Pro
           {todos.length > 0 && (
             <div className="space-y-2">
               <label className="text-xs font-medium text-gray-700">Add as to-dos?</label>
-              <div className="border border-gray-200 rounded-xl divide-y divide-gray-100">
+              <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8]">
                 {todos.map((t, i) => (
                   <div key={i} className="flex items-center gap-3 px-3 py-2.5">
                     <input

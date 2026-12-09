@@ -40,17 +40,17 @@ function MultiSelectList<T extends { id: string; name: string }>({
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="Search…"
-          className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
+          className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
         />
       </div>
-      <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-40 overflow-y-auto">
+      <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-40 overflow-y-auto">
         {visible.length === 0
           ? <p className="px-3 py-2 text-xs text-gray-400">No results.</p>
           : visible.map(item => {
               const isSelected = sel.includes(item.id)
               return (
                 <button key={item.id} type="button" onClick={() => onToggle(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-gray-900 text-white' : 'hover:bg-gray-50 text-gray-700'}`}>
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-[#141414] text-white' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
                   <span>{labelFn ? labelFn(item) : item.name}</span>
                   {isSelected && <Check className="w-3 h-3 shrink-0" />}
                 </button>
@@ -212,17 +212,17 @@ export function AddTalentForm({
         <Select value={form.country} onChange={field('country')} options={COUNTRIES} placeholder="Select…" />
       </div>
 
-      <div className="space-y-2 pt-1 border-t border-gray-100">
+      <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
         <label className="text-xs font-medium text-gray-700">Agent</label>
         <div className="flex gap-2">
           <button type="button"
             onClick={() => { setAgentMode(agentMode === 'existing' ? '' : 'existing'); setSelectedAgentIds([]); setNewAgentName(''); setNewAgentType('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Select existing
           </button>
           <button type="button"
             onClick={() => { setAgentMode(agentMode === 'new' ? '' : 'new'); setSelectedAgentIds([]); setNewAgentName(''); setNewAgentType('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${agentMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Add new agent
           </button>
         </div>
@@ -247,17 +247,17 @@ export function AddTalentForm({
         )}
       </div>
 
-      <div className="space-y-2 pt-1 border-t border-gray-100">
+      <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
         <label className="text-xs font-medium text-gray-700">Stylist</label>
         <div className="flex gap-2">
           <button type="button"
             onClick={() => { setStylistMode(stylistMode === 'existing' ? '' : 'existing'); setSelectedStylistIds([]); setNewStylistName('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Select existing
           </button>
           <button type="button"
             onClick={() => { setStylistMode(stylistMode === 'new' ? '' : 'new'); setSelectedStylistIds([]); setNewStylistName('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${stylistMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Add new stylist
           </button>
         </div>
@@ -274,17 +274,17 @@ export function AddTalentForm({
         )}
       </div>
 
-      <div className="space-y-2 pt-1 border-t border-gray-100">
+      <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
         <label className="text-xs font-medium text-gray-700">People</label>
         <div className="flex gap-2">
           <button type="button"
             onClick={() => { setPersonMode(personMode === 'existing' ? '' : 'existing'); setSelectedPersonIds([]); setNewPersonName(''); setNewPersonType('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'existing' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Select existing
           </button>
           <button type="button"
             onClick={() => { setPersonMode(personMode === 'new' ? '' : 'new'); setSelectedPersonIds([]); setNewPersonName(''); setNewPersonType('') }}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${personMode === 'new' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'}`}>
             Add new person
           </button>
         </div>

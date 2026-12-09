@@ -14,7 +14,7 @@ const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: 
 
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700',
-  partial: 'bg-blue-50 text-blue-700',
+  partial: 'bg-[#F4F4F4] text-[#5C5C5C]',
   paid: 'bg-green-50 text-green-700',
   cancelled: 'bg-red-50 text-red-600',
 }

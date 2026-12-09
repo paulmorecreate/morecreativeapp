@@ -14,15 +14,15 @@ type SearchResult = {
 }
 
 const TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  talent:       { label: 'Talents',       icon: Users,       color: 'text-purple-500' },
-  brand:        { label: 'Brands',        icon: Briefcase,   color: 'text-blue-500'   },
-  agency:       { label: 'Agencies',      icon: Building2,   color: 'text-zinc-500'   },
-  agent:        { label: 'Agents',        icon: UserCircle,  color: 'text-zinc-500'   },
-  stylist:      { label: 'Stylists',      icon: Scissors,    color: 'text-pink-500'   },
-  photographer: { label: 'Photographers', icon: Camera,      color: 'text-orange-500' },
-  person:       { label: 'People',        icon: Users2,      color: 'text-teal-500'   },
-  project:      { label: 'Projects',      icon: Calendar,    color: 'text-green-500'  },
-  brand_contact: { label: 'Brand Contacts', icon: Contact,    color: 'text-blue-400'   },
+  talent:       { label: 'Talents',       icon: Users,       color: 'text-[#5C5C5C]' },
+  brand:        { label: 'Brands',        icon: Briefcase,   color: 'text-[#5C5C5C]' },
+  agency:       { label: 'Agencies',      icon: Building2,   color: 'text-[#A3A3A3]' },
+  agent:        { label: 'Agents',        icon: UserCircle,  color: 'text-[#A3A3A3]' },
+  stylist:      { label: 'Stylists',      icon: Scissors,    color: 'text-[#5C5C5C]' },
+  photographer: { label: 'Photographers', icon: Camera,      color: 'text-[#5C5C5C]' },
+  person:       { label: 'People',        icon: Users2,      color: 'text-[#5C5C5C]' },
+  project:      { label: 'Projects',      icon: Calendar,    color: 'text-emerald-500'},
+  brand_contact: { label: 'Brand Contacts', icon: Contact,    color: 'text-[#A3A3A3]' },
 }
 
 interface Props {
@@ -129,11 +129,11 @@ export function GlobalSearch({ open, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-lg overflow-hidden"
+        className="bg-white border border-[#D4D4D4] w-full max-w-lg overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E8E8E8]">
           <Search className="w-4 h-4 text-gray-400 shrink-0" />
           <input
             ref={inputRef}
@@ -169,7 +169,7 @@ export function GlobalSearch({ open, onClose }: Props) {
                     <button
                       key={item.id}
                       onClick={() => navigate(item.href)}
-                      className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-gray-50 text-left transition-colors"
+                      className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#F4F4F4] text-left transition-colors"
                     >
                       <Icon className={`w-3.5 h-3.5 shrink-0 ${config.color}`} />
                       <div className="min-w-0">

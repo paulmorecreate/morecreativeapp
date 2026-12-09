@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
-const baseClass = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-gray-400 transition-all bg-white disabled:bg-gray-50 disabled:text-gray-500'
+const baseClass = 'w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-[#707070] transition-all bg-white disabled:bg-[#F4F4F4] disabled:text-gray-500'
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(baseClass, className)} />

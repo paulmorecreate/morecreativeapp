@@ -13,8 +13,8 @@ export default function Loading() {
       </div>
       <div className="space-y-4">
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100">
+          <div key={i} className="bg-white border border-[#E8E8E8] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#E8E8E8]">
               <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
             </div>
             {Array.from({ length: 3 }).map((_, j) => (

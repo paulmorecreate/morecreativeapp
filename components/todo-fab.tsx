@@ -177,7 +177,7 @@ export function TodoFab() {
 
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-12 h-12 bg-gray-900 rounded-full shadow-lg flex items-center justify-center text-white hover:bg-gray-700 active:scale-95 transition-all"
+        className="w-12 h-12 bg-[#000000] rounded-full flex items-center justify-center text-white hover:bg-[#141414] active:scale-95 transition-all"
         title="Quick add to do"
       >
         {open ? <X className="w-5 h-5" /> : <ClipboardList className="w-5 h-5" />}

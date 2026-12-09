@@ -227,14 +227,14 @@ const EMPTY_TALENT_FORM = {
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$', GBP: '£' }
 const INVOICE_STATUS_BADGE: Record<string, string> = {
   draft: 'bg-[#F4F4F4] text-[#5C5C5C]',
-  sent: 'bg-blue-50 text-blue-700',
+  sent: 'bg-[#F4F4F4] text-[#5C5C5C]',
   partial: 'bg-amber-50 text-amber-700',
   paid: 'bg-green-50 text-green-700',
   received: 'bg-green-50 text-green-700',
 }
 const PO_STATUS_BADGE: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700',
-  partial: 'bg-blue-50 text-blue-700',
+  partial: 'bg-[#F4F4F4] text-[#5C5C5C]',
   paid: 'bg-green-50 text-green-700',
 }
 const INCOME_STATUS_BADGE: Record<string, string> = {
@@ -548,7 +548,7 @@ function ProfitShareSection({
                 onClick={togglePreviewOnly}
                 className={cn(
                   'relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer',
-                  previewOnly ? 'bg-gray-900' : 'bg-gray-200'
+                  previewOnly ? 'bg-[#141414]' : 'bg-[#D4D4D4]'
                 )}
               >
                 <span className={cn('pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform', previewOnly ? 'translate-x-4' : 'translate-x-0')} />
@@ -1517,7 +1517,7 @@ function ProjectFinanceTab({
                 key={inv.id}
                 onClick={() => setCnLinkedInvoiceId(inv.id)}
                 className={cn(
-                  'w-full text-left px-4 py-3 rounded-xl border transition-colors',
+                  'w-full text-left px-4 py-3 border transition-colors',
                   cnLinkedInvoiceId === inv.id
                     ? 'border-[#000000] bg-[#F4F4F4]'
                     : 'border-[#D4D4D4] hover:border-[#A3A3A3] hover:bg-[#F4F4F4]'
@@ -2479,7 +2479,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                   className={cn(
                     'inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors',
                     brandStatusFilter === s
-                      ? 'bg-gray-900 text-white'
+                      ? 'bg-[#141414] text-white'
                       : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]'
                   )}
                 >
@@ -2897,7 +2897,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
         const available = allTalentsForShow(show, gridDetailSearchQ)
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setGridDetailShowId(null)}>
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+            <div className="bg-white border border-[#D4D4D4] w-full max-w-2xl mx-4 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
               {/* Header */}
               <div className={cn('flex items-center justify-between px-5 py-3', showHeaderGradient(status))}>
                 <div className="flex items-center gap-2 min-w-0">
@@ -3230,8 +3230,8 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                           className={cn(
                             'w-full text-left px-3 py-2 text-sm transition-colors',
                             projectTalentForm.talent_id === t.id
-                              ? 'bg-gray-900 text-white'
-                              : 'hover:bg-[#F4F4F4]text-gray-700'
+                              ? 'bg-[#141414] text-white'
+                              : 'hover:bg-[#F4F4F4] text-gray-700'
                           )}
                         >
                           {t.name}

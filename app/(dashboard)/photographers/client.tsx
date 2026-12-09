@@ -150,14 +150,14 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search photographers…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
         {filterableProfiles.length > 0 && (
           <select
             value={userFilter}
             onChange={e => setUserFilter(e.target.value)}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+            className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
           >
             <option value="">All users</option>
             {filterableProfiles.map(p => <option key={p.email} value={p.email}>{profileName(p)}</option>)}
@@ -188,13 +188,13 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
                 </td>
               </tr>
             )}
-            {sorted.map(p => {
+            {sorted.map((p, i) => {
               const primary = p.photographer_contacts?.find(c => c.is_primary)
               const { date: lastUpdatedDate, person: lastUpdatedPerson, color: lastUpdatedColor } = formatLastUpdated(p)
               return (
                 <tr
                   key={p.id}
-                  className="transition-colors group hover:bg-[#F4F4F4]"
+                  className={`transition-colors group ${i % 2 === 1 ? 'bg-[#F4F4F4]' : 'bg-white'} hover:bg-[#E8E8E8]`}
                 >
                   <td className="px-4 py-3">
                     <Link href={`/photographers/${p.id}`} className="font-medium text-gray-900 hover:text-black">{p.name}</Link>
@@ -278,7 +278,7 @@ export function PhotographersClient({ photographers, userProfiles }: { photograp
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 text-sm font-medium border border-[#D4D4D4] hover:bg-[#F4F4F4] transition-colors"
             >
               Cancel
             </button>

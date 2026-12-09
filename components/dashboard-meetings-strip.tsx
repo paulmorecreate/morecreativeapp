@@ -57,12 +57,12 @@ export function DashboardMeetingsStrip({ connectedEmail }: { connectedEmail: str
   }, [connectedEmail])
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4]">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
         <h2 className="text-sm font-semibold text-gray-900">Upcoming Meetings</h2>
         <Link href="/meetings" className="text-xs text-gray-400 hover:text-gray-600">View all →</Link>
       </div>
-      <div className="divide-y divide-gray-50">
+      <div className="divide-y divide-[#E8E8E8]">
         {!connectedEmail ? (
           <div className="px-5 py-4 flex items-center gap-2 text-xs text-amber-600">
             <WifiOff className="w-3.5 h-3.5 shrink-0" />
@@ -84,7 +84,7 @@ export function DashboardMeetingsStrip({ connectedEmail }: { connectedEmail: str
               : start.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
             const timeStr = ev.start.dateTime ? fmtTime(ev.start.dateTime) : 'All day'
             return (
-              <div key={ev.id} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
+              <div key={ev.id} className="flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-xs text-gray-400 shrink-0 w-20">{dateStr}</span>
                   <span className="text-xs font-medium text-gray-500 shrink-0 w-10">{timeStr}</span>
@@ -95,7 +95,7 @@ export function DashboardMeetingsStrip({ connectedEmail }: { connectedEmail: str
                     href={ev.hangoutLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ml-3 shrink-0 flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800"
+                    className="ml-3 shrink-0 flex items-center gap-1 text-xs font-medium text-[#5C5C5C] hover:text-[#000000]"
                   >
                     <Video className="w-3.5 h-3.5" /> Join
                   </a>

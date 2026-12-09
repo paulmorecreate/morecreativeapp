@@ -230,7 +230,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
       {step !== 'closed' && typeof window !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4">
           <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={closeModal} />
-          <div className="relative bg-white border border-[#D4D4D4] shadow-2xl w-full max-w-xl">
+          <div className="relative bg-white border border-[#D4D4D4] w-full max-w-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-base font-semibold text-gray-900">
                 {step === 'upload' && 'Upload Contract PDF'}
@@ -323,7 +323,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
       {deleteTarget && typeof window !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className="relative bg-white border border-[#D4D4D4] shadow-2xl w-full max-w-sm p-6">
+          <div className="relative bg-white border border-[#D4D4D4] w-full max-w-sm p-6">
             <h3 className="text-base font-semibold text-gray-900 mb-2">Delete contract?</h3>
             <p className="text-sm text-gray-500 mb-5">
               <span className="font-medium text-gray-700">{deleteTarget.title ?? 'This contract'}</span> will be permanently deleted.

@@ -257,7 +257,7 @@ export function Sidebar({ onClose, collapsed = false, onToggle, onSearch }: Prop
 
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => { setShowPasswordModal(false); setNewPassword(''); setConfirmPassword(''); setPasswordError(null) }}>
-          <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-6 w-full max-w-sm mx-4 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-[#141414] border border-[#2E2E2E] p-6 w-full max-w-sm mx-4 space-y-4" onClick={e => e.stopPropagation()}>
             <h2 className="text-white font-semibold text-base">Change Password</h2>
             {passwordSuccess ? (
               <p className="text-green-400 text-sm">Password updated successfully.</p>

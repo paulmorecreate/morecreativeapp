@@ -334,14 +334,14 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
               value={agencySearch}
               onChange={e => setAgencySearch(e.target.value)}
               placeholder="Search agencies…"
-              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
             />
           </div>
           {agencyFilterableProfiles.length > 0 && (
             <select
               value={agencyUserFilter}
               onChange={e => setAgencyUserFilter(e.target.value)}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+              className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
             >
               <option value="">All users</option>
               {agencyFilterableProfiles.map(p => <option key={p.email} value={p.email}>{profileName(p)}</option>)}
@@ -372,12 +372,12 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                   </td>
                 </tr>
               )}
-              {sortedAgencies.map(agency => {
+              {sortedAgencies.map((agency, i) => {
                 const { date: lastUpdatedDate, person: lastUpdatedPerson, color: lastUpdatedColor } = formatLastUpdated(agency)
                 return (
                 <tr
                   key={agency.id}
-                  className="transition-colors group hover:bg-[#F4F4F4]"
+                  className={`transition-colors group ${i % 2 === 1 ? 'bg-[#F4F4F4]' : 'bg-white'} hover:bg-[#E8E8E8]`}
                 >
                   <td className="px-4 py-3">
                     <Link href={`/agencies/${agency.id}`} className="font-medium text-gray-900 hover:text-black">
@@ -450,14 +450,14 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
               value={agentSearch}
               onChange={e => setAgentSearch(e.target.value)}
               placeholder="Search agents…"
-              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
             />
           </div>
           {agentFilterableProfiles.length > 0 && (
             <select
               value={agentUserFilter}
               onChange={e => setAgentUserFilter(e.target.value)}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+              className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
             >
               <option value="">All users</option>
               {agentFilterableProfiles.map(p => <option key={p.email} value={p.email}>{profileName(p)}</option>)}
@@ -488,12 +488,12 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
                   </td>
                 </tr>
               )}
-              {sortedAgents.map(agent => {
+              {sortedAgents.map((agent, i) => {
                 const { date: lastUpdatedDate, person: lastUpdatedPerson, color: lastUpdatedColor } = formatLastUpdated(agent)
                 return (
                 <tr
                   key={agent.id}
-                  className="transition-colors group hover:bg-[#F4F4F4]"
+                  className={`transition-colors group ${i % 2 === 1 ? 'bg-[#F4F4F4]' : 'bg-white'} hover:bg-[#E8E8E8]`}
                 >
                   <td className="px-4 py-3">
                     <Link href={`/agents/${agent.id}`} className="font-medium text-gray-900 hover:text-black">
@@ -630,7 +630,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
             <button
               type="button"
               onClick={() => setDeleteAgencyTarget(null)}
-              className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 text-sm font-medium border border-[#D4D4D4] hover:bg-[#F4F4F4] transition-colors"
             >
               Cancel
             </button>
@@ -656,7 +656,7 @@ export function AgenciesClient({ agencies, agents, userProfiles }: Props) {
             <button
               type="button"
               onClick={() => setDeleteAgentTarget(null)}
-              className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 text-sm font-medium border border-[#D4D4D4] hover:bg-[#F4F4F4] transition-colors"
             >
               Cancel
             </button>

@@ -110,7 +110,7 @@ function UserToggle({ profile, selected, onToggle }: { profile: UserProfile; sel
       onClick={onToggle}
       title={`${displayName(profile)} (${profile.email})`}
       className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-all ${
-        selected ? 'border-gray-600 text-gray-800' : 'border-gray-200 text-gray-400 hover:border-gray-400'
+        selected ? 'border-[#707070] text-gray-800' : 'border-[#D4D4D4] text-gray-400 hover:border-[#707070]'
       }`}
       style={selected && profile.color ? { backgroundColor: profile.color } : {}}
     >
@@ -418,7 +418,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
 
             if (isEditing) {
               return (
-                <tr key={todo.id} className="bg-blue-50/30">
+                <tr key={todo.id} className="bg-[#F4F4F4]/50">
                   <td className="px-3 py-2.5">
                     <div className="w-4 h-4 rounded border border-gray-300 bg-white" />
                   </td>
@@ -436,7 +436,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                       type="date"
                       value={editDateAdded}
                       onChange={e => setEditDateAdded(e.target.value)}
-                      className="text-xs border border-gray-200 rounded-md px-2 py-1 text-gray-600 bg-white outline-none w-full"
+                      className="text-xs border border-[#D4D4D4] rounded px-2 py-1 text-gray-600 bg-white outline-none w-full"
                     />
                   </td>
                   <td className="px-3 py-2">
@@ -451,14 +451,14 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                       type="date"
                       value={editDeadline}
                       onChange={e => setEditDeadline(e.target.value)}
-                      className="text-xs border border-gray-200 rounded-md px-2 py-1 text-gray-600 bg-white outline-none w-full"
+                      className="text-xs border border-[#D4D4D4] rounded px-2 py-1 text-gray-600 bg-white outline-none w-full"
                     />
                   </td>
                   <td className="px-3 py-2">
                     <select
                       value={editPriority}
                       onChange={e => setEditPriority(e.target.value)}
-                      className="text-xs border border-gray-200 rounded-md px-2 py-1 text-gray-600 bg-white outline-none w-full"
+                      className="text-xs border border-[#D4D4D4] rounded px-2 py-1 text-gray-600 bg-white outline-none w-full"
                     >
                       <option value="">None</option>
                       <option value="low">Low</option>
@@ -487,7 +487,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
-                      <button onClick={() => { toggleComplete(todo); setConfirmingId(null) }} className="text-xs font-medium text-white bg-gray-900 px-2.5 py-1 rounded-md hover:bg-gray-700">Yes</button>
+                      <button onClick={() => { toggleComplete(todo); setConfirmingId(null) }} className="text-xs font-medium text-white bg-[#141414] px-2.5 py-1 hover:bg-[#2E2E2E]">Yes</button>
                       <button onClick={() => setConfirmingId(null)} className="text-xs text-gray-400 hover:text-gray-700">Cancel</button>
                     </div>
                   </td>
@@ -499,13 +499,13 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
               <tr
                 key={todo.id}
                 style={bgColor ? { backgroundColor: bgColor } : undefined}
-                className={`group transition-colors ${todo.completed ? 'opacity-60' : 'cursor-pointer'} ${!bgColor ? 'hover:bg-gray-50/50' : ''}`}
+                className={`group transition-colors ${todo.completed ? 'opacity-60' : 'cursor-pointer'} ${!bgColor ? 'hover:bg-[#F4F4F4]/50' : ''}`}
               >
                 <td className="px-3 py-2.5">
                   <button
                     onClick={() => todo.completed ? toggleComplete(todo) : setConfirmingId(todo.id)}
                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                      todo.completed ? 'bg-gray-900 border-gray-900' : 'border-gray-300 hover:border-gray-600'
+                      todo.completed ? 'bg-[#141414] border-[#141414]' : 'border-[#D4D4D4] hover:border-[#707070]'
                     }`}
                   >
                     {todo.completed && <Check className="w-2.5 h-2.5 text-white" />}

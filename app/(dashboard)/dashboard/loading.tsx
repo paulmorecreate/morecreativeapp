@@ -1,6 +1,6 @@
 function StatCard() {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
+    <div className="bg-white border border-[#E8E8E8] p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="h-5 w-5 bg-gray-200 rounded animate-pulse" />
         <div className="h-3 w-3 bg-gray-100 rounded animate-pulse" />
@@ -36,14 +36,14 @@ export default function Loading() {
         <StatCard />
       </div>
       <div className="grid grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200">
-          <div className="px-5 py-4 border-b border-gray-100">
+        <div className="bg-white border border-[#E8E8E8]">
+          <div className="px-5 py-4 border-b border-[#E8E8E8]">
             <div className="h-4 w-36 bg-gray-200 rounded animate-pulse" />
           </div>
           {Array.from({ length: 4 }).map((_, i) => <PanelRow key={i} />)}
         </div>
-        <div className="bg-white rounded-xl border border-gray-200">
-          <div className="px-5 py-4 border-b border-gray-100">
+        <div className="bg-white border border-[#E8E8E8]">
+          <div className="px-5 py-4 border-b border-[#E8E8E8]">
             <div className="h-4 w-36 bg-gray-200 rounded animate-pulse" />
           </div>
           {Array.from({ length: 4 }).map((_, i) => <PanelRow key={i} />)}
