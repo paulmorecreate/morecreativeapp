@@ -604,10 +604,9 @@ export function ExceptionsClient({
                         <td className="px-4 py-2.5 text-sm text-gray-500 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
                         <td className="px-4 py-2.5">
                           <span className={cn('px-2 py-0.5 rounded text-xs font-medium', {
-                            'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent',
+                            'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent' || inv.status === 'draft' || !inv.status,
                             'bg-amber-50 text-amber-700': inv.status === 'partial',
                             'bg-green-50 text-green-700': inv.status === 'received',
-                            'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'draft' || !inv.status,
                           })}>
                             {inv.status ?? 'draft'}
                           </span>
@@ -675,9 +674,8 @@ export function ExceptionsClient({
                         <td className="px-4 py-2.5">
                           <span className={cn('px-2 py-0.5 rounded text-xs font-medium', {
                             'bg-amber-50 text-amber-700': pi.status === 'pending',
-                            'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial',
+                            'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial' || !pi.status,
                             'bg-green-50 text-green-700': pi.status === 'paid',
-                            'bg-[#F4F4F4] text-[#5C5C5C]': !pi.status,
                           })}>
                             {pi.status ?? '—'}
                           </span>
@@ -1049,9 +1047,8 @@ export function ExceptionsClient({
                               <td className="px-4 py-2 text-right">
                                 <span className={cn('px-2 py-0.5 rounded text-[10px] font-medium', {
                                   'bg-amber-50 text-amber-700': pi.status === 'pending',
-                                  'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial',
+                                  'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial' || !pi.status,
                                   'bg-green-50 text-green-700': pi.status === 'paid',
-                                  'bg-[#F4F4F4] text-[#5C5C5C]': !pi.status,
                                 })}>{pi.status ?? '—'}</span>
                               </td>
                             </tr>
@@ -1121,10 +1118,9 @@ export function ExceptionsClient({
                                 <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
                                 <td className="px-4 py-2 text-right">
                                   <span className={cn('px-2 py-0.5 rounded text-[10px] font-medium', {
-                                    'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent',
+                                    'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent' || inv.status === 'draft' || !inv.status,
                                     'bg-amber-50 text-amber-700': inv.status === 'partial',
                                     'bg-green-50 text-green-700': inv.status === 'received',
-                                    'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'draft' || !inv.status,
                                   })}>{inv.status ?? 'draft'}</span>
                                 </td>
                               </tr>
