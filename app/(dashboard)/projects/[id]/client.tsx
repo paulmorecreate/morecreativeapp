@@ -438,6 +438,7 @@ function ProfitShareSection({
                   type="number"
                   min={0}
                   max={100}
+                  step="0.0001"
                   value={mcPct}
                   onChange={e => setMcPct(e.target.value)}
                 />
@@ -446,7 +447,7 @@ function ProfitShareSection({
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-gray-700">Team %</label>
-              <p className="text-sm font-semibold text-gray-900 pt-1.5">{empPctEdit.toFixed(0)}%</p>
+              <p className="text-sm font-semibold text-gray-900 pt-1.5">{parseFloat(empPctEdit.toFixed(4))}%</p>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -470,7 +471,7 @@ function ProfitShareSection({
           <div className="px-5 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-900">MORECREATIVE</p>
-              <p className="text-xs text-gray-400">{mcPctDisplay.toFixed(0)}%</p>
+              <p className="text-xs text-gray-400">{parseFloat(mcPctDisplay.toFixed(4))}%</p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <p className={cn('text-sm font-semibold', mcAmount < 0 ? 'text-red-600' : mcPaid ? 'text-gray-400 line-through' : 'text-gray-900')}>{fmtAED(mcAmount)}</p>
@@ -497,7 +498,7 @@ function ProfitShareSection({
                 <div>
                   <p className="text-sm font-medium text-gray-900">Team</p>
                   <p className="text-xs text-gray-400">
-                    {empPctDisplay.toFixed(0)}%
+                    {parseFloat(empPctDisplay.toFixed(4))}%
                     {employees.length > 0 && ` · ${employees.length} ${employees.length === 1 ? 'person' : 'people'}`}
                   </p>
                 </div>
