@@ -110,3 +110,10 @@ In Vercel's dashboard, all env var values are hidden by default. They look empty
 
 **Why:** Paul saw blank env var values in Vercel and concluded they were missing/deleted. They were set all along — the display is masked for security.
 **How to apply:** Don't assume an env var is missing based on the Vercel UI alone. Check whether the variable name appears in the list; if it does, the value is just masked.
+
+## Invoice status: "cancelled" means no money ever received
+
+`status = 'cancelled'` on an invoice has a specific business meaning: the invoice was never paid. Paul does not send cancelled invoices to the accountant.
+
+**Why:** Paul explicitly corrected the choice of "cancelled" for invoice 2026-0059 (which had money received and refunded): "For other invoices that I have marked as cancelled, I don't send them to the accountant as we never received the money." A settled invoice where some payment was received should use `received` (fully settled, net amount recorded) or `partial` (outstanding balance still expected) — never `cancelled`.
+**How to apply:** Only set `status = 'cancelled'` on invoices where zero payment was ever received. If money was received and the matter is now settled (even partially, via write-off or credit note), use `received` instead.

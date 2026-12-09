@@ -13,7 +13,8 @@ metadata:
 - **Project name:** MoreCreativeApp
 - **Project ID:** bqvqjyvhplgmayirbsyl
 - **URL:** https://bqvqjyvhplgmayirbsyl.supabase.co
-- **Anon key:** in `.env.local` as `NEXT_PUBLIC_SUPABASE_ANON_KEY` (gitignored)
+- **Anon key:** eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxdnFqeXZocGxnbWF5aXJic3lsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyODkxNTYsImV4cCI6MjA5OTg2NTE1Nn0.jCq-8HdB8rXmYjUp2XIOTvRQCT9aqeH9Wv1nEQrVT7I
+- Both keys are in `.env.local` (gitignored)
 - **Important:** There is also an old project "winickp-dashbboard" — do NOT use that one. Always use MoreCreativeApp.
 
 ## Vercel
@@ -22,10 +23,10 @@ metadata:
 - Connected to GitHub repo via Vercel dashboard — pushes to `main` auto-deploy
 
 ## Supabase Personal Access Token (PAT)
-- **PAT:** stored in `~/.claude/projects/.../memory/infrastructure.md` on the local machine (not committed)
+- **PAT:** stored in .env.local only — do not commit
 - Use this with the Supabase Management API to run DDL migrations:
   `POST https://api.supabase.com/v1/projects/bqvqjyvhplgmayirbsyl/database/query`
-  `Authorization: Bearer <PAT>`
+  `Authorization: Bearer <PAT from .env.local>`
 
 ## GitHub
 - **Repo URL:** https://github.com/paulmorecreate/morecreativeapp

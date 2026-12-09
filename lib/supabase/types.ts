@@ -344,6 +344,9 @@ export interface InvoiceSettings {
   company_phone: string | null
   company_address: string | null
   company_vat_number: string | null
+  company_licence: string | null
+  company_email: string | null
+  company_website: string | null
   bank_account_holder: string | null
   bank_name: string | null
   bank_account_number: string | null
@@ -384,6 +387,9 @@ export interface Invoice {
   billed_to_name: string | null
   billed_to_company: string | null
   billed_to_address: string | null
+  billed_to_email: string | null
+  billed_to_trn: string | null
+  po_reference: string | null
   amount_paid: number
   notes: string | null
   include_in_profit_share?: boolean

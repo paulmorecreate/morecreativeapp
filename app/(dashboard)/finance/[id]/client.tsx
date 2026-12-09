@@ -56,6 +56,9 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
     billed_to_name: invoice.billed_to_name ?? '',
     billed_to_company: invoice.billed_to_company ?? '',
     billed_to_address: invoice.billed_to_address ?? '',
+    billed_to_email: invoice.billed_to_email ?? '',
+    billed_to_trn: invoice.billed_to_trn ?? '',
+    po_reference: invoice.po_reference ?? '',
     amount_paid: invoice.amount_paid,
     notes: invoice.notes ?? '',
   })
@@ -104,6 +107,9 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
         billed_to_name: form.billed_to_name || null,
         billed_to_company: form.billed_to_company || null,
         billed_to_address: form.billed_to_address || null,
+        billed_to_email: form.billed_to_email || null,
+        billed_to_trn: form.billed_to_trn || null,
+        po_reference: form.po_reference || null,
         amount_paid: Number(form.amount_paid),
         notes: form.notes || null,
       })
@@ -146,6 +152,9 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
       billed_to_name: form.billed_to_name || null,
       billed_to_company: form.billed_to_company || null,
       billed_to_address: form.billed_to_address || null,
+      billed_to_email: form.billed_to_email || null,
+      billed_to_trn: form.billed_to_trn || null,
+      po_reference: form.po_reference || null,
       amount_paid: Number(form.amount_paid),
       notes: form.notes || null,
       updated_at: new Date().toISOString(),
@@ -382,6 +391,23 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
                 rows={3}
               />
             </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-gray-600">Email</label>
+              <Input value={form.billed_to_email} onChange={e => setForm(f => ({ ...f, billed_to_email: e.target.value }))} placeholder="billing@client.com" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-gray-600">TRN / VAT Number</label>
+              <Input value={form.billed_to_trn} onChange={e => setForm(f => ({ ...f, billed_to_trn: e.target.value }))} placeholder="100123456700003" />
+            </div>
+          </div>
+        </div>
+
+        {/* PO Reference */}
+        <div className="bg-white border border-[#D4D4D4] p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-gray-900">Project & Reference</h2>
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-gray-600">PO / Reference Number</label>
+            <Input value={form.po_reference} onChange={e => setForm(f => ({ ...f, po_reference: e.target.value }))} placeholder="PO-2026-001" />
           </div>
         </div>
 

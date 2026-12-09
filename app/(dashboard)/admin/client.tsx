@@ -670,6 +670,9 @@ function InvoiceSettingsPanel({ settings }: { settings: InvoiceSettings | null }
     company_phone: settings?.company_phone ?? '',
     company_address: settings?.company_address ?? '',
     company_vat_number: settings?.company_vat_number ?? '',
+    company_licence: settings?.company_licence ?? '',
+    company_email: settings?.company_email ?? '',
+    company_website: settings?.company_website ?? '',
     bank_account_holder: settings?.bank_account_holder ?? '',
     bank_name: settings?.bank_name ?? '',
     bank_account_number: settings?.bank_account_number ?? '',
@@ -726,8 +729,20 @@ function InvoiceSettingsPanel({ settings }: { settings: InvoiceSettings | null }
               <Textarea value={form.company_address} onChange={e => setForm(f => ({ ...f, company_address: e.target.value }))} rows={3} />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-gray-600">VAT Number</label>
+              <label className="text-xs text-gray-600">VAT / TRN Number</label>
               <Input value={form.company_vat_number} onChange={e => setForm(f => ({ ...f, company_vat_number: e.target.value }))} />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-gray-600">Licence Number</label>
+              <Input value={form.company_licence} onChange={e => setForm(f => ({ ...f, company_licence: e.target.value }))} placeholder="DMCC-971194" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-gray-600">Company Email</label>
+              <Input value={form.company_email} onChange={e => setForm(f => ({ ...f, company_email: e.target.value }))} placeholder="info@themorecreative.com" />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-gray-600">Website</label>
+              <Input value={form.company_website} onChange={e => setForm(f => ({ ...f, company_website: e.target.value }))} placeholder="themorecreative.com" />
             </div>
           </div>
         </div>

@@ -17,17 +17,32 @@ type Props = {
 }
 
 export function InvoicePDFDownload({ invoice, lineItems, settings, fileName, documentType, linkedInvoiceNumber, linkedInvoiceDate }: Props) {
+  const base = fileName.replace(/\.pdf$/, '')
+
   return (
-    <PDFDownloadLink
-      document={<InvoiceDocument invoice={invoice} lineItems={lineItems} settings={settings} documentType={documentType} linkedInvoiceNumber={linkedInvoiceNumber} linkedInvoiceDate={linkedInvoiceDate} />}
-      fileName={fileName}
-    >
-      {({ loading }) => (
-        <Button variant="secondary" disabled={loading}>
-          <Download className="w-3.5 h-3.5" />
-          {loading ? 'Preparing…' : 'Download PDF'}
-        </Button>
-      )}
-    </PDFDownloadLink>
+    <div className="flex items-center gap-1.5">
+      <PDFDownloadLink
+        document={<InvoiceDocument invoice={invoice} lineItems={lineItems} settings={settings} documentType={documentType} linkedInvoiceNumber={linkedInvoiceNumber} linkedInvoiceDate={linkedInvoiceDate} theme="black" />}
+        fileName={`${base}_black.pdf`}
+      >
+        {({ loading }) => (
+          <Button variant="secondary" disabled={loading} title="Download black version">
+            <Download className="w-3.5 h-3.5" />
+            {loading ? 'Preparing…' : 'PDF'}
+          </Button>
+        )}
+      </PDFDownloadLink>
+      <PDFDownloadLink
+        document={<InvoiceDocument invoice={invoice} lineItems={lineItems} settings={settings} documentType={documentType} linkedInvoiceNumber={linkedInvoiceNumber} linkedInvoiceDate={linkedInvoiceDate} theme="white" />}
+        fileName={`${base}_white.pdf`}
+      >
+        {({ loading }) => (
+          <Button variant="secondary" disabled={loading} title="Download white version (for printing)">
+            <Download className="w-3.5 h-3.5" />
+            {loading ? 'Preparing…' : 'PDF (White)'}
+          </Button>
+        )}
+      </PDFDownloadLink>
+    </div>
   )
 }

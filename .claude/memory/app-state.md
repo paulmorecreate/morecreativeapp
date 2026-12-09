@@ -29,7 +29,10 @@ metadata:
 - `/projects/[id]` — header with Mark as Completed / Edit / Delete; tab bar: **Overview** and **Finance** (Finance visible to admin/finance roles only)
   - **Overview tab**: Brand (Show) cards + Talent Pool table (drag-and-drop, notes, **status**, deal, creative)
     - Brand (Show) cards, talents under each show, and pool talents all sorted alphabetically
-    - "Add Talent to Project" modal has two modes: **Existing** (search roster) and **New** (full inline talent creation form — all fields, agent/stylist/people linking, same form as `/talents` page)
+    - "Add Talent to Project" modal has two modes: **Existing** (live-search input — type to filter roster, click name to select; replaced old dropdown) and **New** (full inline talent creation form — all fields, agent/stylist/people linking, same form as `/talents` page)
+    - **"+ Add Talent" button in Talent Pool header bar**: dark bar at top of Talent Pool section has its own "+ Add Talent" button (same `openAddProjectTalent` function) so users don't have to scroll up to the Lineup header to add pool talent
+    - **Lineup search** (built 2026-11-20): search input above status filter pills. Filters brand show cards (both list and grid view) by: brand name, brand-level notes (red banner), talent names, and talent entry notes. Has × clear button.
+    - **Talent Pool search** (built 2026-11-20): search input in the status filter bar. Filters pool rows by talent name and notes. Has × clear button. Works alongside status filter pills simultaneously.
     - "+ Add Talent" dropdown on brand show card: searches ALL talents (not just pool), has "+ New talent" inline creation option
     - Brand card `overflow-hidden` removed so dropdown isn't clipped; `rounded-t-xl` added to header for visual rounding
     - **Brand (Show) bar**: brushed `#FF0031` gradient (`from-[#b80024] via-[#ff3355] to-[#b80024]`). Notes strip always visible below bar. Talent table collapses/expands via chevron.
@@ -54,6 +57,11 @@ metadata:
   - **Purchase Invoices**: same layout. Columns: Supplier → Project → Invoice # → Issue Date → Due Date → Gross Amount → VAT → AED → Status.
   - **Running Costs**: Three sections — Salaries, Operating Costs, **Annual Expenses**. Summary bar shows "True Annual Total" = (salary + ops monthly × 12) + Σ(annual_expense.amount_aed / recurrence_years). Annual Expenses section: each expense shows actual amount + "every Xy" sub-text when recurrence > 1; "Per Year" column shows amortised value. Add/edit/delete modals for all sections.
   - **VAT**: Quarterly VAT return summary. Click-to-expand quarters showing individual invoices.
+    - **TRN**: 105217615100003 — shown in the blue info banner on the VAT tab
+    - **First period**: Q4 2026 (Oct–Dec 2026). Pre-Q4 2026 quarters are filtered out entirely.
+    - **Q4 2026 due date**: 1 Jan 2027 (hardcoded override — Paul specified this date)
+    - **30-day warning system** (built 2026-11-20): amber banner appears on VAT tab + Finance Overview "Needs Attention" + Dashboard (all three) when any VAT quarter is ≤30 days from its due date. Row turns amber, status badge shows "Due in Xd", due date text goes bold amber.
+    - **Shared lib**: `lib/vat.ts` — exports `VAT_TRN`, `VAT_FIRST_PERIOD`, `getQuarterKey`, `quarterLabel`, `vatDueDate`, `vatDueDateStr`, `getVatDueSoonPeriods`. Used in both server (dashboard) and client (finance) components.
   - `tab=` URL param supported: overview/sales/purchase/running/vat (annual removed)
   - **annual_expenses** now has `recurrence_years` column (int, default 1, values 1/2/3)
 - `/finance/[id]` — Sales invoice detail/edit: all fields, line items, VAT toggle, PDF download
@@ -280,11 +288,24 @@ A SvelteKit 2 + Svelte 5 (runes) parallel version of the Talents page lives in `
 - **API routes**: `/api/meetings` GET (fetch range), POST (create event), DELETE (cancel event); `/api/auth/google` (OAuth initiation); `/api/auth/google/callback` (token exchange + store)
 - **Switch account** link shown next to connected email in page header
 
-### Banking module (built 2026-09-05 to 2026-09-08; updated 2026-10-09)
+### Banking module (built 2026-09-05 to 2026-09-08; updated 2026-11-24)
 
 Full banking module at `/banking` (admin + finance roles only, also gated in sidebar).
 
-**Tabs:** AED Transactions, EUR Transactions, Expense Ledger, Income Ledger, Shareholder, **Monthly P&L**, Trial Balance, Upload
+**Tabs:** AED Transactions, EUR Transactions, **Credit Card**, Expense Ledger, Income Ledger, Shareholder, **Monthly P&L**, Trial Balance, Upload
+
+**Credit Card tab (built 2026-11-24):**
+- Transactions stored in same `bank_transactions` table with `account_type = 'credit_card'`
+- AED/EUR tabs explicitly exclude `account_type = 'credit_card'` rows
+- 4 summary cards: Outstanding Balance (orange), Available Balance (green/red), Total Spend, Total Payments
+- `CC_LIMIT_AED = 25000` hardcoded constant in `client.tsx` for available balance calc
+- Available Balance = 25,000 − Outstanding Balance; turns red if over limit
+- PDF import support: ADCB CC statement PDF parsed server-side via `pdfjs-dist/legacy/build/pdf.mjs`
+- Dedup key for CC: `reference = 'CC'` (stable constant, not positional row index)
+- DB changes: `bank_transactions.account_type` column ('bank' | 'credit_card'); `bank_opening_balances.is_credit_card` bool column
+
+**Accounting categories:**
+- Sorted alphabetically in UI — `page.tsx` uses `.order('name')` not `.order('sort_order')`
 
 **Monthly P&L tab (added 2026-10-09):**
 - Month-by-month Income / Expenses / Net / Cumulative for a selected year
@@ -353,7 +374,7 @@ Full banking module at `/banking` (admin + finance roles only, also gated in sid
 - Fixed right-side "Feedback" tab visible on every page (via `components/feedback-widget.tsx` in `shell.tsx`)
 - Collapsed by default; expands to panel with type selector (Suggestion / Bug / General), message textarea, page URL auto-captured
 - Submits to `/api/feedback/route.ts` → Resend API → email to paul@themorecreative.com
-- `RESEND_API_KEY` must be set in Vercel env vars (added to .env.local; key stored in .env.local only — not committed)
+- `RESEND_API_KEY` must be set in Vercel env vars (stored in .env.local — do not commit)
 - `resend` package installed (^6.32.1)
 
 ### Role-based Finance tab access (updated 2026-10-13)
