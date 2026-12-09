@@ -1,0 +1,68 @@
+{
+  "invoice_number": "MC-2026-000",
+  "issue_date": "DD Month YYYY",
+  "due_date": "DD Month YYYY",
+  "company": {
+    "name": "MoreCreative FZCO",
+    "city_line": "DMCC, Dubai, UAE",
+    "website": "themorecreative.com",
+    "legal_name": "MoreCreative FZCO",
+    "footer_line_1": "MoreCreative FZCO · Licence No. DMCC-971194 · DMCC Free Zone, Dubai, UAE",
+    "footer_line_2": "info@themorecreative.com · themorecreative.com",
+    "address_lines": [
+      "DMCC Free Zone, Dubai, UAE",
+      "Licence No. DMCC-971194",
+      "TRN: [tax registration number]",
+      "info@themorecreative.com"
+    ]
+  },
+  "client": {
+    "company": "[Client company name]",
+    "lines": [
+      "[Contact name]",
+      "[Address line, city, country]",
+      "TRN / VAT no.: [number]",
+      "[Email]"
+    ]
+  },
+  "project_label": "Project",
+  "project": "[Project or campaign name] · PO / reference: [number]",
+  "items": [
+    {
+      "no": "01",
+      "name": "[Service name]",
+      "description": "[Short description: talent, event, deliverable]",
+      "qty": "3",
+      "rate": "15,000.00",
+      "amount": "45,000.00"
+    },
+    {
+      "no": "02",
+      "name": "[Service name]",
+      "description": "[Short description]",
+      "qty": "1",
+      "rate": "12,000.00",
+      "amount": "12,000.00"
+    },
+    {
+      "no": "03",
+      "name": "[Service name]",
+      "description": "[Short description]",
+      "qty": "1",
+      "rate": "3,000.00",
+      "amount": "3,000.00"
+    }
+  ],
+  "currency": "AED",
+  "subtotal": "60,000.00",
+  "vat_label": "VAT 5%",
+  "vat_amount": "3,000.00",
+  "total": "63,000.00",
+  "bank": {
+    "account_name": "MoreCreative FZCO",
+    "bank_name": "[Bank name, branch]",
+    "iban": "[IBAN]",
+    "swift": "[Code]"
+  },
+  "terms": "Payment due within [14] days of the issue date. Please quote the invoice number with your transfer. Bank charges are borne by the payer. [Deposit / balance terms as per agreement.]"
+}

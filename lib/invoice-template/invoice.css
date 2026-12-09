@@ -1,0 +1,96 @@
+/* MoreCreative invoice template — print-first (A4, zero margins). Units are pt to map 1:1 to the PDF. */
+@font-face{font-family:"Manrope";font-weight:300;font-style:normal;src:url("fonts/manrope-300.ttf") format("truetype");}
+@font-face{font-family:"Manrope";font-weight:400;font-style:normal;src:url("fonts/manrope-400.ttf") format("truetype");}
+@font-face{font-family:"Manrope";font-weight:600;font-style:normal;src:url("fonts/manrope-600.ttf") format("truetype");}
+@font-face{font-family:"Manrope";font-weight:700;font-style:normal;src:url("fonts/manrope-700.ttf") format("truetype");}
+@font-face{font-family:"Manrope";font-weight:800;font-style:normal;src:url("fonts/manrope-800.ttf") format("truetype");}
+
+@page{size:A4;margin:0;}
+
+:root{
+  --label:#a3a3a3; --muted:#b8b8b8; --white:#ffffff; --red:#eb333d;
+  --border:#4a4a4a; --border-top:#626262; --rule:#333333;
+  --edge:42.52pt;            /* page side margin (15 mm) */
+  --pad:22.65pt;              /* panel inner padding left/right */
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#000;}
+body{font-family:"Manrope",sans-serif;color:var(--white);-webkit-print-color-adjust:exact;print-color-adjust:exact;
+  font-size:10pt;line-height:14.55pt;letter-spacing:.025em;font-kerning:normal;}
+
+.page{position:relative;width:210mm;min-height:297mm;break-inside:auto;background:#000;display:flex;flex-direction:column;
+  padding:147.6pt var(--edge) 0;}
+/* Baked header: MC logo + "Invoice" + frosted panel top (exported from Nima's file at 600 dpi) */
+.header-art{position:absolute;left:0;top:0;width:210mm;height:auto;z-index:0;display:block;}
+.company{position:absolute;top:31.6pt;right:calc(var(--edge) - .22em);z-index:2;text-align:right;
+  font-size:6.5pt;font-weight:600;line-height:11pt;letter-spacing:.22em;color:var(--label);text-transform:uppercase;}
+
+.label{display:block;font-size:6.5pt;line-height:8pt;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--label);}
+.muted{color:var(--muted);}
+.strong{font-weight:700;color:var(--white);}
+
+.panel{position:relative;z-index:1;border:.75pt solid var(--border);border-top-color:var(--border-top);
+  background:linear-gradient(180deg,#1f1f1f 0,#1c1c1c 9pt,#1a1a1a 18pt,#171717 27pt,#131313 37pt,#111 47pt,#0d0d0d 100%);
+  padding:0 var(--pad);}
+.panel{-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.panel + .panel{margin-top:9.8pt;}
+.rule{border:0;border-top:.5pt solid var(--rule);}
+
+/* Panel 1: top part comes from the header image, so no top border and the fill starts below the image */
+.panel-meta{border-top:0;
+  background:linear-gradient(180deg,transparent 0,transparent 84.4pt,#121212 84.4pt,#0d0d0d 100%);
+  padding-top:50.2pt;padding-bottom:7.3pt;}
+.meta-row{display:grid;grid-template-columns:160.2pt 160.1pt 1fr;padding-bottom:13pt;}
+.meta-row .value{display:block;font-weight:700;margin-top:4.5pt;letter-spacing:.027em;}
+.parties{display:grid;grid-template-columns:245.9pt 1fr;padding:10.7pt 0 13.4pt;}
+.parties .label{margin-bottom:4.8pt;}
+.project{padding-top:9pt;}
+.project .label{margin-bottom:4.2pt;}
+
+/* Panel 2: services (grows to fill the page) */
+.panel-services{flex:1 0 auto;padding-top:14.9pt;padding-bottom:8pt;}
+.panel-title{font-size:13pt;line-height:16pt;font-weight:700;letter-spacing:.005em;}
+table.items{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:9.1pt;}
+table.items col.c-no{width:28.4pt}
+table.items col.c-desc{width:auto}
+table.items col.c-qty{width:33pt}
+table.items col.c-rate{width:75.9pt}
+table.items col.c-amt{width:90.7pt}
+table.items th{font-size:6.5pt;line-height:8pt;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--label);
+  text-align:left;padding:0 0 9.3pt;border-bottom:.5pt solid var(--rule);}
+table.items td{vertical-align:top;padding:7pt 0 7pt;border-bottom:.5pt solid var(--rule);}
+table.items tr{break-inside:avoid;}
+table.items .num{text-align:right;white-space:nowrap;}
+table.items .qty{text-align:center;white-space:nowrap;}
+table.items th.qty{padding-right:5pt;}
+table.items td.no{font-weight:800;letter-spacing:.02em;}
+table.items .name{display:block;padding-right:10pt;}
+table.items .desc{display:block;font-size:7.5pt;line-height:10pt;color:var(--label);margin-top:1.2pt;padding-right:10pt;}
+thead{display:table-header-group;}
+
+/* Panel 3: payment, totals, terms */
+.panel-pay{break-inside:avoid;padding-top:14.9pt;padding-bottom:11.4pt;}
+.pay-grid{display:grid;grid-template-columns:245.9pt 1fr;}
+.bank{margin-top:8.8pt;}
+.bank .k{color:var(--muted);}
+.totals{width:100%;margin-top:-4.1pt;}
+.totals .line{display:flex;justify-content:space-between;line-height:19.3pt;}
+.totals .line .k{color:var(--label);}
+.totals .rule{margin:4pt 0 0;}
+.totals .label{text-align:right;margin-top:15.9pt;}
+.total{font-size:27pt;line-height:30pt;font-weight:800;color:var(--red);text-align:right;letter-spacing:-.013em;white-space:nowrap;margin-top:3.1pt;}
+.terms-rule{margin-top:10.2pt;}
+.terms{padding-top:9pt;}
+.terms p{font-size:8pt;line-height:12pt;color:var(--muted);margin-top:2pt;width:486pt;max-width:486pt;}
+
+.footer{display:flex;justify-content:space-between;align-items:flex-start;padding:14.9pt 0 25.2pt;}
+.footer .co{font-size:6.5pt;line-height:10pt;color:var(--label);letter-spacing:.03em;}
+.footer .tag{font-size:12pt;line-height:14pt;font-weight:300;letter-spacing:-.01em;margin-right:-6.2pt;margin-top:4.7pt;}
+.footer .tag b{font-weight:800;}
+
+/* Long invoices: paginate() (script in invoice.html) splits the services table across fixed A4 pages */
+.page + .page{break-before:page;}
+.paged .page{height:297mm;min-height:297mm;overflow:hidden;}
+.page-cont{padding-top:42.5pt;}
+.page-cont .panel-services .panel-title::after{content:" (continued)";font-weight:400;color:var(--label);}
+.page-spacer{flex:1 0 auto;}

@@ -1,0 +1,13 @@
+{
+  "name": "morecreative-invoice-template",
+  "version": "1.0.0",
+  "private": true,
+  "main": "render.js",
+  "scripts": {
+    "render:samples": "node render.js samples/nima-placeholder.json output/nima-placeholder.pdf && node render.js samples/invoice-2026-0076.json output/invoice-2026-0076.pdf && node render.js samples/six-rows.json output/six-rows.pdf"
+  },
+  "dependencies": {
+    "handlebars": "^4.7.8",
+    "puppeteer": "^24.15.0"
+  }
+}

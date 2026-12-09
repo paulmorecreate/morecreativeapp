@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{invoice_number}}</title>
+<link rel="stylesheet" href="invoice.css">
+</head>
+<body>
+<div class="page">
+  <img class="header-art" src="img/header.png" alt="">
+  <div class="company">{{company.name}}<br>{{company.city_line}}<br>{{company.website}}</div>
+
+  <section class="panel panel-meta">
+    <div class="meta-row">
+      <div><span class="label">Invoice no.</span><span class="value">{{invoice_number}}</span></div>
+      <div><span class="label">Issue date</span><span class="value">{{issue_date}}</span></div>
+      <div><span class="label">Due date</span><span class="value">{{due_date}}</span></div>
+    </div>
+    <hr class="rule">
+    <div class="parties">
+      <div>
+        <span class="label">From</span>
+        <div class="strong">{{company.legal_name}}</div>
+        {{#each company.address_lines}}<div class="muted">{{this}}</div>{{/each}}
+      </div>
+      <div>
+        <span class="label">Billed to</span>
+        <div class="strong">{{client.company}}</div>
+        {{#each client.lines}}<div class="muted">{{this}}</div>{{/each}}
+      </div>
+    </div>
+    <hr class="rule">
+    <div class="project">
+      <span class="label">{{project_label}}</span>
+      <div>{{project}}</div>
+    </div>
+  </section>
+
+  <section class="panel panel-services">
+    <div class="panel-title">Services</div>
+    <table class="items">
+      <colgroup><col class="c-no"><col class="c-desc"><col class="c-qty"><col class="c-rate"><col class="c-amt"></colgroup>
+      <thead><tr><th>No.</th><th>Description</th><th class="qty">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+      {{#each items}}
+        <tr>
+          <td class="no">{{no}}</td>
+          <td><span class="name">{{name}}</span>{{#if description}}<span class="desc">{{description}}</span>{{/if}}</td>
+          <td class="qty">{{qty}}</td>
+          <td class="num">{{rate}}</td>
+          <td class="num">{{amount}}</td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel panel-pay">
+    <div class="pay-grid">
+      <div>
+        <div class="panel-title">Payment details</div>
+        <div class="bank">
+          <div><span class="k">Account name</span> {{bank.account_name}}</div>
+          <div><span class="k">Bank</span> {{bank.bank_name}}</div>
+          <div><span class="k">IBAN</span> {{bank.iban}}</div>
+          <div><span class="k">SWIFT</span> {{bank.swift}}</div>
+          <div><span class="k">Currency</span> {{currency}}</div>
+        </div>
+      </div>
+      <div class="totals">
+        <div class="line"><span class="k">Subtotal</span><span>{{currency}} {{subtotal}}</span></div>
+        <div class="line"><span class="k">{{vat_label}}</span><span>{{currency}} {{vat_amount}}</span></div>
+        <hr class="rule">
+        <span class="label">Total due</span>
+        <div class="total">{{currency}} {{total}}</div>
+      </div>
+    </div>
+    <hr class="rule terms-rule">
+    <div class="terms">
+      <span class="label">Terms</span>
+      <p>{{terms}}</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="co">{{company.footer_line_1}}<br>{{company.footer_line_2}}</div>
+    <div class="tag"><b>Let’s make</b> it happen.</div>
+  </footer>
+</div>
+<script>
+/* Fits the invoice to A4 pages. One page: nothing changes. Too long: services rows that don't fit
+   move to a continuation page (same panel style), and Payment + footer go on the last page.
+   Sets window.__invoiceReady = true when done (render.js waits for it). */
+(function () {
+  function px(pt) { return pt * 96 / 72; }
+  function paginate() {
+    var PAGE = px(841.89), LIMIT = PAGE - px(18);
+    var first = document.querySelector('.page');
+    if (first.scrollHeight <= PAGE + 1) return;
+    document.body.classList.add('paged');
+    var pay = first.querySelector('.panel-pay'), footer = first.querySelector('.footer');
+    pay.remove(); footer.remove();
+    var cur = first, svc = first.querySelector('.panel-services');
+    function bottomOf(el, page) { return el.getBoundingClientRect().bottom - page.getBoundingClientRect().top; }
+    for (var guard = 0; guard < 50; guard++) {
+      svc.style.flex = '0 0 auto';
+      var body = svc.querySelector('tbody'), moved = [];
+      while (bottomOf(svc, cur) > LIMIT && body.rows.length > 1) {
+        moved.unshift(body.rows[body.rows.length - 1]);
+        body.rows[body.rows.length - 1].remove();
+      }
+      svc.style.flex = '';
+      if (!moved.length) break;
+      var next = document.createElement('div');
+      next.className = 'page page-cont';
+      document.body.appendChild(next);
+      var s2 = svc.cloneNode(true);
+      s2.querySelector('tbody').replaceChildren.apply(s2.querySelector('tbody'), moved);
+      next.appendChild(s2);
+      cur = next; svc = s2;
+    }
+    // Payment + footer on the last page if they fit, otherwise on a new page
+    cur.appendChild(pay); cur.appendChild(footer);
+    if (bottomOf(footer, cur) > PAGE + 1) {
+      pay.remove(); footer.remove();
+      var last = document.createElement('div');
+      last.className = 'page page-cont';
+      document.body.appendChild(last);
+      // carry the last service row over so Payment never sits on a page alone
+      var body2 = svc.querySelector('tbody');
+      if (body2.rows.length > 1) {
+        var carry = svc.cloneNode(true), row = body2.rows[body2.rows.length - 1];
+        row.remove(); carry.querySelector('tbody').replaceChildren(row);
+        carry.style.flex = '0 0 auto';
+        last.appendChild(carry);
+      }
+      last.appendChild(pay);
+      var sp = document.createElement('div'); sp.className = 'page-spacer';
+      last.appendChild(sp); last.appendChild(footer);
+    }
+  }
+  function run() { try { paginate(); } finally { window.__invoiceReady = true; } }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else window.addEventListener('load', run);
+})();
+</script>
+</body>
+</html>

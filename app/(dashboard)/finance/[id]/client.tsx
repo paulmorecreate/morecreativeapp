@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import dynamic from 'next/dynamic'
 import { ArrowLeft, Plus, Trash2, Save } from 'lucide-react'
 import { Invoice, InvoiceLineItem, InvoiceSettings } from '@/lib/supabase/types'
 import { Button } from '@/components/ui/button'
@@ -11,10 +10,6 @@ import { Modal } from '@/components/ui/modal'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
-const InvoicePDFDownload = dynamic(
-  () => import('@/components/invoice-pdf-download').then(m => m.InvoicePDFDownload),
-  { ssr: false, loading: () => <Button disabled>Download PDF</Button> }
-)
 
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$' }
 
@@ -270,15 +265,15 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
             </span>
           )}
           {!isNew && (
-            <InvoicePDFDownload
-              invoice={pdfInvoice}
-              lineItems={lineItems}
-              settings={settings}
-              fileName={`${form.invoice_number}.pdf`}
-              documentType={invoice.document_type as 'invoice' | 'credit_note' | undefined}
-              linkedInvoiceNumber={linkedInvoice?.invoice_number}
-              linkedInvoiceDate={linkedInvoice?.issue_date ?? undefined}
-            />
+            <div className="flex items-center gap-1.5">
+              <a
+                href={`/api/invoices/${invoice.id}/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="secondary">PDF</Button>
+              </a>
+            </div>
           )}
           <Button variant="secondary" onClick={handleSaveAndClose} disabled={saving}>
             {saving ? 'Saving…' : 'Save & Close'}

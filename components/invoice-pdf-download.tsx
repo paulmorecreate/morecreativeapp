@@ -2,6 +2,7 @@
 
 import { PDFDownloadLink } from '@react-pdf/renderer'
 import { InvoiceDocument } from './invoice-pdf'
+import { OriginalInvoiceDocument } from './invoice-pdf-original'
 import { Invoice, InvoiceLineItem, InvoiceSettings } from '@/lib/supabase/types'
 import { Download } from 'lucide-react'
 import { Button } from './ui/button'
@@ -14,6 +15,23 @@ type Props = {
   documentType?: 'invoice' | 'credit_note'
   linkedInvoiceNumber?: string
   linkedInvoiceDate?: string
+}
+
+export function OldInvoicePDFButton({ invoice, lineItems, settings, fileName }: Props) {
+  const base = fileName.replace(/\.pdf$/, '')
+  return (
+    <PDFDownloadLink
+      document={<OriginalInvoiceDocument invoice={invoice} lineItems={lineItems} settings={settings} />}
+      fileName={`${base}.pdf`}
+    >
+      {({ loading }) => (
+        <Button variant="secondary" disabled={loading}>
+          <Download className="w-3.5 h-3.5" />
+          {loading ? 'Preparing…' : 'Old PDF'}
+        </Button>
+      )}
+    </PDFDownloadLink>
+  )
 }
 
 export function InvoicePDFDownload({ invoice, lineItems, settings, fileName, documentType, linkedInvoiceNumber, linkedInvoiceDate }: Props) {

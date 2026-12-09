@@ -1,0 +1,188 @@
+{
+  "invoice_number": "MC-2026-0102",
+  "issue_date": "09 December 2026",
+  "due_date": "23 December 2026",
+  "company": {
+    "name": "MoreCreative FZCO",
+    "city_line": "DMCC, Dubai, UAE",
+    "website": "themorecreative.com",
+    "legal_name": "MoreCreative FZCO",
+    "footer_line_1": "MoreCreative FZCO · Licence No. DMCC-971194 · DMCC Free Zone, Dubai, UAE",
+    "footer_line_2": "info@themorecreative.com · themorecreative.com",
+    "address_lines": [
+      "DMCC Free Zone, Dubai, UAE",
+      "Licence No. DMCC-971194",
+      "TRN: [tax registration number]",
+      "info@themorecreative.com"
+    ]
+  },
+  "client": {
+    "company": "Example Hospitality Group LLC",
+    "lines": [
+      "Jane Doe",
+      "Level 12, Example Tower, Business Bay, Dubai, UAE",
+      "TRN / VAT no.: 100000000000003",
+      "accounts@example.com"
+    ]
+  },
+  "project_label": "Project",
+  "project": "Winter Gala 2026 · PO / reference: PO-55821",
+  "items": [
+    {
+      "no": "01",
+      "name": "Artist booking – headline appearance",
+      "description": "Talent fee for headline performance at gala dinner, including rehearsal and sound check on the day before the event.",
+      "qty": "1",
+      "rate": "120,000.00",
+      "amount": "120,000.00"
+    },
+    {
+      "no": "02",
+      "name": "Event production management",
+      "description": "Full production management, run of show, supplier coordination.",
+      "qty": "1",
+      "rate": "35,000.00",
+      "amount": "35,000.00"
+    },
+    {
+      "no": "03",
+      "name": "Hospitality & travel",
+      "description": "Business class flights x2, 3 nights hotel, ground transport.",
+      "qty": "1",
+      "rate": "28,450.00",
+      "amount": "28,450.00"
+    },
+    {
+      "no": "04",
+      "name": "Content capture",
+      "description": "Photo + video team, same-day edit.",
+      "qty": "2",
+      "rate": "6,500.00",
+      "amount": "13,000.00"
+    },
+    {
+      "no": "05",
+      "name": "Stage design & build",
+      "description": "",
+      "qty": "1",
+      "rate": "42,000.00",
+      "amount": "42,000.00"
+    },
+    {
+      "no": "06",
+      "name": "Agency fee",
+      "description": "15% on talent and production.",
+      "qty": "1",
+      "rate": "23,250.00",
+      "amount": "23,250.00"
+    },
+    {
+      "no": "07",
+      "name": "Artist booking – headline appearance",
+      "description": "Talent fee for headline performance at gala dinner, including rehearsal and sound check on the day before the event.",
+      "qty": "1",
+      "rate": "120,000.00",
+      "amount": "120,000.00"
+    },
+    {
+      "no": "08",
+      "name": "Event production management",
+      "description": "Full production management, run of show, supplier coordination.",
+      "qty": "1",
+      "rate": "35,000.00",
+      "amount": "35,000.00"
+    },
+    {
+      "no": "09",
+      "name": "Hospitality & travel",
+      "description": "Business class flights x2, 3 nights hotel, ground transport.",
+      "qty": "1",
+      "rate": "28,450.00",
+      "amount": "28,450.00"
+    },
+    {
+      "no": "10",
+      "name": "Content capture",
+      "description": "Photo + video team, same-day edit.",
+      "qty": "2",
+      "rate": "6,500.00",
+      "amount": "13,000.00"
+    },
+    {
+      "no": "11",
+      "name": "Stage design & build",
+      "description": "",
+      "qty": "1",
+      "rate": "42,000.00",
+      "amount": "42,000.00"
+    },
+    {
+      "no": "12",
+      "name": "Agency fee",
+      "description": "15% on talent and production.",
+      "qty": "1",
+      "rate": "23,250.00",
+      "amount": "23,250.00"
+    },
+    {
+      "no": "13",
+      "name": "Artist booking – headline appearance",
+      "description": "Talent fee for headline performance at gala dinner, including rehearsal and sound check on the day before the event.",
+      "qty": "1",
+      "rate": "120,000.00",
+      "amount": "120,000.00"
+    },
+    {
+      "no": "14",
+      "name": "Event production management",
+      "description": "Full production management, run of show, supplier coordination.",
+      "qty": "1",
+      "rate": "35,000.00",
+      "amount": "35,000.00"
+    },
+    {
+      "no": "15",
+      "name": "Hospitality & travel",
+      "description": "Business class flights x2, 3 nights hotel, ground transport.",
+      "qty": "1",
+      "rate": "28,450.00",
+      "amount": "28,450.00"
+    },
+    {
+      "no": "16",
+      "name": "Content capture",
+      "description": "Photo + video team, same-day edit.",
+      "qty": "2",
+      "rate": "6,500.00",
+      "amount": "13,000.00"
+    },
+    {
+      "no": "17",
+      "name": "Stage design & build",
+      "description": "",
+      "qty": "1",
+      "rate": "42,000.00",
+      "amount": "42,000.00"
+    },
+    {
+      "no": "18",
+      "name": "Agency fee",
+      "description": "15% on talent and production.",
+      "qty": "1",
+      "rate": "23,250.00",
+      "amount": "23,250.00"
+    }
+  ],
+  "currency": "AED",
+  "subtotal": "261,700.00",
+  "vat_label": "VAT 5%",
+  "vat_amount": "13,085.00",
+  "total": "274,785.00",
+  "bank": {
+    "account_name": "MoreCreative FZCO",
+    "bank_name": "Abu Dhabi Commercial Bank PJSC",
+    "iban": "AE570030014687710920001",
+    "swift": "ADCBAEAA"
+  },
+  "terms": "Payment due within [14] days of the issue date. Please quote the invoice number with your transfer. Bank charges are borne by the payer. [Deposit / balance terms as per agreement.]"
+}
