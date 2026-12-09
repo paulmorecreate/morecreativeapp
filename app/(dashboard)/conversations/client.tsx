@@ -128,7 +128,7 @@ export function ConversationsClient({ conversations, entityNames }: { conversati
               className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
                 statusFilter === s
                   ? 'bg-black text-white'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-[#E8E8E8]'
               }`}
             >
               {s === '' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -141,7 +141,7 @@ export function ConversationsClient({ conversations, entityNames }: { conversati
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search conversations…"
-            className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-1.5 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
       </div>
@@ -153,7 +153,7 @@ export function ConversationsClient({ conversations, entityNames }: { conversati
         {filtered.map(c => {
           const entityName = entityNames[c.entity_id]
           return (
-            <div key={c.id} className="bg-white rounded-xl border border-gray-200 px-5 py-4 group">
+            <div key={c.id} className="bg-white border border-[#D4D4D4] px-5 py-4 group">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">

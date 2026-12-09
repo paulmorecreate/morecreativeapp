@@ -531,14 +531,14 @@ export function ExceptionsClient({
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-1 border-b border-gray-200 mb-6 overflow-x-auto">
+      <div className="flex gap-1 border-b border-[#D4D4D4] mb-6 overflow-x-auto">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => switchTab(key)}
             className={cn(
               'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap -mb-px',
-              tab === key ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
+              tab === key ? 'border-[#000000] text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
             )}
           >
             {label}
@@ -568,14 +568,14 @@ export function ExceptionsClient({
             Sales invoices (non-cancelled) where no matching bank transaction can be found. An invoice is removed from this list once a bank transaction is imported whose notes field contains the invoice number.
           </p>
           {salesExceptions.length === 0 ? (
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-10 text-center">
+            <div className="bg-green-50 border border-green-100 px-5 py-10 text-center">
               <p className="text-sm font-medium text-green-700">All sales invoices are matched to a bank transaction.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
               <table className="w-full text-sm min-w-[800px]">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50">
+                  <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Invoice #</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Client</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Currency</th>
@@ -586,7 +586,7 @@ export function ExceptionsClient({
                     <th className="px-4 py-3 w-8" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {salesExceptions.map(inv => {
                     const total = invoiceTotal(inv)
                     const aed = total * rateToAed(inv.currency, currencyRates)
@@ -595,7 +595,7 @@ export function ExceptionsClient({
                         <td className="px-4 py-2.5 font-mono text-xs text-gray-700">{inv.invoice_number}</td>
                         <td className="px-4 py-2.5 text-sm text-gray-700">{inv.billed_to_company || inv.billed_to_name || '—'}</td>
                         <td className="px-4 py-2.5">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-600">{inv.currency}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F4F4F4] text-[#5C5C5C]">{inv.currency}</span>
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium text-gray-900 whitespace-nowrap">{fmtAmount(inv.currency, total)}</td>
                         <td className="px-4 py-2.5 text-right text-gray-500 whitespace-nowrap text-xs font-mono">
@@ -603,17 +603,17 @@ export function ExceptionsClient({
                         </td>
                         <td className="px-4 py-2.5 text-sm text-gray-500 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
                         <td className="px-4 py-2.5">
-                          <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', {
-                            'bg-blue-50 text-blue-700': inv.status === 'sent',
+                          <span className={cn('px-2 py-0.5 rounded text-xs font-medium', {
+                            'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent',
                             'bg-amber-50 text-amber-700': inv.status === 'partial',
                             'bg-green-50 text-green-700': inv.status === 'received',
-                            'bg-gray-100 text-gray-600': inv.status === 'draft' || !inv.status,
+                            'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'draft' || !inv.status,
                           })}>
                             {inv.status ?? 'draft'}
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
-                          <Link href={`/finance/${inv.id}`} className="opacity-0 group-hover:opacity-100 text-blue-500 hover:text-blue-700 transition-all" title="Open invoice">
+                          <Link href={`/finance/${inv.id}`} className="opacity-0 group-hover:opacity-100 text-[#5C5C5C] hover:text-[#000000] transition-all" title="Open invoice">
                             <ExternalLink className="w-3.5 h-3.5" />
                           </Link>
                         </td>
@@ -622,7 +622,7 @@ export function ExceptionsClient({
                   })}
                 </tbody>
               </table>
-              <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+              <div className="px-4 py-2.5 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
                 {salesExceptions.length} unmatched invoice{salesExceptions.length !== 1 ? 's' : ''}
               </div>
             </div>
@@ -637,14 +637,14 @@ export function ExceptionsClient({
             Purchase invoices with no matching bank transaction. Matching checks: (1) document URL matches, (2) invoice number appears in bank notes/reference/description, or (3) manually linked via "Link payment".
           </p>
           {purchaseExceptions.length === 0 ? (
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-10 text-center">
+            <div className="bg-green-50 border border-green-100 px-5 py-10 text-center">
               <p className="text-sm font-medium text-green-700">All purchase invoices are matched to a bank transaction.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
               <table className="w-full text-sm min-w-[1000px]">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50">
+                  <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Invoice #</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Supplier</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Currency</th>
@@ -656,7 +656,7 @@ export function ExceptionsClient({
                     <th className="px-4 py-3 w-32" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {purchaseExceptions.map(pi => {
                     const aed = (pi.gross_amount ?? 0) * rateToAed(pi.currency, currencyRates)
                     const label = [pi.invoice_number, pi.supplier].filter(Boolean).join(' · ')
@@ -665,7 +665,7 @@ export function ExceptionsClient({
                         <td className="px-4 py-2.5 font-mono text-xs text-gray-700">{pi.invoice_number ?? '—'}</td>
                         <td className="px-4 py-2.5 text-sm text-gray-700">{pi.supplier ?? '—'}</td>
                         <td className="px-4 py-2.5">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-600">{pi.currency}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F4F4F4] text-[#5C5C5C]">{pi.currency}</span>
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium text-gray-900 whitespace-nowrap">{fmtAmount(pi.currency, pi.gross_amount)}</td>
                         <td className="px-4 py-2.5 text-right text-gray-500 whitespace-nowrap text-xs font-mono">
@@ -673,11 +673,11 @@ export function ExceptionsClient({
                         </td>
                         <td className="px-4 py-2.5 text-sm text-gray-500 whitespace-nowrap">{fmtDate(pi.issue_date)}</td>
                         <td className="px-4 py-2.5">
-                          <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', {
+                          <span className={cn('px-2 py-0.5 rounded text-xs font-medium', {
                             'bg-amber-50 text-amber-700': pi.status === 'pending',
-                            'bg-blue-50 text-blue-700': pi.status === 'partial',
+                            'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial',
                             'bg-green-50 text-green-700': pi.status === 'paid',
-                            'bg-gray-100 text-gray-600': !pi.status,
+                            'bg-[#F4F4F4] text-[#5C5C5C]': !pi.status,
                           })}>
                             {pi.status ?? '—'}
                           </span>
@@ -687,11 +687,11 @@ export function ExceptionsClient({
                           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
                             <button
                               onClick={() => { setLinkModal({ invoiceId: pi.id, invoiceLabel: label }); setSelectedTxId(null); setLinkSearch('') }}
-                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-gray-900 text-white hover:bg-gray-700 whitespace-nowrap"
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-[#000000] text-white hover:bg-[#141414] whitespace-nowrap"
                             >
                               <Link2 className="w-3 h-3" /> Link payment
                             </button>
-                            <Link href={`/finance/purchase/${pi.id}`} className="text-blue-500 hover:text-blue-700" title="Open invoice">
+                            <Link href={`/finance/purchase/${pi.id}`} className="text-[#5C5C5C] hover:text-[#000000]" title="Open invoice">
                               <ExternalLink className="w-3.5 h-3.5" />
                             </Link>
                           </div>
@@ -701,7 +701,7 @@ export function ExceptionsClient({
                   })}
                 </tbody>
               </table>
-              <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+              <div className="px-4 py-2.5 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
                 {purchaseExceptions.length} unmatched invoice{purchaseExceptions.length !== 1 ? 's' : ''}
                 {purchaseExceptions.filter(p => !p.invoice_url).length > 0 && (
                   <span className="ml-3 text-orange-600">
@@ -725,13 +725,13 @@ export function ExceptionsClient({
                 placeholder="Search description, notes, reference…"
                 value={leSearch}
                 onChange={e => setLeSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D4D4D4] rounded-lg focus:outline-none focus:border-[#707070]"
               />
             </div>
             <select
               value={leCategory}
               onChange={e => setLeCategory(e.target.value)}
-              className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400 bg-white text-gray-700"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#707070] bg-white text-gray-700"
             >
               <option value="">All categories</option>
               {leCategories.map(c => <option key={c} value={c}>{c}</option>)}
@@ -739,7 +739,7 @@ export function ExceptionsClient({
             <select
               value={leCurrency}
               onChange={e => setLeCurrency(e.target.value)}
-              className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400 bg-white text-gray-700"
+              className="text-xs border border-[#D4D4D4] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#707070] bg-white text-gray-700"
             >
               <option value="">All currencies</option>
               {leCurrencies.map(c => <option key={c} value={c}>{c}</option>)}
@@ -750,7 +750,7 @@ export function ExceptionsClient({
                 type="number" min={0} step={500}
                 value={aedThreshold}
                 onChange={e => setAedThreshold(Number(e.target.value))}
-                className="w-24 text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-right focus:outline-none focus:border-gray-400"
+                className="w-24 text-xs border border-[#D4D4D4] rounded-lg px-2 py-1.5 text-right focus:outline-none focus:border-[#707070]"
               />
             </div>
             <div className="flex items-center gap-1.5">
@@ -759,7 +759,7 @@ export function ExceptionsClient({
                 type="number" min={0} step={250}
                 value={eurThreshold}
                 onChange={e => setEurThreshold(Number(e.target.value))}
-                className="w-24 text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-right focus:outline-none focus:border-gray-400"
+                className="w-24 text-xs border border-[#D4D4D4] rounded-lg px-2 py-1.5 text-right focus:outline-none focus:border-[#707070]"
               />
             </div>
             {(leSearch || leCategory || leCurrency) && (
@@ -773,7 +773,7 @@ export function ExceptionsClient({
           </div>
 
           {largeExceptions.debits.length === 0 && largeExceptions.credits.length === 0 ? (
-            <div className="bg-green-50 border border-green-100 rounded-xl px-5 py-10 text-center">
+            <div className="bg-green-50 border border-green-100 px-5 py-10 text-center">
               <p className="text-sm font-medium text-green-700">No large unmatched transactions above the thresholds.</p>
             </div>
           ) : (
@@ -791,10 +791,10 @@ export function ExceptionsClient({
                     )}
                   </div>
                   {filteredLargeExceptions.debits.length > 0 && (
-                  <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                  <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
                     <table className="w-full text-sm min-w-[900px]">
                       <thead>
-                        <tr className="border-b border-gray-100 bg-gray-50">
+                        <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Description</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Account</th>
@@ -802,10 +802,10 @@ export function ExceptionsClient({
                           <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">AED Equiv</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Category</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Notes</th>
-                          <th className="px-4 py-3 w-28 sticky right-0 bg-gray-50 z-10 border-l border-gray-100" />
+                          <th className="px-4 py-3 w-28 sticky right-0 bg-[#F4F4F4] z-10 border-l border-[#E8E8E8]" />
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-[#E8E8E8]">
                         {filteredLargeExceptions.debits.map(t => (
                           <tr key={t.id} className="hover:bg-red-50/20 group">
                             <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">{fmtDate(t.date)}</td>
@@ -818,7 +818,7 @@ export function ExceptionsClient({
                               <p className="text-[10px] text-gray-400 font-mono">{t.reference}</p>
                             </td>
                             <td className="px-4 py-2.5">
-                              <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.account_type === 'credit_card' ? 'bg-purple-50 text-purple-700' : t.currency === 'EUR' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')}>
+                              <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.account_type === 'credit_card' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : t.currency === 'EUR' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : 'bg-[#F4F4F4] text-[#5C5C5C]')}>
                                 {t.account_type === 'credit_card' ? 'CC' : t.currency}
                               </span>
                             </td>
@@ -830,10 +830,10 @@ export function ExceptionsClient({
                             </td>
                             <td className="px-4 py-2.5 text-xs text-gray-500">{t.accounting_category ?? <span className="text-gray-300 italic">Uncategorised</span>}</td>
                             <td className="px-4 py-2.5 text-xs text-gray-400 italic max-w-[180px] truncate">{t.notes}</td>
-                            <td className="px-4 py-2.5 sticky right-0 bg-white z-10 border-l border-gray-100 group-hover:bg-red-50/20">
+                            <td className="px-4 py-2.5 sticky right-0 bg-white z-10 border-l border-[#E8E8E8] group-hover:bg-red-50/20">
                               <button
                                 onClick={() => { setTxLinkModal({ txId: t.id, txLabel: `${fmtDate(t.date)} · ${t.currency} ${t.debit.toLocaleString('en-US', { minimumFractionDigits: 2 })}` }); setSelectedPiId(null); setSelectedSiId(null); setTxLinkSearch(''); setTxLinkInvoiceType('purchase') }}
-                                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-gray-900 text-white hover:bg-gray-700 whitespace-nowrap"
+                                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-[#000000] text-white hover:bg-[#141414] whitespace-nowrap"
                               >
                                 <Link2 className="w-3 h-3" /> Link invoice
                               </button>
@@ -842,7 +842,7 @@ export function ExceptionsClient({
                         ))}
                       </tbody>
                     </table>
-                    <div className="px-4 py-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+                    <div className="px-4 py-2 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
                       {filteredLargeExceptions.debits.length} transaction{filteredLargeExceptions.debits.length !== 1 ? 's' : ''} ·
                       Total AED {filteredLargeExceptions.debits.reduce((s, t) => s + Math.abs(t.aed_equivalent ?? t.debit), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </div>
@@ -864,10 +864,10 @@ export function ExceptionsClient({
                     )}
                   </div>
                   {filteredLargeExceptions.credits.length > 0 && (
-                  <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                  <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
                     <table className="w-full text-sm min-w-[900px]">
                       <thead>
-                        <tr className="border-b border-gray-100 bg-gray-50">
+                        <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]">
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Date</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Description</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Account</th>
@@ -875,10 +875,10 @@ export function ExceptionsClient({
                           <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">AED Equiv</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Category</th>
                           <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Notes</th>
-                          <th className="px-4 py-3 w-28 sticky right-0 bg-gray-50 z-10 border-l border-gray-100" />
+                          <th className="px-4 py-3 w-28 sticky right-0 bg-[#F4F4F4] z-10 border-l border-[#E8E8E8]" />
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-[#E8E8E8]">
                         {filteredLargeExceptions.credits.map(t => (
                           <tr key={t.id} className="hover:bg-amber-50/20 group">
                             <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">{fmtDate(t.date)}</td>
@@ -891,7 +891,7 @@ export function ExceptionsClient({
                               <p className="text-[10px] text-gray-400 font-mono">{t.reference}</p>
                             </td>
                             <td className="px-4 py-2.5">
-                              <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.account_type === 'credit_card' ? 'bg-purple-50 text-purple-700' : t.currency === 'EUR' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')}>
+                              <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium', t.account_type === 'credit_card' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : t.currency === 'EUR' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : 'bg-[#F4F4F4] text-[#5C5C5C]')}>
                                 {t.account_type === 'credit_card' ? 'CC' : t.currency}
                               </span>
                             </td>
@@ -903,10 +903,10 @@ export function ExceptionsClient({
                             </td>
                             <td className="px-4 py-2.5 text-xs text-gray-500">{t.accounting_category ?? <span className="text-gray-300 italic">Uncategorised</span>}</td>
                             <td className="px-4 py-2.5 text-xs text-gray-400 italic max-w-[180px] truncate">{t.notes}</td>
-                            <td className="px-4 py-2.5 sticky right-0 bg-white z-10 border-l border-gray-100 group-hover:bg-amber-50/20">
+                            <td className="px-4 py-2.5 sticky right-0 bg-white z-10 border-l border-[#E8E8E8] group-hover:bg-amber-50/20">
                               <button
                                 onClick={() => { setTxLinkModal({ txId: t.id, txLabel: `${fmtDate(t.date)} · ${t.currency} ${t.credit.toLocaleString('en-US', { minimumFractionDigits: 2 })}` }); setSelectedPiId(null); setSelectedSiId(null); setTxLinkSearch(''); setTxLinkInvoiceType('sales') }}
-                                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-gray-900 text-white hover:bg-gray-700 whitespace-nowrap"
+                                className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-[#000000] text-white hover:bg-[#141414] whitespace-nowrap"
                               >
                                 <Link2 className="w-3 h-3" /> Link invoice
                               </button>
@@ -915,7 +915,7 @@ export function ExceptionsClient({
                         ))}
                       </tbody>
                     </table>
-                    <div className="px-4 py-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-500">
+                    <div className="px-4 py-2 border-t border-[#E8E8E8] bg-[#F4F4F4] text-xs text-gray-500">
                       {filteredLargeExceptions.credits.length} transaction{filteredLargeExceptions.credits.length !== 1 ? 's' : ''} ·
                       Total AED {filteredLargeExceptions.credits.reduce((s, t) => s + Math.abs(t.aed_equivalent ?? t.credit), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </div>
@@ -925,7 +925,7 @@ export function ExceptionsClient({
               )}
 
               {filteredLargeExceptions.debits.length === 0 && filteredLargeExceptions.credits.length === 0 && (
-                <div className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-10 text-center">
+                <div className="bg-[#F4F4F4] border border-[#D4D4D4] px-5 py-10 text-center">
                   <p className="text-sm text-gray-400">No transactions match the current filters.</p>
                 </div>
               )}
@@ -940,7 +940,7 @@ export function ExceptionsClient({
         const sMatched = salesRecon.groups.reduce((s, g) => s + g.entries.length, 0)
 
         function MethodBadge({ method }: { method: 'manual' | 'url' | 'notes' }) {
-          const cls = { manual: 'bg-purple-50 text-purple-700', url: 'bg-blue-50 text-blue-700', notes: 'bg-green-50 text-green-700' }
+          const cls = { manual: 'bg-[#F4F4F4] text-[#5C5C5C]', url: 'bg-[#F4F4F4] text-[#5C5C5C]', notes: 'bg-green-50 text-green-700' }
           const lbl = { manual: 'Manual link', url: 'Doc URL match', notes: 'Notes match' }
           return <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0', cls[method])}>{lbl[method]}</span>
         }
@@ -954,20 +954,20 @@ export function ExceptionsClient({
               <div className="flex items-center gap-2 shrink-0 ml-4">
                 <button
                   onClick={() => { setShowSnapshotModal(true); setSnapshotDone(false) }}
-                  className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
+                  className="px-3 py-1.5 text-sm font-medium border border-[#A3A3A3] rounded-lg hover:bg-[#F4F4F4] text-gray-700"
                 >
                   Save snapshot
                 </button>
                 <button
                   onClick={exportToExcel}
                   disabled={exporting}
-                  className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm font-medium border border-[#A3A3A3] rounded-lg hover:bg-[#F4F4F4] text-gray-700 disabled:opacity-50"
                 >
                   {exporting ? 'Exporting…' : 'Export Excel'}
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700"
+                  className="px-3 py-1.5 text-sm font-medium bg-[#000000] text-white rounded-lg hover:bg-[#141414]"
                 >
                   Print / PDF
                 </button>
@@ -981,7 +981,7 @@ export function ExceptionsClient({
                 { label: 'Sales invoices matched', value: sMatched, color: 'text-gray-900' },
                 { label: 'Sales invoices unmatched', value: salesRecon.unmatched.length, color: salesRecon.unmatched.length > 0 ? 'text-amber-700' : 'text-gray-900' },
               ].map(({ label, value, color }) => (
-                <div key={label} className="bg-white border border-gray-200 rounded-xl px-4 py-3">
+                <div key={label} className="bg-white border border-[#D4D4D4] px-4 py-3">
                   <p className="text-xs text-gray-400 mb-0.5">{label}</p>
                   <p className={cn('text-2xl font-semibold tabular-nums', color)}>{value}</p>
                 </div>
@@ -1003,13 +1003,13 @@ export function ExceptionsClient({
               ) : (
                 <div className="space-y-2">
                   {purchaseRecon.groups.map(group => (
-                    <div key={group.tx.id} className="rounded-xl border border-gray-200 overflow-hidden">
-                      <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-200">
+                    <div key={group.tx.id} className="border border-[#D4D4D4] overflow-hidden">
+                      <div className="flex items-center justify-between bg-[#F4F4F4] px-4 py-2.5 border-b border-[#D4D4D4]">
                         <div className="flex items-center gap-3 min-w-0">
                           <span className="text-xs text-gray-400 whitespace-nowrap font-mono">{fmtDate(group.tx.date)}</span>
                           <span className="text-sm font-medium text-gray-800 truncate">{group.tx.description}</span>
                           {group.tx.notes && <span className="text-xs text-gray-400 italic truncate hidden sm:block">{group.tx.notes}</span>}
-                          <span className={cn('text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0', group.tx.account_type === 'credit_card' ? 'bg-purple-50 text-purple-700' : 'bg-gray-100 text-gray-500')}>
+                          <span className={cn('text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0', group.tx.account_type === 'credit_card' ? 'bg-[#F4F4F4] text-[#5C5C5C]' : 'bg-[#E8E8E8] text-gray-500')}>
                             {group.tx.account_type === 'credit_card' ? 'Credit Card' : group.tx.currency}
                           </span>
                         </div>
@@ -1018,9 +1018,9 @@ export function ExceptionsClient({
                         </span>
                       </div>
                       <table className="w-full text-sm">
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-[#E8E8E8]">
                           {group.entries.map(({ pi, method }) => (
-                            <tr key={pi.id} className="hover:bg-gray-50/50">
+                            <tr key={pi.id} className="hover:bg-[#F4F4F4]/50">
                               <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{pi.invoice_number ?? '—'}</td>
                               <td className="px-4 py-2 text-gray-700">{pi.supplier ?? '—'}</td>
                               <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(pi.currency, pi.gross_amount)}</td>
@@ -1033,7 +1033,7 @@ export function ExceptionsClient({
                     </div>
                   ))}
                   {purchaseRecon.unmatched.length > 0 && (
-                    <div className="rounded-xl border border-amber-200 overflow-hidden">
+                    <div className="border border-amber-200 overflow-hidden">
                       <div className="bg-amber-50 px-4 py-2.5 border-b border-amber-200">
                         <span className="text-sm font-semibold text-amber-800">Unmatched Purchase Invoices ({purchaseRecon.unmatched.length})</span>
                         <span className="ml-2 text-xs text-amber-600">No corresponding bank transaction found</span>
@@ -1047,11 +1047,11 @@ export function ExceptionsClient({
                               <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(pi.currency, pi.gross_amount)}</td>
                               <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(pi.issue_date)}</td>
                               <td className="px-4 py-2 text-right">
-                                <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-medium', {
+                                <span className={cn('px-2 py-0.5 rounded text-[10px] font-medium', {
                                   'bg-amber-50 text-amber-700': pi.status === 'pending',
-                                  'bg-blue-50 text-blue-700': pi.status === 'partial',
+                                  'bg-[#F4F4F4] text-[#5C5C5C]': pi.status === 'partial',
                                   'bg-green-50 text-green-700': pi.status === 'paid',
-                                  'bg-gray-100 text-gray-600': !pi.status,
+                                  'bg-[#F4F4F4] text-[#5C5C5C]': !pi.status,
                                 })}>{pi.status ?? '—'}</span>
                               </td>
                             </tr>
@@ -1074,8 +1074,8 @@ export function ExceptionsClient({
               ) : (
                 <div className="space-y-2">
                   {salesRecon.groups.map(group => (
-                    <div key={group.tx.id} className="rounded-xl border border-gray-200 overflow-hidden">
-                      <div className="flex items-center justify-between bg-gray-50 px-4 py-2.5 border-b border-gray-200">
+                    <div key={group.tx.id} className="border border-[#D4D4D4] overflow-hidden">
+                      <div className="flex items-center justify-between bg-[#F4F4F4] px-4 py-2.5 border-b border-[#D4D4D4]">
                         <div className="flex items-center gap-3 min-w-0">
                           <span className="text-xs text-gray-400 whitespace-nowrap font-mono">{fmtDate(group.tx.date)}</span>
                           <span className="text-sm font-medium text-gray-800 truncate">{group.tx.description}</span>
@@ -1086,11 +1086,11 @@ export function ExceptionsClient({
                         </span>
                       </div>
                       <table className="w-full text-sm">
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-[#E8E8E8]">
                           {group.entries.map(({ inv }) => {
                             const total = invoiceTotal(inv)
                             return (
-                              <tr key={inv.id} className="hover:bg-gray-50/50">
+                              <tr key={inv.id} className="hover:bg-[#F4F4F4]/50">
                                 <td className="px-4 py-2 font-mono text-xs text-gray-500 w-32">{inv.invoice_number}</td>
                                 <td className="px-4 py-2 text-gray-700">{inv.billed_to_company || inv.billed_to_name || '—'}</td>
                                 <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(inv.currency, total)}</td>
@@ -1104,7 +1104,7 @@ export function ExceptionsClient({
                     </div>
                   ))}
                   {salesRecon.unmatched.length > 0 && (
-                    <div className="rounded-xl border border-amber-200 overflow-hidden">
+                    <div className="border border-amber-200 overflow-hidden">
                       <div className="bg-amber-50 px-4 py-2.5 border-b border-amber-200">
                         <span className="text-sm font-semibold text-amber-800">Unmatched Sales Invoices ({salesRecon.unmatched.length})</span>
                         <span className="ml-2 text-xs text-amber-600">No bank receipt found containing this invoice number</span>
@@ -1120,11 +1120,11 @@ export function ExceptionsClient({
                                 <td className="px-4 py-2 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">{fmtAmount(inv.currency, total)}</td>
                                 <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{fmtDate(inv.issue_date)}</td>
                                 <td className="px-4 py-2 text-right">
-                                  <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-medium', {
-                                    'bg-blue-50 text-blue-700': inv.status === 'sent',
+                                  <span className={cn('px-2 py-0.5 rounded text-[10px] font-medium', {
+                                    'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'sent',
                                     'bg-amber-50 text-amber-700': inv.status === 'partial',
                                     'bg-green-50 text-green-700': inv.status === 'received',
-                                    'bg-gray-100 text-gray-600': inv.status === 'draft' || !inv.status,
+                                    'bg-[#F4F4F4] text-[#5C5C5C]': inv.status === 'draft' || !inv.status,
                                   })}>{inv.status ?? 'draft'}</span>
                                 </td>
                               </tr>
@@ -1144,7 +1144,7 @@ export function ExceptionsClient({
       {/* ── Snapshot modal ────────────────────────────────────────────────────── */}
       {showSnapshotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowSnapshotModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-white shadow-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
             {snapshotDone ? (
               <div className="text-center py-2">
                 <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
@@ -1168,15 +1168,15 @@ export function ExceptionsClient({
                   onChange={e => setSnapshotLabel(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && saveSnapshot()}
                   placeholder={`Reconciliation ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-400 mb-4"
+                  className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#707070] mb-4"
                 />
-                <div className="bg-gray-50 rounded-lg px-3 py-2 text-xs text-gray-500 mb-4 space-y-0.5">
+                <div className="bg-[#F4F4F4] rounded-lg px-3 py-2 text-xs text-gray-500 mb-4 space-y-0.5">
                   <p>{purchaseRecon.groups.reduce((s, g) => s + g.entries.length, 0)} purchase invoices matched · {purchaseRecon.unmatched.length} unmatched</p>
                   <p>{salesRecon.groups.reduce((s, g) => s + g.entries.length, 0)} sales invoices matched · {salesRecon.unmatched.length} unmatched</p>
                 </div>
                 <div className="flex gap-2 justify-end">
                   <button onClick={() => setShowSnapshotModal(false)} className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Cancel</button>
-                  <button onClick={saveSnapshot} disabled={snapshotSaving} className="px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">
+                  <button onClick={saveSnapshot} disabled={snapshotSaving} className="px-4 py-2 text-sm font-medium bg-[#000000] text-white rounded-lg hover:bg-[#141414] disabled:opacity-50">
                     {snapshotSaving ? 'Saving…' : 'Save snapshot'}
                   </button>
                 </div>
@@ -1189,8 +1189,8 @@ export function ExceptionsClient({
       {/* ── Link Invoice Modal (from transaction) ────────────────────────────── */}
       {txLinkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setTxLinkModal(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-gray-100">
+          <div className="bg-white shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[#E8E8E8]">
               <div>
                 <p className="text-sm font-semibold text-gray-900">Link invoice</p>
                 <p className="text-xs text-gray-500 mt-0.5 font-mono">{txLinkModal.txLabel}</p>
@@ -1201,29 +1201,29 @@ export function ExceptionsClient({
             <div className="px-5 pt-3 pb-0 flex gap-1">
               <button
                 onClick={() => { setTxLinkInvoiceType('purchase'); setSelectedSiId(null) }}
-                className={cn('px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors', txLinkInvoiceType === 'purchase' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400')}
+                className={cn('px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors', txLinkInvoiceType === 'purchase' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]')}
               >
                 Purchase Invoices
               </button>
               <button
                 onClick={() => { setTxLinkInvoiceType('sales'); setSelectedPiId(null) }}
-                className={cn('px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors', txLinkInvoiceType === 'sales' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400')}
+                className={cn('px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors', txLinkInvoiceType === 'sales' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]')}
               >
                 Sales Invoices (Credit Notes)
               </button>
             </div>
-            <div className="px-5 py-3 border-b border-gray-100">
+            <div className="px-5 py-3 border-b border-[#E8E8E8]">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                 <input
                   autoFocus type="text"
                   placeholder={txLinkInvoiceType === 'purchase' ? 'Search by invoice #, supplier or amount…' : 'Search by invoice #, client or amount…'}
                   value={txLinkSearch} onChange={e => setTxLinkSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400"
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:border-[#707070]"
                 />
               </div>
             </div>
-            <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
+            <div className="overflow-y-auto flex-1 divide-y divide-[#E8E8E8]">
               {txLinkInvoiceType === 'purchase' ? (
                 modalInvoices.length === 0 ? (
                   <p className="px-5 py-6 text-sm text-gray-400 text-center">No matching invoices found.</p>
@@ -1231,7 +1231,7 @@ export function ExceptionsClient({
                   <button
                     key={pi.id}
                     onClick={() => setSelectedPiId(pi.id === selectedPiId ? null : pi.id)}
-                    className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedPiId === pi.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50')}
+                    className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedPiId === pi.id ? 'bg-[#000000] text-white' : 'hover:bg-[#F4F4F4]')}
                   >
                     <div className="min-w-0">
                       <p className={cn('text-sm font-medium truncate', selectedPiId === pi.id ? 'text-white' : 'text-gray-800')}>{pi.supplier ?? '—'}</p>
@@ -1242,7 +1242,7 @@ export function ExceptionsClient({
                     </div>
                     <div className="shrink-0 text-right">
                       <p className={cn('text-sm font-semibold tabular-nums', selectedPiId === pi.id ? 'text-white' : 'text-gray-900')}>{fmtAmount(pi.currency, pi.gross_amount)}</p>
-                      <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedPiId === pi.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>{pi.currency}</span>
+                      <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedPiId === pi.id ? 'bg-white/20 text-white' : 'bg-[#E8E8E8] text-gray-500')}>{pi.currency}</span>
                     </div>
                   </button>
                 ))
@@ -1255,7 +1255,7 @@ export function ExceptionsClient({
                     <button
                       key={inv.id}
                       onClick={() => setSelectedSiId(inv.id === selectedSiId ? null : inv.id)}
-                      className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedSiId === inv.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50')}
+                      className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedSiId === inv.id ? 'bg-[#000000] text-white' : 'hover:bg-[#F4F4F4]')}
                     >
                       <div className="min-w-0">
                         <p className={cn('text-sm font-medium truncate', selectedSiId === inv.id ? 'text-white' : 'text-gray-800')}>{inv.billed_to_company || inv.billed_to_name || '—'}</p>
@@ -1266,14 +1266,14 @@ export function ExceptionsClient({
                       </div>
                       <div className="shrink-0 text-right">
                         <p className={cn('text-sm font-semibold tabular-nums', selectedSiId === inv.id ? 'text-white' : 'text-gray-900')}>{fmtAmount(inv.currency, total)}</p>
-                        <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedSiId === inv.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>{inv.currency}</span>
+                        <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedSiId === inv.id ? 'bg-white/20 text-white' : 'bg-[#E8E8E8] text-gray-500')}>{inv.currency}</span>
                       </div>
                     </button>
                   )
                 })
               )}
             </div>
-            <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+            <div className="px-5 py-4 border-t border-[#E8E8E8] flex items-center justify-between">
               <p className="text-xs text-gray-400">
                 {txLinkInvoiceType === 'purchase'
                   ? (selectedPiId ? '1 invoice selected' : 'Select a purchase invoice above')
@@ -1284,7 +1284,7 @@ export function ExceptionsClient({
                 <button
                   onClick={txLinkInvoiceType === 'purchase' ? linkFromTransaction : linkFromTransactionToSalesInvoice}
                   disabled={txLinkInvoiceType === 'purchase' ? (!selectedPiId || txLinkSaving) : (!selectedSiId || txLinkSaving)}
-                  className="px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="px-4 py-2 text-sm font-medium bg-[#000000] text-white rounded-lg hover:bg-[#141414] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
                   <Check className="w-3.5 h-3.5" />
                   {txLinkSaving ? 'Saving…' : 'Link & clear exception'}
@@ -1298,32 +1298,32 @@ export function ExceptionsClient({
       {/* ── Link Payment Modal (from invoice → pick transaction) ─────────────── */}
       {linkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setLinkModal(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-gray-100">
+          <div className="bg-white shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[#E8E8E8]">
               <div>
                 <p className="text-sm font-semibold text-gray-900">Link bank payment</p>
                 <p className="text-xs text-gray-500 mt-0.5 font-mono">{linkModal.invoiceLabel}</p>
               </div>
               <button onClick={() => setLinkModal(null)} className="text-gray-400 hover:text-gray-600 ml-4 mt-0.5"><X className="w-4 h-4" /></button>
             </div>
-            <div className="px-5 py-3 border-b border-gray-100">
+            <div className="px-5 py-3 border-b border-[#E8E8E8]">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                 <input
                   autoFocus type="text" placeholder="Search by description, amount or date…"
                   value={linkSearch} onChange={e => setLinkSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400"
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:border-[#707070]"
                 />
               </div>
             </div>
-            <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
+            <div className="overflow-y-auto flex-1 divide-y divide-[#E8E8E8]">
               {modalTxs.length === 0 ? (
                 <p className="px-5 py-6 text-sm text-gray-400 text-center">No matching transactions found.</p>
               ) : modalTxs.map(t => (
                 <button
                   key={t.id}
                   onClick={() => setSelectedTxId(t.id === selectedTxId ? null : t.id)}
-                  className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedTxId === t.id ? 'bg-gray-900 text-white' : 'hover:bg-gray-50')}
+                  className={cn('w-full text-left px-5 py-3 transition-colors flex items-center justify-between gap-4', selectedTxId === t.id ? 'bg-[#000000] text-white' : 'hover:bg-[#F4F4F4]')}
                 >
                   <div className="min-w-0">
                     <p className={cn('text-sm font-medium truncate', selectedTxId === t.id ? 'text-white' : 'text-gray-800')}>{t.description}</p>
@@ -1335,18 +1335,18 @@ export function ExceptionsClient({
                     <p className={cn('text-sm font-semibold tabular-nums', selectedTxId === t.id ? 'text-white' : 'text-red-700')}>
                       {t.currency} {t.debit.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </p>
-                    <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedTxId === t.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>
+                    <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded', selectedTxId === t.id ? 'bg-white/20 text-white' : 'bg-[#E8E8E8] text-gray-500')}>
                       {t.account_type === 'credit_card' ? 'CC' : t.currency}
                     </span>
                   </div>
                 </button>
               ))}
             </div>
-            <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+            <div className="px-5 py-4 border-t border-[#E8E8E8] flex items-center justify-between">
               <p className="text-xs text-gray-400">{selectedTxId ? '1 transaction selected' : 'Select a bank transaction above'}</p>
               <div className="flex gap-2">
                 <button onClick={() => setLinkModal(null)} className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">Cancel</button>
-                <button onClick={linkPayment} disabled={!selectedTxId || linkSaving} className="px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+                <button onClick={linkPayment} disabled={!selectedTxId || linkSaving} className="px-4 py-2 text-sm font-medium bg-[#000000] text-white rounded-lg hover:bg-[#141414] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5" />
                   {linkSaving ? 'Saving…' : 'Link & clear exception'}
                 </button>

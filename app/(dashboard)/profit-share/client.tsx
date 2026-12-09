@@ -315,7 +315,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
           <h1 className="text-2xl font-semibold text-gray-900">Team Earnings</h1>
           <p className="text-sm text-gray-400 mt-1">Commission overview by payout month</p>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 px-5 py-12 text-center">
+        <div className="bg-white border border-[#D4D4D4] px-5 py-12 text-center">
           <p className="text-sm text-gray-400">No earnings data yet. Set up profit share on a project to get started.</p>
         </div>
       </div>
@@ -336,20 +336,20 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                 autoFocus
                 value={addMonthValue}
                 onChange={e => setAddMonthValue(e.target.value)}
-                className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+                className="text-sm border border-[#D4D4D4] rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
               >
                 <option value="" disabled>Select month…</option>
                 {monthOptions.filter(o => !months.includes(o.value)).map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
-              <button onClick={addMonth} disabled={!addMonthValue} className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-700 disabled:opacity-40 transition-colors">Add</button>
+              <button onClick={addMonth} disabled={!addMonthValue} className="px-3 py-1.5 text-sm bg-[#000000] text-white rounded-lg font-medium hover:bg-[#141414] disabled:opacity-40 transition-colors">Add</button>
               <button onClick={() => { setAddingMonth(false); setAddMonthValue('') }} className="px-3 py-1.5 text-sm text-gray-400 hover:text-gray-700 transition-colors">Cancel</button>
             </>
           ) : (
             <button
               onClick={() => setAddingMonth(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-[#D4D4D4] rounded-lg text-gray-600 hover:bg-[#F4F4F4] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Month
@@ -360,10 +360,10 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
 
       {/* Grid — months as rows, team members as columns */}
       {months.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+        <div className="bg-white border border-[#D4D4D4] overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-400 bg-gray-800">
+              <tr className="border-b border-[#707070] bg-[#141414]">
                 <th className="text-left px-5 py-3 text-xs font-medium text-gray-200 whitespace-nowrap">Month</th>
                 {visibleUsers.map(u => (
                   <th key={u.userId} className="text-right px-5 py-3 text-xs font-medium text-gray-200 whitespace-nowrap">
@@ -448,7 +448,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                                         onChange={e => setEditSalaryValue(e.target.value)}
                                         onBlur={() => saveSalary(u.userId, m)}
                                         onKeyDown={e => { if (e.key === 'Enter') saveSalary(u.userId, m); if (e.key === 'Escape') setEditingSalary(null) }}
-                                        className="w-24 text-right border border-gray-300 rounded px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-black/20 bg-white"
+                                        className="w-24 text-right border border-[#A3A3A3] rounded px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-black/20 bg-white"
                                       />
                                     ) : (
                                       <button
@@ -497,7 +497,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                         return s + (alloc?.earned ?? 0)
                       }, 0)
                       return (
-                        <tr key={`${m}-${projectId}`} className={cn('border-t border-gray-200', rowBg === 'bg-white' ? 'bg-gray-50/70' : 'bg-slate-50')}>
+                        <tr key={`${m}-${projectId}`} className={cn('border-t border-[#D4D4D4]', rowBg === 'bg-white' ? 'bg-[#F4F4F4]/70' : 'bg-slate-50')}>
                           <td className="px-5 py-2 pl-12">
                             <Link href={`/projects/${projectId}?tab=finance`} className="text-xs text-gray-500 hover:text-gray-900 hover:underline underline-offset-2" onClick={e => e.stopPropagation()}>
                               {projectName}
@@ -518,7 +518,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                                         autoFocus
                                         defaultValue={m}
                                         onChange={e => reassignMonth(alloc.empId, u.userId, m, e.target.value === '__unassign__' ? null : e.target.value)}
-                                        className="text-xs border border-gray-300 rounded px-2 py-0.5 focus:outline-none bg-white"
+                                        className="text-xs border border-[#A3A3A3] rounded px-2 py-0.5 focus:outline-none bg-white"
                                       >
                                         <option value="__unassign__">Unassign</option>
                                         {monthOptions.map(o => (
@@ -567,7 +567,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
             </tbody>
 
             <tfoot>
-              <tr className="border-t-2 border-gray-300 bg-gray-50">
+              <tr className="border-t-2 border-[#A3A3A3] bg-[#F4F4F4]">
                 <td className="px-5 py-3 text-xs font-semibold text-gray-500">Total</td>
                 {visibleUsers.map(u => {
                   const salaryTotal = months.reduce((s, m) => s + effectiveSalary(u.userId, m, u.salary), 0)
@@ -596,10 +596,10 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
       {pending.length > 0 && (
         <div>
           <h2 className="text-sm font-semibold text-gray-700 mb-3">Pending — Assign Payout Month</h2>
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-400 bg-gray-800">
+                <tr className="border-b border-[#707070] bg-[#141414]">
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Project</th>
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Team Member</th>
                   <th className="text-right px-5 py-3 text-xs font-medium text-gray-200">Earned</th>
@@ -628,7 +628,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                           defaultValue=""
                           disabled={assigningId === alloc.empId}
                           onChange={e => assignMonth(alloc.empId, e.target.value)}
-                          className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-black/10 bg-white disabled:opacity-50"
+                          className="text-sm border border-[#D4D4D4] rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-black/10 bg-white disabled:opacity-50"
                         >
                           <option value="" disabled>Select month…</option>
                           {monthOptions.map(o => (
@@ -649,7 +649,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                           </button>
                           <button
                             onClick={() => setDeleteConfirmProjectId(null)}
-                            className="text-xs text-gray-500 px-2 py-1 rounded-md hover:bg-gray-100"
+                            className="text-xs text-gray-500 px-2 py-1 rounded-md hover:bg-[#E8E8E8]"
                           >
                             Cancel
                           </button>
@@ -679,10 +679,10 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
         <div>
           <h2 className="text-base font-semibold text-gray-900 mb-1">Upcoming</h2>
           <p className="text-xs text-gray-400 mb-3">Projects in profit share — amounts not yet finalised</p>
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-400 bg-gray-800">
+                <tr className="border-b border-[#707070] bg-[#141414]">
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Project</th>
                   <th className="text-left px-5 py-3 text-xs font-medium text-gray-200">Team</th>
                 </tr>
@@ -717,7 +717,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
       {/* One-off salary modal */}
       {addOneOffMonth && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setAddOneOffMonth(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-white w-full max-w-sm mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-base font-semibold text-gray-900">Add One-off Salary</h2>
@@ -731,7 +731,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                 <select
                   value={oneOffForm.userId}
                   onChange={e => setOneOffForm(f => ({ ...f, userId: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
+                  className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10 bg-white"
                 >
                   <option value="" disabled>Select person…</option>
                   {grid.map(u => (
@@ -747,7 +747,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                   value={oneOffForm.amount}
                   onChange={e => setOneOffForm(f => ({ ...f, amount: e.target.value }))}
                   placeholder="0"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                  className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -758,7 +758,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                   onChange={e => setOneOffForm(f => ({ ...f, note: e.target.value }))}
                   onKeyDown={e => e.key === 'Enter' && saveOneOff()}
                   placeholder="e.g. One-off payment"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                  className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
                 />
               </div>
             </div>
@@ -767,7 +767,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
               <button
                 onClick={saveOneOff}
                 disabled={!oneOffForm.userId || !oneOffForm.amount}
-                className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 text-sm bg-[#000000] text-white rounded-lg font-medium hover:bg-[#141414] disabled:opacity-50 transition-colors"
               >
                 Add
               </button>
@@ -779,7 +779,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
       {/* Salary returns modal */}
       {returnModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setReturnModal(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-white w-full max-w-sm mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-base font-semibold text-gray-900">Salary Returns</h2>
@@ -791,7 +791,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
             </div>
 
             {returns.filter(r => r.user_profile_id === returnModal.userId).length > 0 && (
-              <div className="border border-gray-100 rounded-lg divide-y divide-gray-50">
+              <div className="border border-[#E8E8E8] rounded-lg divide-y divide-[#E8E8E8]">
                 {returns.filter(r => r.user_profile_id === returnModal.userId).map(r => (
                   <div key={r.id} className="flex items-center justify-between px-3 py-2">
                     <div>
@@ -808,7 +808,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                           onChange={e => setEditingReturnAmount(e.target.value)}
                           onBlur={() => updateReturn(r.id)}
                           onKeyDown={e => { if (e.key === 'Enter') updateReturn(r.id); if (e.key === 'Escape') setEditingReturnId(null) }}
-                          className="w-24 text-right border border-gray-300 rounded px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-black/20 bg-white"
+                          className="w-24 text-right border border-[#A3A3A3] rounded px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-black/20 bg-white"
                         />
                       ) : (
                         <button
@@ -833,7 +833,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
               <select
                 value={returnForm.month_key}
                 onChange={e => setReturnForm(f => ({ ...f, month_key: e.target.value }))}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
               >
                 <option value="" disabled>Select month…</option>
                 {monthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -844,7 +844,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                 value={returnForm.amount}
                 onChange={e => setReturnForm(f => ({ ...f, amount: e.target.value }))}
                 placeholder="Amount returned (AED)"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
               />
               <input
                 type="text"
@@ -852,7 +852,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
                 onChange={e => setReturnForm(f => ({ ...f, note: e.target.value }))}
                 onKeyDown={e => e.key === 'Enter' && addReturn()}
                 placeholder="Note (optional)"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
+                className="w-full border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black/10"
               />
             </div>
             <div className="flex gap-2 justify-end">
@@ -860,7 +860,7 @@ export function ProfitShareOverviewClient({ gridUsers: initialGrid, allMonths: i
               <button
                 onClick={addReturn}
                 disabled={returnSaving || !returnForm.amount || !returnForm.month_key}
-                className="px-4 py-2 text-sm bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-700 disabled:opacity-50 transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 text-sm bg-[#000000] text-white rounded-lg font-medium hover:bg-[#141414] disabled:opacity-50 transition-colors flex items-center gap-1.5"
               >
                 {returnSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Save

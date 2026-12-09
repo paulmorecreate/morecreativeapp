@@ -157,12 +157,12 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search full contract text…"
-          className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+          className="w-full pl-8 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
         />
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white border border-[#D4D4D4] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-gray-400">
             <FileText className="w-8 h-8 mb-3 text-gray-300" />
@@ -174,7 +174,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
           </div>
         ) : (
           <>
-            <div className="flex items-center px-5 py-3 border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wide font-medium gap-4">
+            <div className="flex items-center px-5 py-3 border-b border-[#E8E8E8] text-xs text-gray-400 uppercase tracking-wide font-medium gap-4">
               <button className="flex items-center gap-1" onClick={() => toggleSort('title')}>
                 Contract <SortIcon col="title" />
               </button>
@@ -182,7 +182,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                 Added <SortIcon col="created_at" />
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {filtered.map(c => {
                 const isOpen = expanded === c.id
                 // Highlight search term in preview
@@ -190,7 +190,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                 return (
                   <div key={c.id} className="group">
                     <div
-                      className="flex items-start justify-between px-5 py-4 cursor-pointer hover:bg-gray-50/50 transition-colors"
+                      className="flex items-start justify-between px-5 py-4 cursor-pointer hover:bg-[#F4F4F4]/50 transition-colors"
                       onClick={() => setExpanded(isOpen ? null : c.id)}
                     >
                       <div className="min-w-0 flex-1">
@@ -213,7 +213,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                     </div>
                     {isOpen && c.extracted_text && (
                       <div className="px-5 pb-5">
-                        <div className="bg-gray-50 rounded-lg p-4 text-xs text-gray-600 leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto font-mono border border-gray-100">
+                        <div className="bg-[#F4F4F4] rounded-lg p-4 text-xs text-gray-600 leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto font-mono border border-[#E8E8E8]">
                           {c.extracted_text}
                         </div>
                       </div>
@@ -230,14 +230,14 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
       {step !== 'closed' && typeof window !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4">
           <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={closeModal} />
-          <div className="relative bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="relative bg-white border border-[#D4D4D4] shadow-2xl w-full max-w-xl">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-base font-semibold text-gray-900">
                 {step === 'upload' && 'Upload Contract PDF'}
                 {step === 'extracting' && 'Reading contract…'}
                 {step === 'preview' && 'Contract ready to save'}
               </h2>
-              <button onClick={closeModal} className="rounded-lg p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+              <button onClick={closeModal} className="rounded-lg p-1 text-gray-400 hover:text-gray-600 hover:bg-[#E8E8E8] transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -252,8 +252,8 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
                     className={cn(
-                      'border-2 border-dashed rounded-xl p-14 flex flex-col items-center gap-3 cursor-pointer transition-colors',
-                      isDragging ? 'border-gray-400 bg-gray-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50/50'
+                      'border-2 border-dashed p-14 flex flex-col items-center gap-3 cursor-pointer transition-colors',
+                      isDragging ? 'border-[#707070] bg-[#F4F4F4]' : 'border-[#D4D4D4] hover:border-[#A3A3A3] hover:bg-[#F4F4F4]/50'
                     )}
                   >
                     <Upload className="w-8 h-8 text-gray-300" />
@@ -276,7 +276,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
 
               {step === 'extracting' && (
                 <div className="flex flex-col items-center justify-center py-14 gap-4">
-                  <div className="w-8 h-8 border-2 border-gray-200 border-t-gray-700 rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-2 border-[#D4D4D4] border-t-[#141414] rounded-full animate-spin" />
                   <p className="text-sm text-gray-500">Extracting contract text…</p>
                 </div>
               )}
@@ -288,7 +288,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                     <input
                       value={pendingTitle}
                       onChange={e => setPendingTitle(e.target.value)}
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10"
+                      className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10"
                       placeholder="Contract name"
                     />
                   </div>
@@ -296,7 +296,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
                     <label className="text-xs text-gray-500 mb-1.5 block">
                       Extracted text <span className="text-gray-300">({pendingText.length.toLocaleString()} characters — fully searchable)</span>
                     </label>
-                    <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500 leading-relaxed max-h-48 overflow-y-auto font-mono border border-gray-100 whitespace-pre-wrap">
+                    <div className="bg-[#F4F4F4] rounded-lg p-3 text-xs text-gray-500 leading-relaxed max-h-48 overflow-y-auto font-mono border border-[#E8E8E8] whitespace-pre-wrap">
                       {pendingText.slice(0, 600)}{pendingText.length > 600 ? '…' : ''}
                     </div>
                   </div>
@@ -323,7 +323,7 @@ export function ContractsClient({ contracts, brands, talents }: Props) {
       {deleteTarget && typeof window !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
-          <div className="relative bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-sm p-6">
+          <div className="relative bg-white border border-[#D4D4D4] shadow-2xl w-full max-w-sm p-6">
             <h3 className="text-base font-semibold text-gray-900 mb-2">Delete contract?</h3>
             <p className="text-sm text-gray-500 mb-5">
               <span className="font-medium text-gray-700">{deleteTarget.title ?? 'This contract'}</span> will be permanently deleted.

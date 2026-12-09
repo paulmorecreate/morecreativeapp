@@ -29,7 +29,7 @@ type MatchResult = {
 
 const SCORE_CONFIG = {
   strong: { label: 'Strong Match', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  good: { label: 'Good Match', className: 'bg-blue-50 text-blue-700 border-blue-200' },
+  good: { label: 'Good Match', className: 'bg-[#F4F4F4] text-[#5C5C5C] border-[#D4D4D4]' },
   possible: { label: 'Possible', className: 'bg-amber-50 text-amber-700 border-amber-200' },
 }
 
@@ -82,7 +82,7 @@ export function TalentMatchClient() {
       </div>
 
       {/* Input */}
-      <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+      <div className="bg-white border border-[#D4D4D4] p-5 mb-6">
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Casting Brief</label>
         <textarea
           value={brief}
@@ -92,7 +92,7 @@ export function TalentMatchClient() {
           className="w-full text-sm text-gray-900 placeholder-gray-300 border-0 outline-none resize-none leading-relaxed"
           disabled={loading}
         />
-        <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+        <div className="flex items-center justify-between pt-3 border-t border-[#E8E8E8]">
           <span className="text-xs text-gray-400">{brief.length > 0 ? `${brief.length} characters` : 'Supports any format — emails, WhatsApp messages, typed notes'}</span>
           <Button onClick={handleMatch} disabled={!brief.trim() || loading}>
             <Sparkles className="w-3.5 h-3.5" />
@@ -103,8 +103,8 @@ export function TalentMatchClient() {
 
       {/* Loading state */}
       {loading && (
-        <div className="bg-white rounded-xl border border-gray-200 p-10 flex flex-col items-center justify-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-violet-200 border-t-violet-600 animate-spin" />
+        <div className="bg-white border border-[#D4D4D4] p-10 flex flex-col items-center justify-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#D4D4D4] border-t-[#141414] animate-spin" />
           <p className="text-sm text-gray-500">Analysing brief and matching talents…</p>
           <p className="text-xs text-gray-400">This usually takes 10–20 seconds</p>
         </div>
@@ -112,7 +112,7 @@ export function TalentMatchClient() {
 
       {/* Error state */}
       {error && !loading && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 rounded-xl border border-red-100">
+        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100">
           <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
           <p className="text-sm text-red-700">{error}</p>
         </div>
@@ -122,7 +122,7 @@ export function TalentMatchClient() {
       {result && !loading && (
         <div className="space-y-5">
           {/* Brief summary */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <div className="flex items-center gap-2 mb-4">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <h2 className="text-sm font-semibold text-gray-900">Brief Understood</h2>
@@ -146,11 +146,11 @@ export function TalentMatchClient() {
               )}
             </div>
             {result.briefSummary.requirements.length > 0 && (
-              <div className="pt-3 border-t border-gray-100">
+              <div className="pt-3 border-t border-[#E8E8E8]">
                 <p className="text-xs text-gray-400 mb-2">Key requirements</p>
                 <div className="flex flex-wrap gap-1.5">
                   {result.briefSummary.requirements.map((r, i) => (
-                    <span key={i} className="px-2.5 py-1 text-xs rounded-full bg-gray-100 text-gray-700">{r}</span>
+                    <span key={i} className="px-2.5 py-1 text-xs rounded bg-[#F4F4F4] text-[#5C5C5C]">{r}</span>
                   ))}
                 </div>
               </div>
@@ -183,9 +183,9 @@ function MatchCard({ match }: { match: TalentMatch }) {
   const initials = match.talentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-start gap-4">
+    <div className="bg-white border border-[#D4D4D4] p-4 flex items-start gap-4">
       {/* Avatar */}
-      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-500 shrink-0">
+      <div className="w-10 h-10 rounded-full bg-[#F4F4F4] flex items-center justify-center text-sm font-semibold text-gray-500 shrink-0">
         {initials}
       </div>
 
@@ -193,7 +193,7 @@ function MatchCard({ match }: { match: TalentMatch }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5">
           <span className="text-sm font-semibold text-gray-900">{match.talentName}</span>
-          <span className={cn('px-2 py-0.5 text-xs font-medium rounded-full border', score.className)}>
+          <span className={cn('px-2 py-0.5 text-xs font-medium rounded border', score.className)}>
             {score.label}
           </span>
         </div>

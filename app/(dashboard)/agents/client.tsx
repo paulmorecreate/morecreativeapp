@@ -118,13 +118,13 @@ export function AgentsClient({ agents, agentTypes, agencies }: Props) {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search agents…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 bg-white"
           />
         </div>
         <select
           value={agencyFilter}
           onChange={e => setAgencyFilter(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+          className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
         >
           <option value="">All agencies</option>
           {agencyOpts.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -133,17 +133,17 @@ export function AgentsClient({ agents, agentTypes, agencies }: Props) {
         <select
           value={typeFilter}
           onChange={e => setTypeFilter(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
+          className="border border-[#D4D4D4] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 bg-white text-gray-700"
         >
           <option value="">All types</option>
           {typeOpts.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white border border-[#D4D4D4] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
+            <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]/50">
               <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">Name</th>
               <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">Type</th>
               <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">Agency</th>
@@ -152,7 +152,7 @@ export function AgentsClient({ agents, agentTypes, agencies }: Props) {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-[#E8E8E8]">
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
@@ -161,7 +161,7 @@ export function AgentsClient({ agents, agentTypes, agencies }: Props) {
               </tr>
             )}
             {filtered.map(agent => (
-              <tr key={agent.id} className="hover:bg-gray-50/50 transition-colors">
+              <tr key={agent.id} className="hover:bg-[#F4F4F4]/50 transition-colors">
                 <td className="px-4 py-3">
                   <Link href={`/agents/${agent.id}`} className="font-medium text-gray-900 hover:text-black">
                     {agent.name}
@@ -235,7 +235,7 @@ export function AgentsClient({ agents, agentTypes, agencies }: Props) {
             {agencyMode === 'existing' ? (
               <Select value={form.agency_id} onChange={field('agency_id')} options={agencyOpts} placeholder="Select agency (optional)…" />
             ) : (
-              <div className="space-y-2 pl-3 border-l-2 border-gray-100">
+              <div className="space-y-2 pl-3 border-l-2 border-[#E8E8E8]">
                 <Input value={newAgencyName} onChange={e => setNewAgencyName(e.target.value)} placeholder="New agency name *" />
                 <Select value={newAgencyCountry} onChange={e => setNewAgencyCountry(e.target.value)} options={COUNTRIES} placeholder="Agency country (optional)…" />
               </div>

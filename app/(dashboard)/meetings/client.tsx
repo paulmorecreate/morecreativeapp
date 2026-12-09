@@ -144,9 +144,9 @@ function layoutWeekEvents(weekDays: Date[], events: CalendarEvent[]): WeekEntry[
 // ── Event colors ──────────────────────────────────────────────────────────────
 
 const EV_COLORS = [
-  { bar: 'bg-blue-500 hover:bg-blue-600', solid: 'bg-blue-500' },
-  { bar: 'bg-indigo-500 hover:bg-indigo-600', solid: 'bg-indigo-500' },
-  { bar: 'bg-violet-500 hover:bg-violet-600', solid: 'bg-violet-500' },
+  { bar: 'bg-[#000000] hover:bg-[#141414]', solid: 'bg-[#000000]' },
+  { bar: 'bg-[#5C5C5C] hover:bg-[#141414]', solid: 'bg-[#5C5C5C]' },
+  { bar: 'bg-[#A3A3A3] hover:bg-[#5C5C5C]', solid: 'bg-[#A3A3A3]' },
   { bar: 'bg-emerald-500 hover:bg-emerald-600', solid: 'bg-emerald-500' },
   { bar: 'bg-rose-500 hover:bg-rose-600', solid: 'bg-rose-500' },
 ]
@@ -376,20 +376,20 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
         <>
           {/* Upcoming meetings strip — always from today, independent of calendar view */}
           {upcomingEvents.length > 0 && (
-            <div className="mb-3 bg-gray-50 rounded-xl border border-gray-200 px-4 py-3">
+            <div className="mb-3 bg-[#F4F4F4] border border-[#D4D4D4] px-4 py-3">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <span className="text-xs font-semibold text-gray-700">Upcoming meetings</span>
                   <span className="text-xs text-gray-400 ml-1.5">— always from today, regardless of calendar view</span>
                 </div>
-                <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
+                <div className="flex items-center border border-[#D4D4D4] rounded-lg overflow-hidden">
                   {([5, 10, 15] as const).map(n => (
                     <button
                       key={n}
                       onClick={() => setUpcomingCount(n)}
                       className={cn(
                         'px-2.5 py-1 text-xs font-medium transition-colors',
-                        upcomingCount === n ? 'bg-gray-900 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'
+                        upcomingCount === n ? 'bg-[#000000] text-white' : 'bg-white text-gray-500 hover:bg-[#F4F4F4]'
                       )}
                     >
                       {n}
@@ -422,30 +422,30 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
           <div className="flex items-center gap-2 mb-3">
             <button
               onClick={() => setCurrentDate(new Date())}
-              className="px-3 py-1.5 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-3 py-1.5 text-sm font-medium border border-[#D4D4D4] rounded-lg hover:bg-[#F4F4F4] transition-colors"
             >
               Today
             </button>
             {view !== 'schedule' && (
               <>
-                <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-[#E8E8E8] transition-colors">
                   <ChevronLeft className="w-4 h-4 text-gray-600" />
                 </button>
-                <button onClick={() => navigate(1)} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                <button onClick={() => navigate(1)} className="p-1.5 rounded-lg hover:bg-[#E8E8E8] transition-colors">
                   <ChevronRight className="w-4 h-4 text-gray-600" />
                 </button>
               </>
             )}
             <span className="text-base font-semibold text-gray-900 ml-1">{navTitle()}</span>
             {loading && <Loader2 className="w-4 h-4 text-gray-300 animate-spin ml-1" />}
-            <div className="ml-auto flex items-center border border-gray-200 rounded-lg overflow-hidden">
+            <div className="ml-auto flex items-center border border-[#D4D4D4] rounded-lg overflow-hidden">
               {(['month', 'week', 'schedule'] as View[]).map(v => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
                   className={cn(
                     'px-3 py-1.5 text-sm font-medium capitalize transition-colors',
-                    view === v ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+                    view === v ? 'bg-[#000000] text-white' : 'bg-white text-gray-600 hover:bg-[#F4F4F4]'
                   )}
                 >
                   {v}
@@ -493,15 +493,15 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
       {/* Delete confirmation */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white w-full max-w-sm">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h3 className="text-sm font-semibold text-gray-900">Cancel Meeting</h3>
               <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-gray-700"><X className="w-4 h-4" /></button>
             </div>
             <div className="px-5 py-4">
               <p className="text-sm text-gray-600">Cancel <span className="font-semibold">{deleteTarget.summary}</span>? All attendees will be notified.</p>
             </div>
-            <div className="px-5 py-4 border-t border-gray-100 flex justify-end gap-2">
+            <div className="px-5 py-4 border-t border-[#E8E8E8] flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Keep</Button>
               <Button variant="danger" onClick={handleDelete} disabled={deleting}>
                 {deleting ? 'Cancelling…' : 'Cancel Meeting'}
@@ -514,8 +514,8 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
       {/* New meeting modal */}
       {showNew && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h3 className="text-sm font-semibold text-gray-900">New Meeting</h3>
               <button onClick={() => setShowNew(false)} className="text-gray-400 hover:text-gray-700"><X className="w-4 h-4" /></button>
             </div>
@@ -539,7 +539,7 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
                 <select
                   value={form.duration}
                   onChange={e => setForm(f => ({ ...f, duration: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
+                  className="w-full rounded-lg border border-[#D4D4D4] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
                 >
                   <option value="15">15 minutes</option>
                   <option value="30">30 minutes</option>
@@ -558,10 +558,10 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
                       type="button"
                       onClick={() => m.email !== currentUserEmail && toggleAttendee(m.email)}
                       className={cn(
-                        'px-2.5 py-1 rounded-full text-xs font-medium border transition-all',
+                        'px-2.5 py-1 rounded text-xs font-medium border transition-all',
                         (form.attendees.includes(m.email) || m.email === currentUserEmail)
-                          ? 'bg-gray-900 text-white border-gray-900'
-                          : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                          ? 'bg-[#000000] text-white border-[#000000]'
+                          : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#707070]'
                       )}
                     >
                       {memberName(m)}
@@ -584,7 +584,7 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
                   <button
                     type="button"
                     onClick={addExternalAttendee}
-                    className="px-3 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors shrink-0"
+                    className="px-3 py-2 text-xs font-medium bg-[#E8E8E8] hover:bg-[#D4D4D4] text-gray-700 rounded-lg transition-colors shrink-0"
                   >
                     Add
                   </button>
@@ -592,9 +592,9 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
                 {form.externalAttendees.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {form.externalAttendees.map(email => (
-                      <span key={email} className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs font-medium">
+                      <span key={email} className="flex items-center gap-1 px-2.5 py-1 bg-[#F4F4F4] text-[#5C5C5C] border border-[#D4D4D4] rounded text-xs font-medium">
                         {email}
-                        <button type="button" onClick={() => removeExternalAttendee(email)} className="text-blue-400 hover:text-blue-700 ml-0.5">
+                        <button type="button" onClick={() => removeExternalAttendee(email)} className="text-[#A3A3A3] hover:text-[#000000] ml-0.5">
                           <X className="w-3 h-3" />
                         </button>
                       </span>
@@ -610,7 +610,7 @@ export function MeetingsClient({ currentUserEmail, teamMembers, connectedEmail }
               </div>
               {error && <p className="text-xs text-red-500">{error}</p>}
             </div>
-            <div className="px-5 py-4 border-t border-gray-100 flex justify-end gap-2">
+            <div className="px-5 py-4 border-t border-[#E8E8E8] flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setShowNew(false)}>Cancel</Button>
               <Button onClick={handleCreate} disabled={saving || !form.title}>
                 {saving
@@ -641,9 +641,9 @@ function MonthView({ grid, currentMonth, events, today, onDayClick, onEventClick
   for (let i = 0; i < grid.length; i += 7) weeks.push(grid.slice(i, i + 7))
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="bg-white border border-[#D4D4D4] overflow-hidden">
       {/* Day name headers */}
-      <div className="grid grid-cols-7 border-b border-gray-200">
+      <div className="grid grid-cols-7 border-b border-[#D4D4D4]">
         {DAY_NAMES.map(d => (
           <div key={d} className="py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wide">
             {d}
@@ -656,7 +656,7 @@ function MonthView({ grid, currentMonth, events, today, onDayClick, onEventClick
         const entries = layoutWeekEvents(weekDays, events)
 
         return (
-          <div key={wi} className="relative border-b border-gray-100 last:border-b-0" style={{ minHeight: `${CELL_MIN_H}px` }}>
+          <div key={wi} className="relative border-b border-[#E8E8E8] last:border-b-0" style={{ minHeight: `${CELL_MIN_H}px` }}>
             {/* Day cell backgrounds + day numbers (absolute so they don't affect row height) */}
             <div className="grid grid-cols-7 absolute inset-0 z-0">
               {weekDays.map((day, col) => {
@@ -670,14 +670,14 @@ function MonthView({ grid, currentMonth, events, today, onDayClick, onEventClick
                     key={col}
                     onClick={() => onDayClick(day)}
                     className={cn(
-                      'h-full border-r border-gray-100 last:border-r-0 cursor-pointer transition-colors',
-                      isCurrentMonth ? 'hover:bg-gray-50' : 'bg-gray-50/60 hover:bg-gray-100/60'
+                      'h-full border-r border-[#E8E8E8] last:border-r-0 cursor-pointer transition-colors',
+                      isCurrentMonth ? 'hover:bg-[#F4F4F4]' : 'bg-[#F4F4F4]/60 hover:bg-[#E8E8E8]/60'
                     )}
                   >
                     <div className="flex items-center justify-center pt-1.5">
                       <span className={cn(
                         'w-7 h-7 flex items-center justify-center text-xs rounded-full font-medium',
-                        isToday ? 'bg-blue-600 text-white font-semibold' : isCurrentMonth ? 'text-gray-800' : 'text-gray-300'
+                        isToday ? 'bg-[#EA333C] text-white font-semibold' : isCurrentMonth ? 'text-gray-800' : 'text-gray-300'
                       )}>
                         {dayLabel(day)}
                       </span>
@@ -685,7 +685,7 @@ function MonthView({ grid, currentMonth, events, today, onDayClick, onEventClick
                     {overflow > 0 && (
                       <div
                         onClick={e => { e.stopPropagation(); onOverflowClick(day) }}
-                        className="text-xs text-blue-500 px-1.5 hover:text-blue-700 cursor-pointer font-medium"
+                        className="text-xs text-[#5C5C5C] px-1.5 hover:text-[#000000] cursor-pointer font-medium"
                         style={{ marginTop: `${MAX_LANES * (EVENT_H + EVENT_GAP) + 2}px` }}
                       >
                         +{overflow} more
@@ -763,21 +763,21 @@ function WeekView({ days, events, today, scrollRef, onEventClick, onSlotClick }:
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col">
+    <div className="bg-white border border-[#D4D4D4] overflow-hidden flex flex-col">
       {/* Day headers */}
-      <div className="grid grid-cols-8 border-b border-gray-200 shrink-0">
+      <div className="grid grid-cols-8 border-b border-[#D4D4D4] shrink-0">
         <div className="py-2" />
         {days.map(day => {
           const isToday = sameDay(day, today)
           const allDay = allDayEventsForDay(day)
           return (
-            <div key={day.toISOString()} className="py-2 text-center border-l border-gray-100">
+            <div key={day.toISOString()} className="py-2 text-center border-l border-[#E8E8E8]">
               <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
                 {day.toLocaleDateString('en-GB', { weekday: 'short' })}
               </div>
               <div className={cn(
                 'w-9 h-9 flex items-center justify-center mx-auto mt-0.5 rounded-full text-sm font-semibold',
-                isToday ? 'bg-blue-600 text-white' : 'text-gray-800'
+                isToday ? 'bg-[#EA333C] text-white' : 'text-gray-800'
               )}>
                 {day.getDate()}
               </div>
@@ -804,7 +804,7 @@ function WeekView({ days, events, today, scrollRef, onEventClick, onSlotClick }:
       <div ref={scrollRef} className="overflow-y-auto flex-1" style={{ maxHeight: 'calc(100vh - 300px)' }}>
         <div className="grid grid-cols-8 relative">
           {/* Time labels */}
-          <div className="border-r border-gray-100">
+          <div className="border-r border-[#E8E8E8]">
             {HOURS.map(h => (
               <div key={h} style={{ height: `${HOUR_H}px` }} className="relative">
                 <span className="absolute -top-2 right-2 text-xs text-gray-400 select-none">
@@ -819,12 +819,12 @@ function WeekView({ days, events, today, scrollRef, onEventClick, onSlotClick }:
             const dayEvs = timedEventsForDay(day)
             const isToday = sameDay(day, today)
             return (
-              <div key={day.toISOString()} className="border-l border-gray-100 relative">
+              <div key={day.toISOString()} className="border-l border-[#E8E8E8] relative">
                 {HOURS.map(h => (
                   <div
                     key={h}
                     style={{ height: `${HOUR_H}px` }}
-                    className="border-b border-gray-50 hover:bg-blue-50/20 cursor-pointer transition-colors"
+                    className="border-b border-[#F4F4F4] hover:bg-[#F4F4F4]/20 cursor-pointer transition-colors"
                     onClick={() => onSlotClick(day, h)}
                   />
                 ))}
@@ -833,8 +833,8 @@ function WeekView({ days, events, today, scrollRef, onEventClick, onSlotClick }:
                     className="absolute left-0 right-0 flex items-center pointer-events-none z-20"
                     style={{ top: `${nowTop}px` }}
                   >
-                    <div className="w-2.5 h-2.5 rounded-full bg-blue-500 -ml-1.5 shrink-0" />
-                    <div className="flex-1 h-px bg-blue-500" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#EA333C] -ml-1.5 shrink-0" />
+                    <div className="flex-1 h-px bg-[#EA333C]" />
                   </div>
                 )}
                 {dayEvs.map(ev => {
@@ -905,10 +905,10 @@ function ScheduleView({ events, today, onEventClick }: {
         return (
           <div key={day}>
             <div className="flex items-center gap-3 mb-2">
-              <p className={cn('text-xs font-semibold uppercase tracking-widest', isToday ? 'text-blue-600' : 'text-gray-400')}>
+              <p className={cn('text-xs font-semibold uppercase tracking-widest', isToday ? 'text-[#EA333C]' : 'text-gray-400')}>
                 {label}
               </p>
-              {isToday && <div className="flex-1 h-px bg-blue-200" />}
+              {isToday && <div className="flex-1 h-px bg-[#EA333C]/30" />}
             </div>
             <div className="space-y-2">
               {grouped[day].map(ev => {
@@ -917,7 +917,7 @@ function ScheduleView({ events, today, onEventClick }: {
                   <div
                     key={ev.id}
                     onClick={() => onEventClick(ev)}
-                    className="bg-white rounded-xl border border-gray-200 px-4 py-3.5 hover:border-gray-300 cursor-pointer transition-colors flex items-start justify-between gap-4"
+                    className="bg-white border border-[#D4D4D4] px-4 py-3.5 hover:border-[#A3A3A3] cursor-pointer transition-colors flex items-start justify-between gap-4"
                   >
                     <div className="flex gap-3 min-w-0">
                       <div className={cn('w-1 rounded-full self-stretch shrink-0', color.solid)} />
@@ -942,7 +942,7 @@ function ScheduleView({ events, today, onEventClick }: {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={e => e.stopPropagation()}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors shrink-0"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#000000] hover:bg-[#141414] text-white rounded-lg text-xs font-semibold transition-colors shrink-0"
                       >
                         <Video className="w-3 h-3" />Join
                       </a>
@@ -971,7 +971,7 @@ function EventModal({ event: ev, onClose, onDelete }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="bg-white w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className={cn('px-5 py-4', color.solid)}>
           <div className="flex items-start justify-between gap-3">
             <h3 className="text-sm font-semibold text-white leading-snug">{ev.summary}</h3>
@@ -1008,7 +1008,7 @@ function EventModal({ event: ev, onClose, onDelete }: {
                       'text-xs px-2 py-0.5 rounded-full',
                       a.responseStatus === 'accepted' ? 'bg-green-100 text-green-700' :
                       a.responseStatus === 'declined' ? 'bg-red-100 text-red-600' :
-                      'bg-gray-100 text-gray-500'
+                      'bg-[#E8E8E8] text-gray-500'
                     )}
                   >
                     {a.email.split('@')[0]}
@@ -1022,7 +1022,7 @@ function EventModal({ event: ev, onClose, onDelete }: {
             <p className="text-sm text-gray-600 whitespace-pre-line line-clamp-4">{ev.description}</p>
           )}
         </div>
-        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-[#E8E8E8] flex items-center justify-between">
           <button onClick={onDelete} className="p-1.5 text-red-400 hover:text-red-600 transition-colors" title="Cancel meeting">
             <Trash2 className="w-4 h-4" />
           </button>
@@ -1032,7 +1032,7 @@ function EventModal({ event: ev, onClose, onDelete }: {
                 href={ev.htmlLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 border border-[#D4D4D4] rounded-lg hover:bg-[#F4F4F4] transition-colors"
               >
                 <ExternalLink className="w-3 h-3" />Open in Calendar
               </a>
@@ -1042,7 +1042,7 @@ function EventModal({ event: ev, onClose, onDelete }: {
                 href={ev.hangoutLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#000000] hover:bg-[#141414] text-white rounded-lg text-xs font-semibold transition-colors"
               >
                 <Video className="w-3 h-3" />Join Meet
               </a>

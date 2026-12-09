@@ -176,14 +176,14 @@ export function ScheduleClient({ events, categories }: Props) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => setYear(y => y - 1)}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-[#E8E8E8] text-gray-500 hover:text-gray-700 transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span className="text-sm font-semibold text-gray-800 w-10 text-center">{year}</span>
           <button
             onClick={() => setYear(y => y + 1)}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-[#E8E8E8] text-gray-500 hover:text-gray-700 transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -202,12 +202,12 @@ export function ScheduleClient({ events, categories }: Props) {
             <div
               key={month}
               className={cn(
-                'bg-white border rounded-xl flex flex-col',
-                isPast ? 'border-gray-100 opacity-60' : 'border-gray-200'
+                'bg-white border flex flex-col',
+                isPast ? 'border-[#E8E8E8] opacity-60' : 'border-[#D4D4D4]'
               )}
             >
               {/* Month header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E8E8]">
                 <h2 className={cn('font-semibold text-sm', isPast ? 'text-gray-400' : 'text-gray-900')}>
                   {monthName}
                 </h2>
@@ -219,8 +219,8 @@ export function ScheduleClient({ events, categories }: Props) {
                 {globalEvts.length > 0 && (
                   <div>
                     <div className="flex items-center gap-1 mb-1.5">
-                      <Globe className="w-3 h-3 text-blue-400" />
-                      <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-wider">Global</span>
+                      <Globe className="w-3 h-3 text-[#A3A3A3]" />
+                      <span className="text-[10px] font-semibold text-[#A3A3A3] uppercase tracking-wider">Global</span>
                     </div>
                     <div className="space-y-0.5">
                       {globalEvts.map(ev => (
@@ -267,7 +267,7 @@ export function ScheduleClient({ events, categories }: Props) {
               <div className="px-3 pb-3">
                 <button
                   onClick={() => { setAddMonth(month); setEventForm(emptyEventForm) }}
-                  className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-50 border border-dashed border-gray-200 hover:border-gray-300 transition-all"
+                  className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs text-gray-400 hover:text-gray-600 hover:bg-[#F4F4F4] border border-dashed border-[#D4D4D4] hover:border-[#A3A3A3] transition-all"
                 >
                   <Plus className="w-3 h-3" />
                   Add event
@@ -447,10 +447,10 @@ function EventRow({
   onDelete: (ev: ScheduleEvent) => void
 }) {
   return (
-    <div className={cn('group flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-gray-50 transition-colors pl-2', IMPORTANCE_BORDER[event.importance])}>
+    <div className={cn('group flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-[#F4F4F4] transition-colors pl-2', IMPORTANCE_BORDER[event.importance])}>
       <span className="flex-1 text-xs text-gray-700 leading-tight">{event.title}</span>
       {event.region && (
-        <span className="shrink-0 text-[9px] font-semibold text-gray-400 bg-gray-100 rounded px-1 py-0.5 uppercase">
+        <span className="shrink-0 text-[9px] font-semibold text-gray-400 bg-[#E8E8E8] rounded px-1 py-0.5 uppercase">
           {event.region}
         </span>
       )}
@@ -467,7 +467,7 @@ function EventRow({
         <button
           onClick={() => onCreateProject(event.title)}
           title="Create project from this event"
-          className="shrink-0 p-1 rounded text-blue-400 hover:text-blue-600 hover:bg-blue-50 opacity-0 group-hover:opacity-100 transition-all"
+          className="shrink-0 p-1 rounded text-[#A3A3A3] hover:text-gray-700 hover:bg-[#F4F4F4] opacity-0 group-hover:opacity-100 transition-all"
         >
           <CalendarPlus className="w-3 h-3" />
         </button>
@@ -475,7 +475,7 @@ function EventRow({
       <button
         onClick={() => onEdit(event)}
         title="Edit event"
-        className="shrink-0 p-1 rounded text-gray-300 hover:text-gray-600 hover:bg-gray-100 opacity-0 group-hover:opacity-100 transition-all"
+        className="shrink-0 p-1 rounded text-gray-300 hover:text-gray-600 hover:bg-[#E8E8E8] opacity-0 group-hover:opacity-100 transition-all"
       >
         <Pencil className="w-3 h-3" />
       </button>
