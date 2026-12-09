@@ -9,9 +9,10 @@ This is an HTML/CSS template that turns into an A4 PDF matching Nima's Photoshop
 | `invoice.html` | Handlebars template, plus a small inline `paginate()` script for invoices longer than one page |
 | `invoice.css` | All styling. Units are pt, so 1 CSS pt equals 1 PDF pt |
 | `fonts/manrope-{300,400,600,700,800}.ttf` | Static Manrope files, one per weight (Light, Regular, SemiBold, Bold, ExtraBold). No variable font is used |
-| `img/header.png` | The MC logo, the "Invoice" word and the frosted panel top, exported from Nima's file at 600 dpi |
+| `img/header.png` | Dark theme header: MC logo, the "Invoice" word and the frosted panel top, exported from Nima's page 1 at 600 dpi |
+| `img/header-light.png` | Light theme header, exported the same way from Nima's page 3 |
 | `render.js` | `buildHtml(data)` returns self-contained HTML (fonts and image inlined as data URIs). `renderPdf(data, outFile)` returns a PDF Buffer |
-| `samples/*.json` | Example data: Nima's placeholders, the real invoice 2026-0076, a 6-row test and an 18-row stress test |
+| `samples/*.json` | Example data. Dark: `nima-placeholder`, `invoice-2026-0076`, `six-rows`, `eighteen-rows-stress`. Light: `light-placeholder`, `invoice-2026-0076-light`, `six-rows-light`, `eighteen-rows-stress-light` (identical data plus `"theme": "light"`) |
 | `output/` | Rendered PDFs and side-by-side comparison PNGs |
 
 ## Run it
@@ -29,12 +30,26 @@ The frosted blur over the lower half of "Invoice" is a CSS `backdrop-filter` eff
 
 **Don't replace the header with CSS blur or `backdrop-filter`.**
 
+## Themes (dark / light)
+
+One template, two looks. Set the top-level `theme` field in the data:
+
+| `theme` | Look | Header image |
+|---|---|---|
+| `"dark"` (default, also used when the field is missing or unrecognised) | black page, dark panels, red total (Nima's page 1) | `img/header.png` |
+| `"light"` | white page, red "Invoice", light grey panels with soft shadows, black total (Nima's page 3) | `img/header-light.png` |
+
+`buildHtml(data)` in `render.js` does the switching: it puts `class="theme-dark|light"` on `<html>`, picks the header image and inlines it. Every light-theme rule in `invoice.css` lives under `.theme-light`, so dark invoices render exactly as before. Layout, placeholders, data shape and pagination are identical in both themes.
+
+If you ever build HTML without `render.js`, pass `theme` and `header_file` (`header.png` or `header-light.png`) to the Handlebars template yourself.
+
 ## Data fields
 
 Pass all money values **pre-formatted as strings** (for example `(1234.5).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})` gives `"1,234.50"`). The template adds the currency code only to the subtotal, VAT and total. Line items show plain numbers, as in the design.
 
 | Field | Example | Where it shows |
 |---|---|---|
+| `theme` | `light` | Optional. `"dark"` (default) or `"light"` |
 | `invoice_number` | `2026-0076` | Invoice no. (and the HTML title) |
 | `issue_date` | `30 November 2026` | Issue date |
 | `due_date` | `02 December 2026` | Due date |
@@ -76,4 +91,5 @@ Pass all money values **pre-formatted as strings** (for example `(1234.5).toLoca
 > 3. Render exactly like `render.js`: `await page.setContent(html, { waitUntil: 'load' })`; `await page.waitForFunction('window.__invoiceReady === true')`; `await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } })`. The CSS already sets `@page { size: A4; margin: 0 }`. Return the Buffer with `Content-Type: application/pdf`.
 > 4. Keep JavaScript enabled in the page (the inline paginate script handles invoices longer than one page). Do not add opacity, filters, or a variable Manrope font to text; the template uses the static Manrope TTFs so text embeds as real fonts (check with `pdffonts`: you should see Manrope-Regular/SemiBold/Bold/ExtraBold/Light as CID TrueType, no Type 3).
 > 5. For an on-screen preview, render the same `buildHtml(data)` output in an iframe (`srcDoc`) so preview and PDF are identical.
-> 6. Acceptance test: render `samples/nima-placeholder.json` and compare against `output/nima-placeholder.pdf` / `output/side-by-side.png`; they should be indistinguishable.
+> 6. Theme: if the invoice data has `theme: "light"`, pass it through unchanged (the template switches look and header image). Missing or anything else means dark.
+> 7. Acceptance test: render `samples/nima-placeholder.json` and compare against `output/nima-placeholder.pdf` / `output/side-by-side.png`; they should be indistinguishable. For the light theme compare `samples/light-placeholder.json` with `output/light-placeholder.pdf` / `output/side-by-side-light.png`.

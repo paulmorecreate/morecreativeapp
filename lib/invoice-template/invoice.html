@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="theme-{{theme}}">
 <head>
 <meta charset="utf-8">
 <title>Invoice {{invoice_number}}</title>
@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="page">
-  <img class="header-art" src="img/header.png" alt="">
+  <img class="header-art" src="img/{{header_file}}" alt="">
   <div class="company">{{company.name}}<br>{{company.city_line}}<br>{{company.website}}</div>
 
   <section class="panel panel-meta">

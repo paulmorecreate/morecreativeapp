@@ -273,6 +273,13 @@ export function InvoiceDetailClient({ invoice, lineItems: initialLineItems, sett
               >
                 <Button variant="secondary">PDF</Button>
               </a>
+              <a
+                href={`/api/invoices/${invoice.id}/pdf?theme=light`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="secondary">PDF White</Button>
+              </a>
             </div>
           )}
           <Button variant="secondary" onClick={handleSaveAndClose} disabled={saving}>

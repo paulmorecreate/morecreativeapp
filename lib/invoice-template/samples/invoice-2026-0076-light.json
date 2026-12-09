@@ -1,0 +1,52 @@
+{
+  "theme": "light",
+  "invoice_number": "2026-0076",
+  "issue_date": "30 November 2026",
+  "due_date": "02 December 2026",
+  "company": {
+    "name": "MoreCreative FZCO",
+    "city_line": "DMCC, Dubai, UAE",
+    "website": "themorecreative.com",
+    "legal_name": "MoreCreative FZCO",
+    "footer_line_1": "MoreCreative FZCO · Licence No. DMCC-971194 · DMCC Free Zone, Dubai, UAE",
+    "footer_line_2": "info@themorecreative.com · themorecreative.com",
+    "address_lines": [
+      "DMCC Free Zone, Dubai, UAE",
+      "Licence No. DMCC-971194",
+      "TRN: 105217615100003",
+      "info@themorecreative.com"
+    ]
+  },
+  "client": {
+    "company": "Annex Riviera for Restaurants Management L.L.C",
+    "lines": [
+      "Alain Al Hajj Zain",
+      "Office B-71, Al Muhaisnah 4, Dubai, UAE",
+      "Licence No. 1581361 · Register No. 2767989"
+    ]
+  },
+  "project_label": "Project / reference",
+  "project": "ANNEX - Nicole Scherzinger",
+  "items": [
+    {
+      "no": "01",
+      "name": "Artist booking and appearance services – Nicole Scherzinger at the opening of Annex on 3 December 2026",
+      "description": "Second and final instalment (50%), as per Agreement MC-AG-2026-001.",
+      "qty": "1",
+      "rate": "299,108.70",
+      "amount": "299,108.70"
+    }
+  ],
+  "currency": "AED",
+  "subtotal": "299,108.70",
+  "vat_label": "VAT 5%",
+  "vat_amount": "14,955.44",
+  "total": "314,064.14",
+  "bank": {
+    "account_name": "MORECREATIVE FZCO",
+    "bank_name": "Abu Dhabi Commercial Bank PJSC",
+    "iban": "AE570030014687710920001",
+    "swift": "ADCBAEAA"
+  },
+  "terms": "Please quote the invoice number with your transfer. Bank charges are borne by the payer."
+}

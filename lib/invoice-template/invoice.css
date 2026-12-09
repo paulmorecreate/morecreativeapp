@@ -94,3 +94,25 @@ thead{display:table-header-group;}
 .page-cont{padding-top:42.5pt;}
 .page-cont .panel-services .panel-title::after{content:" (continued)";font-weight:400;color:var(--label);}
 .page-spacer{flex:1 0 auto;}
+
+
+/* ===================== Light theme (html.theme-light) — measured from page 3 of Nima's design ===================== */
+.theme-light,.theme-light body{background:#fff;}
+.theme-light{
+  --label:#5c5c5c; --muted:#5c5c5c; --white:#000000; --red:#eb333d;
+  --border:#d4d4d4; --rule:#d4d4d4;
+}
+.theme-light .page{background:#fff;isolation:isolate;}
+.theme-light .header-art{z-index:2;}
+.theme-light .panel{z-index:auto;border:.75pt solid #d4d4d4;border-top-color:#ffffff;border-bottom-color:#d4d4d4;
+  background:linear-gradient(180deg,#f7f7f7 0,#e6e6e6 100%);box-shadow:inset 0 .6pt 0 #fff;}
+/* soft drop shadow, painted underneath all panels (so one panel's shadow never tints its neighbour) */
+.theme-light .panel::before{content:"";position:absolute;left:-.75pt;right:-.75pt;top:-.75pt;bottom:-.75pt;z-index:-1;
+  box-shadow:0 5pt 20pt rgba(0,0,0,.07);}
+.theme-light .panel-meta{border-top:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 190pt),linear-gradient(180deg,#f2f2f2 0,#f2f2f2 84.4pt,#e9e9e9 100%);}
+.theme-light .panel-meta{box-shadow:none;}
+.theme-light .panel-meta::before{top:0;}
+.theme-light .panel-meta > *{position:relative;z-index:3;}
+.theme-light .company{z-index:4;}
+.theme-light .total{color:#000;}

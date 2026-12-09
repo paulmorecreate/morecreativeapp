@@ -13,10 +13,12 @@ function buildHtml(data: Record<string, unknown>): string {
   let css = fs.readFileSync(path.join(dir, 'invoice.css'), 'utf8')
   css = css.replace(/url\("fonts\/([^"]+)"\)/g, (_: string, f: string) =>
     'url("data:font/ttf;base64,' + fs.readFileSync(path.join(dir, 'fonts', f)).toString('base64') + '")')
-  const header = 'data:image/png;base64,' + fs.readFileSync(path.join(dir, 'img', 'header.png')).toString('base64')
-  return Handlebars.compile(tpl)(data)
+  const theme = data.theme === 'light' ? 'light' : 'dark'
+  const headerFile = theme === 'light' ? 'header-light.png' : 'header.png'
+  const header = 'data:image/png;base64,' + fs.readFileSync(path.join(dir, 'img', headerFile)).toString('base64')
+  return Handlebars.compile(tpl)({ ...data, theme, header_file: headerFile })
     .replace('<link rel="stylesheet" href="invoice.css">', '<style>' + css + '</style>')
-    .replace('src="img/header.png"', 'src="' + header + '"')
+    .replace('src="img/' + headerFile + '"', 'src="' + header + '"')
 }
 
 function fmt(n: number): string {
@@ -42,6 +44,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
 async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
   const { id } = await params
+  const theme = req.nextUrl.searchParams.get('theme') === 'light' ? 'light' : 'dark'
   const supabase = await createClient()
 
   const [{ data: invoice }, { data: lineItems }, { data: settings }] = await Promise.all([
@@ -111,6 +114,7 @@ async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
   ].join(' · ')
 
   const data = {
+    theme,
     invoice_number: invoice.invoice_number,
     issue_date: fmtDate(invoice.issue_date),
     due_date: fmtDate(invoice.due_date),
