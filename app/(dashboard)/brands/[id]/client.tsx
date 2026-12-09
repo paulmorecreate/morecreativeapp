@@ -253,7 +253,7 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
 
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1 space-y-5">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
             <dl className="space-y-3">
               {[
@@ -269,7 +269,7 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
           </div>
 
           {brand.link && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Links</h2>
               <div className="space-y-2">
                 <a href={brand.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-black">
@@ -280,7 +280,7 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
           )}
 
           {brand.notes && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Notes</h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{brand.notes}</p>
             </div>
@@ -289,14 +289,14 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
 
         <div className="col-span-2 space-y-5">
           {/* Contacts */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Contacts</h2>
               <button onClick={openAddContact} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
                 <Plus className="w-3 h-3" /> Add
               </button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {contacts.length === 0 && (
                 <p className="px-5 py-4 text-sm text-gray-400">No contacts yet.</p>
               )}
@@ -337,17 +337,17 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
           </div>
 
           {/* Projects */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Projects</h2>
               <span className="text-xs text-gray-400">{brandProjects.length}</span>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!brandProjects.length && (
                 <p className="px-5 py-4 text-sm text-gray-400">Not linked to any projects yet.</p>
               )}
               {brandProjects.map(bp => (
-                <Link key={bp.id} href={`/projects/${bp.project?.id}`} className="px-5 py-3 flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+                <Link key={bp.id} href={`/projects/${bp.project?.id}`} className="px-5 py-3 flex items-center justify-between hover:bg-[#F4F4F4] transition-colors">
                   <div>
                     <div className="text-sm font-medium text-gray-900">{bp.project?.name ?? '—'}</div>
                     <div className="text-xs text-gray-400 mt-0.5">
@@ -362,8 +362,8 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
           </div>
 
           {/* Conversations */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
               <div className="flex items-center gap-3">
                 <button onClick={() => setWhatsappImportOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
@@ -374,7 +374,7 @@ export function BrandDetailClient({ brand, brandProjects, conversations, contact
                 </button>
               </div>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations?.length && (
                 <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>
               )}

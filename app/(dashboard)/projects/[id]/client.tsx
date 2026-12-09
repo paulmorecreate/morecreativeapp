@@ -44,7 +44,7 @@ const POOL_STATUS_STYLES: Record<string, string> = {
   'In Conversation': 'bg-orange-50 text-orange-600 border-orange-200',
   'Confirmed':       'bg-green-50 text-green-700 border-green-200',
   'Rejected':        'bg-red-50 text-red-600 border-red-200',
-  'Cancelled':       'bg-gray-100 text-gray-500 border-gray-200',
+  'Cancelled':       'bg-[#F4F4F4] text-[#5C5C5C] border-[#D4D4D4]',
 }
 
 const BRAND_SHOW_STATUS_OPTS = [
@@ -194,16 +194,16 @@ function MultiSelectList<T extends { id: string; name: string }>({
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search…"
-          className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
+          className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10 bg-white" />
       </div>
-      <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-40 overflow-y-auto">
+      <div className="border border-[#D4D4D4] divide-y divide-[#E8E8E8] max-h-40 overflow-y-auto">
         {visible.length === 0
           ? <p className="px-3 py-2 text-xs text-gray-400">No results.</p>
           : visible.map(item => {
               const isSelected = sel.includes(item.id)
               return (
                 <button key={item.id} type="button" onClick={() => onToggle(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-gray-900 text-white' : 'hover:bg-gray-50 text-gray-700'}`}>
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition-colors ${isSelected ? 'bg-[#000000] text-white' : 'hover:bg-[#F4F4F4] text-gray-700'}`}>
                   <span>{labelFn ? labelFn(item) : item.name}</span>
                   {isSelected && <Check className="w-3 h-3 shrink-0" />}
                 </button>
@@ -226,7 +226,7 @@ const EMPTY_TALENT_FORM = {
 
 const CURRENCY_SYMBOL: Record<string, string> = { AED: 'AED ', EUR: '€', USD: '$', GBP: '£' }
 const INVOICE_STATUS_BADGE: Record<string, string> = {
-  draft: 'bg-gray-100 text-gray-600',
+  draft: 'bg-[#F4F4F4] text-[#5C5C5C]',
   sent: 'bg-blue-50 text-blue-700',
   partial: 'bg-amber-50 text-amber-700',
   paid: 'bg-green-50 text-green-700',
@@ -291,7 +291,7 @@ function PLSummary({
   return (
     <div className="grid grid-cols-3 gap-3 mb-6">
       {cards.map(c => (
-        <div key={c.label} className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+        <div key={c.label} className="bg-white border border-[#D4D4D4] px-4 py-3">
           <p className="text-xs text-gray-400 mb-1">{c.label}</p>
           <p className={cn('text-lg font-semibold', c.color)}>
             AED {c.value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
@@ -397,8 +397,8 @@ function ProfitShareSection({
   const isConfigured = profitShare !== null
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+    <div className="bg-white border border-[#D4D4D4]">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
         <h3 className="text-sm font-semibold text-gray-900">Profit Share</h3>
         {canEdit && !editing && (
           <div className="flex items-center gap-3">
@@ -466,7 +466,7 @@ function ProfitShareSection({
       ) : !isConfigured ? (
         <p className="px-5 py-4 text-sm text-gray-400">Profit share not configured for this project.</p>
       ) : (
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-[#E8E8E8]">
           <div className="px-5 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-900">MORECREATIVE</p>
@@ -479,10 +479,10 @@ function ProfitShareSection({
                   onClick={toggleMcPaid}
                   title={mcPaid ? 'Mark unpaid' : 'Mark paid'}
                   className={cn(
-                    'inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 border transition-colors',
+                    'inline-flex items-center gap-1 text-xs rounded px-2 py-0.5 border transition-colors',
                     mcPaid
                       ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100'
-                      : 'bg-white border-gray-200 text-gray-400 hover:border-gray-400 hover:text-gray-600'
+                      : 'bg-white border-[#D4D4D4] text-gray-400 hover:border-[#A3A3A3] hover:text-gray-600'
                   )}
                 >
                   <CheckCircle2 className="w-3 h-3" />
@@ -504,7 +504,7 @@ function ProfitShareSection({
                 <p className="text-sm font-semibold text-gray-900">{fmtAED(empTotal)}</p>
               </div>
               {employees.length > 0 && (
-                <div className="space-y-1.5 pl-3 border-l-2 border-gray-100 mt-2">
+                <div className="space-y-1.5 pl-3 border-l-2 border-[#E8E8E8] mt-2">
                   {employees.map(emp => {
                     const isPaid = empPaidIds.has(emp.id)
                     return (
@@ -517,10 +517,10 @@ function ProfitShareSection({
                               onClick={() => toggleEmpPaid(emp)}
                               title={isPaid ? 'Mark unpaid' : 'Mark paid'}
                               className={cn(
-                                'inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 border transition-colors',
+                                'inline-flex items-center gap-1 text-xs rounded px-2 py-0.5 border transition-colors',
                                 isPaid
                                   ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100'
-                                  : 'bg-white border-gray-200 text-gray-400 hover:border-gray-400 hover:text-gray-600'
+                                  : 'bg-white border-[#D4D4D4] text-gray-400 hover:border-[#A3A3A3] hover:text-gray-600'
                               )}
                             >
                               <CheckCircle2 className="w-3 h-3" />
@@ -539,7 +539,7 @@ function ProfitShareSection({
             </div>
           )}
           {canEdit && (
-            <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-[#E8E8E8]">
               <div>
                 <p className="text-xs font-medium text-gray-700">Preview only</p>
                 <p className="text-[11px] text-gray-400 mt-0.5">Show on Team Earnings as upcoming — hide amounts</p>
@@ -613,13 +613,13 @@ function ProjectDocumentsTab({ projectId, initialDocuments }: { projectId: strin
       </div>
 
       {docs.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-400">
+        <div className="bg-white border border-[#D4D4D4] p-10 text-center text-sm text-gray-400">
           No documents yet. Add a Google Drive link to get started.
         </div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
+        <div className="bg-white border border-[#D4D4D4] divide-y divide-[#E8E8E8]">
           {docs.map(doc => (
-            <div key={doc.id} className={cn('group', viewing?.id === doc.id && 'bg-gray-50')}>
+            <div key={doc.id} className={cn('group', viewing?.id === doc.id && 'bg-[#F4F4F4]')}>
               <div className="flex items-center gap-3 px-4 py-3">
                 <FileText className={cn('w-4 h-4 shrink-0', viewing?.id === doc.id ? 'text-gray-700' : 'text-gray-400')} />
                 <button
@@ -645,7 +645,7 @@ function ProjectDocumentsTab({ projectId, initialDocuments }: { projectId: strin
                 </button>
               </div>
               {viewing?.id === doc.id && (
-                <div className="border-t border-gray-100 mx-4 mb-3">
+                <div className="border-t border-[#E8E8E8] mx-4 mb-3">
                   <iframe
                     src={toDrivePreviewUrl(doc.url)}
                     className="w-full rounded-lg mt-3"
@@ -1004,8 +1004,8 @@ function ProjectFinanceTab({
       />
 
       {/* Income */}
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+      <div className="bg-white border border-[#D4D4D4]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
           <h3 className="text-sm font-semibold text-gray-900">Income</h3>
           {canEdit && (
             <button onClick={() => setAddIncomeOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
@@ -1018,18 +1018,18 @@ function ProjectFinanceTab({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-50 bg-gray-50/50">
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Description</th>
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Type</th>
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Date</th>
-                <th className="px-5 py-2.5 text-right text-xs font-medium text-gray-400">Amount</th>
-                <th className="px-5 py-2.5 text-right text-xs font-medium text-gray-400">AED equiv.</th>
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Status</th>
-                {canEdit && <th className="px-3 py-2.5 text-center text-xs font-medium text-gray-400">In PS</th>}
+              <tr className="border-b border-[#2E2E2E] bg-[#141414]">
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Description</th>
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Type</th>
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Date</th>
+                <th className="px-5 py-2.5 text-right text-xs font-medium text-[#D4D4D4]">Amount</th>
+                <th className="px-5 py-2.5 text-right text-xs font-medium text-[#D4D4D4]">AED equiv.</th>
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Status</th>
+                {canEdit && <th className="px-3 py-2.5 text-center text-xs font-medium text-[#D4D4D4]">In PS</th>}
                 {canEdit && <th className="px-2 py-2.5 w-16" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-[#E8E8E8]">
               {initialIncome.map(inc => (
                 <tr key={inc.id} className="group">
                   <td className="px-5 py-3 text-gray-900">{inc.description}</td>
@@ -1050,13 +1050,13 @@ function ProjectFinanceTab({
                       <select
                         value={inc.status}
                         onChange={e => updateIncomeStatus(inc.id, e.target.value)}
-                        className={cn('text-xs font-medium px-2 py-0.5 rounded-full border-0 focus:outline-none cursor-pointer', INCOME_STATUS_BADGE[inc.status] ?? 'bg-gray-100 text-gray-600')}
+                        className={cn('text-xs font-medium px-2 py-0.5 rounded border-0 focus:outline-none cursor-pointer', INCOME_STATUS_BADGE[inc.status] ?? 'bg-[#F4F4F4] text-[#5C5C5C]')}
                       >
                         <option value="pending">Pending</option>
                         <option value="invoiced">Invoiced</option>
                       </select>
                     ) : (
-                      <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full capitalize', INCOME_STATUS_BADGE[inc.status] ?? 'bg-gray-100 text-gray-600')}>
+                      <span className={cn('text-xs font-medium px-2 py-0.5 rounded capitalize', INCOME_STATUS_BADGE[inc.status] ?? 'bg-[#F4F4F4] text-[#5C5C5C]')}>
                         {inc.status}
                       </span>
                     )}
@@ -1070,7 +1070,7 @@ function ProjectFinanceTab({
                           'text-[10px] font-semibold px-1.5 py-0.5 rounded transition-colors',
                           inc.include_in_profit_share !== false
                             ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                            : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
+                            : 'bg-[#F4F4F4] text-[#A3A3A3] hover:bg-[#E8E8E8]'
                         )}
                       >
                         PS
@@ -1100,8 +1100,8 @@ function ProjectFinanceTab({
       </div>
 
       {/* Expenses */}
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+      <div className="bg-white border border-[#D4D4D4]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
           <h3 className="text-sm font-semibold text-gray-900">Expenses</h3>
           {canEdit && (
             <button onClick={() => setAddExpenseOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
@@ -1114,16 +1114,16 @@ function ProjectFinanceTab({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-50 bg-gray-50/50">
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Description</th>
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Category</th>
-                <th className="px-5 py-2.5 text-left text-xs font-medium text-gray-400">Date</th>
-                <th className="px-5 py-2.5 text-right text-xs font-medium text-gray-400">Amount</th>
-                <th className="px-5 py-2.5 text-right text-xs font-medium text-gray-400">AED equiv.</th>
+              <tr className="border-b border-[#2E2E2E] bg-[#141414]">
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Description</th>
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Category</th>
+                <th className="px-5 py-2.5 text-left text-xs font-medium text-[#D4D4D4]">Date</th>
+                <th className="px-5 py-2.5 text-right text-xs font-medium text-[#D4D4D4]">Amount</th>
+                <th className="px-5 py-2.5 text-right text-xs font-medium text-[#D4D4D4]">AED equiv.</th>
                 {canEdit && <th className="px-2 py-2.5 w-16" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-[#E8E8E8]">
               {initialExpenses.map(exp => (
                 <tr key={exp.id} className="group">
                   <td className="px-5 py-3 text-gray-900">{exp.description}</td>
@@ -1175,7 +1175,7 @@ function ProjectFinanceTab({
           )}
         </div>
         {initialInvoices.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 px-5 py-6 text-center">
+          <div className="bg-white border border-[#D4D4D4] px-5 py-6 text-center">
             <p className="text-sm text-gray-400">No sales invoices for this project yet.</p>
           </div>
         ) : (() => {
@@ -1188,10 +1188,10 @@ function ProjectFinanceTab({
             }
           }
           return (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100">
+                <tr className="border-b border-[#E8E8E8]">
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Invoice #</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Billed To</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Due Date</th>
@@ -1202,17 +1202,17 @@ function ProjectFinanceTab({
                   {canEdit && <th className="px-3 py-3 w-10" />}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
                 {initialInvoices.map(inv => {
                   const isCN = inv.document_type === 'credit_note'
                   const linkedCNs = cnsByLinkedId.get(inv.id) ?? []
                   const lineTotal = invoiceLineTotal(inv)
                   return (
-                  <tr key={inv.id} onClick={canEdit ? () => router.push(`/finance/${inv.id}`) : undefined} className={cn('transition-colors group', canEdit && 'hover:bg-gray-50 cursor-pointer', isCN && 'bg-purple-50/30')}>
+                  <tr key={inv.id} onClick={canEdit ? () => router.push(`/finance/${inv.id}`) : undefined} className={cn('transition-colors group', canEdit && 'hover:bg-[#F4F4F4] cursor-pointer', isCN && 'bg-[#F4F4F4]/50')}>
                     <td className="px-5 py-3 font-medium text-gray-900">
                       <div className="flex items-center gap-2">
                         {inv.invoice_number}
-                        {isCN && <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-700">CN</span>}
+                        {isCN && <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F4F4F4] text-[#5C5C5C]">CN</span>}
                         {!isCN && linkedCNs.length > 0 && <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-orange-100 text-orange-600">CN issued</span>}
                       </div>
                       {isCN && inv.linked_invoice_id && (() => {
@@ -1257,7 +1257,7 @@ function ProjectFinanceTab({
                               'text-[10px] font-semibold px-1.5 py-0.5 rounded transition-colors',
                               inv.include_in_profit_share !== false
                                 ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                                : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
+                                : 'bg-[#F4F4F4] text-[#A3A3A3] hover:bg-[#E8E8E8]'
                             )}
                           >
                             PS
@@ -1297,14 +1297,14 @@ function ProjectFinanceTab({
           )}
         </div>
         {initialPurchaseInvoices.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 px-5 py-6 text-center">
+          <div className="bg-white border border-[#D4D4D4] px-5 py-6 text-center">
             <p className="text-sm text-gray-400">No purchase invoices for this project yet.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100">
+                <tr className="border-b border-[#E8E8E8]">
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Invoice #</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Supplier</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Issue Date</th>
@@ -1314,9 +1314,9 @@ function ProjectFinanceTab({
                   {canEdit && <th className="px-3 py-3 w-10" />}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
                 {initialPurchaseInvoices.map(inv => (
-                  <tr key={inv.id} onClick={canEdit ? () => router.push(`/finance/purchase/${inv.id}`) : undefined} className={cn('transition-colors group', canEdit && 'hover:bg-gray-50 cursor-pointer')}>
+                  <tr key={inv.id} onClick={canEdit ? () => router.push(`/finance/purchase/${inv.id}`) : undefined} className={cn('transition-colors group', canEdit && 'hover:bg-[#F4F4F4]cursor-pointer')}>
                     <td className="px-5 py-3 font-medium text-gray-900">
                       {inv.invoice_number || <span className="text-gray-300">—</span>}
                     </td>
@@ -1519,8 +1519,8 @@ function ProjectFinanceTab({
                 className={cn(
                   'w-full text-left px-4 py-3 rounded-xl border transition-colors',
                   cnLinkedInvoiceId === inv.id
-                    ? 'border-gray-900 bg-gray-50'
-                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    ? 'border-[#000000] bg-[#F4F4F4]'
+                    : 'border-[#D4D4D4] hover:border-[#A3A3A3] hover:bg-[#F4F4F4]'
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -2312,7 +2312,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-semibold text-gray-900">{project.name}</h1>
               {project.status === 'completed' && (
-                <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">Completed</span>
+                <span className="text-xs text-[#5C5C5C] bg-[#F4F4F4] px-2 py-0.5 rounded">Completed</span>
               )}
             </div>
             <div className="flex items-center gap-4 mt-1.5">
@@ -2350,7 +2350,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
       </div>
 
       {/* ── Tabs ── */}
-      <div className="flex gap-1 mb-6 border-b border-gray-200">
+      <div className="flex gap-1 mb-6 border-b border-[#E8E8E8]">
         {(['overview', ...(canViewFinance ? ['finance'] : []), 'documents'] as const).map(t => (
           <button
             key={t}
@@ -2391,7 +2391,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
         <>
       {/* ── Notes ── */}
       {project.notes && (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <div className="bg-white border border-[#D4D4D4] p-5 mb-6">
           <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Notes</h2>
           <p className="text-sm text-gray-700 whitespace-pre-wrap">{project.notes}</p>
         </div>
@@ -2416,17 +2416,17 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
           <div className="flex items-center gap-2">
             {/* View toggle */}
             {brandShows.length > 0 && (
-              <div className="flex items-center rounded-lg border border-gray-200 overflow-hidden">
+              <div className="flex items-center rounded-lg border border-[#D4D4D4] overflow-hidden">
                 <button
                   onClick={() => setLineupView('list')}
-                  className={cn('px-2 py-1.5 transition-colors', lineupView === 'list' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50')}
+                  className={cn('px-2 py-1.5 transition-colors', lineupView === 'list' ? 'bg-[#000000] text-white' : 'text-gray-400 hover:text-gray-600 hover:bg-[#F4F4F4]')}
                   title="List view"
                 >
                   <LayoutList className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setLineupView('grid')}
-                  className={cn('px-2 py-1.5 transition-colors', lineupView === 'grid' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50')}
+                  className={cn('px-2 py-1.5 transition-colors', lineupView === 'grid' ? 'bg-[#000000] text-white' : 'text-gray-400 hover:text-gray-600 hover:bg-[#F4F4F4]')}
                   title="Grid view"
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
@@ -2459,7 +2459,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 value={lineupSearch}
                 onChange={e => setLineupSearch(e.target.value)}
                 placeholder="Search brand, talent, notes…"
-                className="pl-7 pr-7 py-1 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 w-52"
+                className="pl-7 pr-7 py-1 text-xs border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10 w-52"
               />
               {lineupSearch && (
                 <button onClick={() => setLineupSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -2477,10 +2477,10 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                   key={s}
                   onClick={() => setBrandStatusFilter(s)}
                   className={cn(
-                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors',
+                    'inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors',
                     brandStatusFilter === s
                       ? 'bg-gray-900 text-white'
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                      : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]'
                   )}
                 >
                   {s === 'all' ? 'All' : s}
@@ -2493,7 +2493,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
         )}
 
         {brandShows.length === 0 && projectTalents.length === 0 && (
-          <div className="bg-white rounded-xl border border-gray-200 px-5 py-8 text-center text-sm text-gray-400">
+          <div className="bg-white border border-[#D4D4D4] px-5 py-8 text-center text-sm text-gray-400">
             No lineup yet. Add a brand or talent to get started.
           </div>
         )}
@@ -2505,7 +2505,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
           return (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 mb-3">
               {filteredForGrid.length === 0 && (
-                <div className="col-span-4 bg-white rounded-xl border border-gray-200 px-5 py-8 text-center text-sm text-gray-400">
+                <div className="col-span-4 bg-white border border-[#D4D4D4] px-5 py-8 text-center text-sm text-gray-400">
                   No brands match this filter.
                 </div>
               )}
@@ -2538,7 +2538,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                       <select
                         value={status ?? ''}
                         onChange={e => updateShowStatus(show.id, e.target.value || null)}
-                        className="w-full text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-black/10"
+                        className="w-full text-xs text-gray-700 bg-[#F4F4F4] border border-[#D4D4D4] px-2 py-1 focus:outline-none focus:ring-1 focus:ring-black/10"
                       >
                         <option value="">— Status —</option>
                         {BRAND_SHOW_STATUS_OPTS.map(o => (
@@ -2547,7 +2547,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                       </select>
                       {(show.show_type || show.show_date) && (
                         <div className="flex items-center gap-1.5 text-xs text-gray-500 flex-wrap">
-                          {show.show_type && <span className="bg-gray-100 px-1.5 py-0.5 rounded">{show.show_type}</span>}
+                          {show.show_type && <span className="bg-[#F4F4F4] text-[#5C5C5C] px-1.5 py-0.5 rounded">{show.show_type}</span>}
                           {show.show_date && (
                             <span className="flex items-center gap-0.5">
                               <Calendar className="w-3 h-3" />{formatDate(show.show_date)}
@@ -2559,12 +2559,12 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                       {talents.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {previewTalents.map(e => (
-                            <span key={e.id} className="inline-block text-[11px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full leading-tight">
+                            <span key={e.id} className="inline-block text-[11px] bg-[#F4F4F4] text-[#5C5C5C] px-1.5 py-0.5 rounded leading-tight">
                               {e.talent?.name ?? '—'}
                             </span>
                           ))}
                           {overflow > 0 && (
-                            <span className="inline-block text-[11px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full leading-tight">+{overflow} more</span>
+                            <span className="inline-block text-[11px] bg-[#F4F4F4] text-[#5C5C5C] px-1.5 py-0.5 rounded leading-tight">+{overflow} more</span>
                           )}
                         </div>
                       ) : (
@@ -2572,7 +2572,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                       )}
                     </div>
                     {/* Footer */}
-                    <div className="border-t border-gray-100 px-3 py-2 flex items-center justify-between">
+                    <div className="border-t border-[#E8E8E8] px-3 py-2 flex items-center justify-between">
                       <button
                         onClick={() => exportShowToExcel(show)}
                         className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -2669,8 +2669,8 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                     {quickAddShowId === show.id && (
                       <>
                         <div className="fixed inset-0 z-10" onClick={() => setQuickAddShowId(null)} />
-                        <div className="absolute right-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-xl shadow-lg w-56 flex flex-col">
-                          <div className="p-2 border-b border-gray-100">
+                        <div className="absolute right-0 top-full mt-1 z-50 bg-white border border-[#D4D4D4] shadow-lg w-56 flex flex-col">
+                          <div className="p-2 border-b border-[#E8E8E8]">
                             <div className="relative">
                               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
                               <input
@@ -2678,7 +2678,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                                 value={quickAddSearchQ}
                                 onChange={e => setQuickAddSearchQ(e.target.value)}
                                 placeholder="Search talents…"
-                                className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10"
+                                className="w-full pl-7 pr-3 py-1.5 text-xs border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10"
                               />
                             </div>
                           </div>
@@ -2693,18 +2693,18 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                                   key={t.id}
                                   type="button"
                                   onClick={() => { setQuickAddSearchQ(''); assignTalentToShow(show, t.id) }}
-                                  className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                                  className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-[#F4F4F4]"
                                 >
                                   {t.name}
                                 </button>
                               ))
                             )}
                           </div>
-                          <div className="border-t border-gray-100 py-1">
+                          <div className="border-t border-[#E8E8E8] py-1">
                             <button
                               type="button"
                               onClick={() => { setQuickAddShowId(null); setQuickAddSearchQ(''); openAddProjectTalent(); setProjectTalentMode('new') }}
-                              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
+                              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:text-gray-700 hover:bg-[#F4F4F4]flex items-center gap-1.5"
                             >
                               <Plus className="w-3 h-3" /> New talent…
                             </button>
@@ -2754,15 +2754,15 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-gray-50">
-                          <th className="text-left px-5 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Talent</th>
-                          <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Status</th>
-                          <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Stylist</th>
-                          <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Date / Time</th>
-                          <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Notes</th>
+                          <th className="text-left px-5 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Talent</th>
+                          <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Status</th>
+                          <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Stylist</th>
+                          <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Date / Time</th>
+                          <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Notes</th>
                           <th className="px-4 py-2 w-8" />
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-[#E8E8E8]">
                         {[...show.project_brand_talents].sort(byStatusThenName).map(entry => (
                           <InlineShowTalentRow
                             key={entry.id}
@@ -2785,7 +2785,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
 
         {/* Talent pool — always visible regardless of view mode */}
         {projectTalents.length > 0 && (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mt-3">
+          <div className="bg-white border border-[#D4D4D4] overflow-hidden mt-3">
             <div className="flex items-center justify-between px-5 py-3 bg-gradient-to-r from-zinc-900 via-zinc-700 to-zinc-900">
               <span className="text-sm font-semibold text-white tracking-wide">Talent Pool</span>
               <div className="flex items-center gap-3">
@@ -2803,14 +2803,14 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
               </div>
             </div>
             {/* Pool search + status filter */}
-            <div className="flex items-center gap-3 px-4 py-2.5 border-b border-gray-100 flex-wrap">
+            <div className="flex items-center gap-3 px-4 py-2.5 border-b border-[#E8E8E8] flex-wrap">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
                 <input
                   value={poolSearch}
                   onChange={e => setPoolSearch(e.target.value)}
                   placeholder="Search talent, notes…"
-                  className="pl-7 pr-7 py-1 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10 w-44"
+                  className="pl-7 pr-7 py-1 text-xs border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10 w-44"
                 />
                 {poolSearch && (
                   <button onClick={() => setPoolSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -2828,7 +2828,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                     key={s}
                     onClick={() => setPoolStatusFilter(s)}
                     className={cn(
-                      'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors',
                       poolStatusFilter === s
                         ? 'bg-zinc-800 text-white'
                         : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'
@@ -2846,13 +2846,13 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 <tr className="border-b border-gray-50">
                   <th className="w-8 px-3 py-2 text-xs font-medium text-gray-300 text-right">#</th>
                   <th className="w-8 px-3 py-2" />
-                  <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Talent</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Status</th>
-                  <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Notes</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Talent</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Status</th>
+                  <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Notes</th>
                   <th className="w-8 px-3 py-2" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#E8E8E8]">
                 {[...projectTalents]
                   .filter(pt => {
                     if (poolStatusFilter !== 'all' && (pt.status ?? null) !== poolStatusFilter) return false
@@ -2923,7 +2923,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
               </div>
 
               {/* Search + add */}
-              <div className="px-5 py-3 border-b border-gray-100">
+              <div className="px-5 py-3 border-b border-[#E8E8E8]">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
                   <input
@@ -2931,11 +2931,11 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                     value={gridDetailSearchQ}
                     onChange={e => setGridDetailSearchQ(e.target.value)}
                     placeholder="Search talents to add…"
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10"
                   />
                 </div>
                 {gridDetailSearchQ && (
-                  <div className="mt-1.5 bg-white border border-gray-200 rounded-xl shadow-sm max-h-44 overflow-y-auto">
+                  <div className="mt-1.5 bg-white border border-[#D4D4D4] shadow-sm max-h-44 overflow-y-auto">
                     {available.length === 0 ? (
                       <p className="text-xs text-gray-400 px-3 py-2">No matches</p>
                     ) : (
@@ -2944,17 +2944,17 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                           key={t.id}
                           type="button"
                           onClick={() => { assignTalentToShow(show, t.id); setGridDetailSearchQ('') }}
-                          className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                          className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-[#F4F4F4]"
                         >
                           {t.name}
                         </button>
                       ))
                     )}
-                    <div className="border-t border-gray-100 py-1">
+                    <div className="border-t border-[#E8E8E8] py-1">
                       <button
                         type="button"
                         onClick={() => { setGridDetailShowId(null); setGridDetailSearchQ(''); openAddProjectTalent(); setProjectTalentMode('new') }}
-                        className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
+                        className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:text-gray-700 hover:bg-[#F4F4F4]flex items-center gap-1.5"
                       >
                         <Plus className="w-3 h-3" /> New talent…
                       </button>
@@ -2975,16 +2975,16 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-100 bg-gray-50/60">
-                        <th className="text-left px-5 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Talent</th>
-                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Status</th>
-                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Stylist</th>
-                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Date / Time</th>
-                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-400 uppercase tracking-wide">Notes</th>
+                      <tr className="border-b border-[#E8E8E8] bg-[#F4F4F4]/60">
+                        <th className="text-left px-5 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Talent</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Status</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Stylist</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Date / Time</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-[#D4D4D4] uppercase tracking-wide">Notes</th>
                         <th className="px-4 py-2 w-8" />
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
+                    <tbody className="divide-y divide-[#E8E8E8]">
                       {talents.map(entry => (
                         <InlineShowTalentRow
                           key={entry.id}
@@ -2999,7 +2999,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
               </div>
 
               {/* Footer */}
-              <div className="px-5 py-3 border-t border-gray-100 flex justify-between items-center">
+              <div className="px-5 py-3 border-t border-[#E8E8E8] flex justify-between items-center">
                 <button
                   onClick={() => exportShowToExcel(show)}
                   className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-700 transition-colors"
@@ -3030,14 +3030,14 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 <button
                   type="button"
                   onClick={() => { setShowBrandMode('existing'); setNewBrandForm(EMPTY_NEW_BRAND); setNewBrandCategoryOther('') }}
-                  className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', showBrandMode === 'existing' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200')}
+                  className={cn('px-3 py-1 rounded text-xs font-medium transition-colors', showBrandMode === 'existing' ? 'bg-[#000000] text-white' : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]')}
                 >
                   Existing brand
                 </button>
                 <button
                   type="button"
                   onClick={() => { setShowBrandMode('new'); setShowForm(f => ({ ...f, brand_id: '' })) }}
-                  className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', showBrandMode === 'new' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200')}
+                  className={cn('px-3 py-1 rounded text-xs font-medium transition-colors', showBrandMode === 'new' ? 'bg-[#000000] text-white' : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]')}
                 >
                   New brand
                 </button>
@@ -3054,7 +3054,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                   />
                 </div>
               ) : (
-                <div className="space-y-3 border border-gray-100 rounded-xl p-4 bg-gray-50/50">
+                <div className="space-y-3 border border-[#E8E8E8] p-4 bg-[#F4F4F4]/50">
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-gray-700">Brand Name *</label>
                     <Input
@@ -3187,14 +3187,14 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
             <button
               type="button"
               onClick={() => setProjectTalentMode('existing')}
-              className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', projectTalentMode === 'existing' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200')}
+              className={cn('px-3 py-1 rounded text-xs font-medium transition-colors', projectTalentMode === 'existing' ? 'bg-[#000000] text-white' : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]')}
             >
               Existing talent
             </button>
             <button
               type="button"
               onClick={() => setProjectTalentMode('new')}
-              className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', projectTalentMode === 'new' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200')}
+              className={cn('px-3 py-1 rounded text-xs font-medium transition-colors', projectTalentMode === 'new' ? 'bg-[#000000] text-white' : 'bg-[#F4F4F4] text-[#5C5C5C] hover:bg-[#E8E8E8]')}
             >
               New talent
             </button>
@@ -3210,11 +3210,11 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                   value={projectTalentSearch}
                   onChange={e => { setProjectTalentSearch(e.target.value); setProjectTalentForm({ talent_id: '' }) }}
                   placeholder="Search talents…"
-                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-black/10"
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-[#D4D4D4] focus:outline-none focus:ring-1 focus:ring-black/10"
                 />
               </div>
               {projectTalentSearch.trim() && (
-                <div className="border border-gray-200 rounded-lg overflow-hidden max-h-48 overflow-y-auto">
+                <div className="border border-[#D4D4D4] overflow-hidden max-h-48 overflow-y-auto">
                   {availableProjectTalents
                     .filter(t => t.name.toLowerCase().includes(projectTalentSearch.toLowerCase()))
                     .length === 0 ? (
@@ -3231,7 +3231,7 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                             'w-full text-left px-3 py-2 text-sm transition-colors',
                             projectTalentForm.talent_id === t.id
                               ? 'bg-gray-900 text-white'
-                              : 'hover:bg-gray-50 text-gray-700'
+                              : 'hover:bg-[#F4F4F4]text-gray-700'
                           )}
                         >
                           {t.name}
@@ -3296,13 +3296,13 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 <Select value={newTalentForm.country} onChange={e => setNewTalentForm(f => ({ ...f, country: e.target.value }))} options={COUNTRIES} placeholder="Select…" />
               </div>
               {/* Agent */}
-              <div className="space-y-2 pt-1 border-t border-gray-100">
+              <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
                 <label className="text-xs font-medium text-gray-700">Agent</label>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setNtAgentMode(ntAgentMode === 'existing' ? '' : 'existing'); setNtSelectedAgentIds([]); setNtNewAgentName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntAgentMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Select existing</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntAgentMode === 'existing' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Select existing</button>
                   <button type="button" onClick={() => { setNtAgentMode(ntAgentMode === 'new' ? '' : 'new'); setNtSelectedAgentIds([]); setNtNewAgentName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntAgentMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Add new agent</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntAgentMode === 'new' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Add new agent</button>
                 </div>
                 {ntAgentMode === 'existing' && (
                   <MultiSelectList items={allAgents} selected={ntSelectedAgentIds} onToggle={id => setNtSelectedAgentIds(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])} emptyMsg="No agents in directory yet." labelFn={a => a.name + (a.agent_type ? ` · ${a.agent_type}` : '')} />
@@ -3319,13 +3319,13 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 )}
               </div>
               {/* Stylist */}
-              <div className="space-y-2 pt-1 border-t border-gray-100">
+              <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
                 <label className="text-xs font-medium text-gray-700">Stylist</label>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setNtStylistMode(ntStylistMode === 'existing' ? '' : 'existing'); setNtSelectedStylistIds([]); setNtNewStylistName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntStylistMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Select existing</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntStylistMode === 'existing' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Select existing</button>
                   <button type="button" onClick={() => { setNtStylistMode(ntStylistMode === 'new' ? '' : 'new'); setNtSelectedStylistIds([]); setNtNewStylistName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntStylistMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Add new stylist</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntStylistMode === 'new' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Add new stylist</button>
                 </div>
                 {ntStylistMode === 'existing' && (
                   <MultiSelectList items={stylists} selected={ntSelectedStylistIds} onToggle={id => setNtSelectedStylistIds(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])} emptyMsg="No stylists in directory yet." />
@@ -3335,13 +3335,13 @@ export function ProjectDetailClient({ project, talents, brands, categories, bran
                 )}
               </div>
               {/* People */}
-              <div className="space-y-2 pt-1 border-t border-gray-100">
+              <div className="space-y-2 pt-1 border-t border-[#E8E8E8]">
                 <label className="text-xs font-medium text-gray-700">People</label>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setNtPersonMode(ntPersonMode === 'existing' ? '' : 'existing'); setNtSelectedPersonIds([]); setNtNewPersonName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntPersonMode === 'existing' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Select existing</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntPersonMode === 'existing' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Select existing</button>
                   <button type="button" onClick={() => { setNtPersonMode(ntPersonMode === 'new' ? '' : 'new'); setNtSelectedPersonIds([]); setNtNewPersonName('') }}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${ntPersonMode === 'new' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>Add new person</button>
+                    className={`text-xs px-3 py-1.5 border transition-colors ${ntPersonMode === 'new' ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>Add new person</button>
                 </div>
                 {ntPersonMode === 'existing' && (
                   <MultiSelectList items={allPeople} selected={ntSelectedPersonIds} onToggle={id => setNtSelectedPersonIds(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])} emptyMsg="No people in directory yet." labelFn={p => p.name + (p.type ? ` · ${p.type}` : '')} />
@@ -3537,7 +3537,7 @@ function InlineShowTalentRow({
 
   return (
     <>
-    <tr className="group border-b border-gray-50 hover:bg-gray-50/40 align-top">
+    <tr className="group border-b border-[#E8E8E8] hover:bg-[#F4F4F4] align-top">
       {/* Talent */}
       <td className="px-5 py-2.5 min-w-[140px]">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -3557,12 +3557,12 @@ function InlineShowTalentRow({
           value={status}
           onChange={async e => { const v = e.target.value; setStatus(v); await save({ status: v || null }); router.refresh() }}
           className={cn(
-            'text-xs rounded-full px-2 py-0.5 border font-medium focus:outline-none cursor-pointer w-full',
+            'text-xs rounded px-2 py-0.5 border font-medium focus:outline-none cursor-pointer w-full',
             status === 'Confirmed'       ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
             status === 'Rejected'        ? 'bg-red-50 text-red-600 border-red-200' :
             status === 'In Conversation' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-            status === 'Cancelled'       ? 'bg-gray-100 text-gray-500 border-gray-200' :
-            'bg-gray-100 text-gray-500 border-gray-200'
+            status === 'Cancelled'       ? 'bg-[#F4F4F4] text-[#5C5C5C] border-[#D4D4D4]' :
+            'bg-[#F4F4F4] text-[#5C5C5C] border-[#D4D4D4]'
           )}
         >
           <option value="">—</option>
@@ -3575,7 +3575,7 @@ function InlineShowTalentRow({
         <select
           value={stylistId}
           onChange={e => { const v = e.target.value; setStylistId(v); save({ stylist_id: v || null }) }}
-          className="text-xs rounded px-2 py-1 border border-transparent hover:border-gray-200 focus:border-gray-300 focus:outline-none cursor-pointer text-gray-600 bg-transparent w-full"
+          className="text-xs rounded px-2 py-1 border border-transparent hover:border-[#D4D4D4] focus:border-[#A3A3A3] focus:outline-none cursor-pointer text-gray-600 bg-transparent w-full"
         >
           <option value="">—</option>
           {stylists.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -3589,7 +3589,7 @@ function InlineShowTalentRow({
             type="date"
             value={showDate}
             onChange={async e => { const v = e.target.value; setShowDate(v); await save({ show_date: v || null }); router.refresh() }}
-            className="text-xs rounded px-2 py-1 border border-transparent hover:border-gray-200 focus:border-gray-300 focus:outline-none text-gray-600 bg-transparent"
+            className="text-xs rounded px-2 py-1 border border-transparent hover:border-[#D4D4D4] focus:border-[#A3A3A3] focus:outline-none text-gray-600 bg-transparent"
           />
           <input
             type="text"
@@ -3598,7 +3598,7 @@ function InlineShowTalentRow({
             placeholder="21:30"
             maxLength={5}
             pattern="[0-2][0-9]:[0-5][0-9]"
-            className="text-xs rounded px-2 py-1 w-14 border border-transparent hover:border-gray-200 focus:border-gray-300 focus:outline-none text-gray-600 bg-transparent placeholder:text-gray-300"
+            className="text-xs rounded px-2 py-1 w-14 border border-transparent hover:border-[#D4D4D4] focus:border-[#A3A3A3] focus:outline-none text-gray-600 bg-transparent placeholder:text-gray-300"
           />
         </div>
       </td>
@@ -3690,7 +3690,7 @@ function TalentStatusBadge({ value }: { value: string | null }) {
     'Rejected': 'bg-red-50 text-red-600',
   }
   return (
-    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded-full ${styles[value] ?? 'bg-gray-100 text-gray-600'}`}>
+    <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded ${styles[value] ?? 'bg-[#F4F4F4] text-[#5C5C5C]'}`}>
       {value}
     </span>
   )
@@ -3766,7 +3766,7 @@ function InlineProjectTalentRow({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       className={cn(
-        'group border-b border-gray-50 hover:bg-gray-50/40 align-top transition-opacity',
+        'group border-b border-[#E8E8E8] hover:bg-[#F4F4F4] align-top transition-opacity',
         isDragging ? 'opacity-40' : ''
       )}
     >
@@ -3802,8 +3802,8 @@ function InlineProjectTalentRow({
             router.refresh()
           }}
           className={cn(
-            'text-xs font-medium px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-black/10',
-            POOL_STATUS_STYLES[status] ?? 'bg-gray-100 text-gray-500 border-gray-200'
+            'text-xs font-medium px-2.5 py-1 rounded border cursor-pointer focus:outline-none focus:ring-2 focus:ring-black/10',
+            POOL_STATUS_STYLES[status] ?? 'bg-[#F4F4F4] text-[#5C5C5C] border-[#D4D4D4]'
           )}
         >
           {talentPoolStatusOpts.map(o => (
@@ -3842,9 +3842,9 @@ function InlineProjectTalentRow({
                 type="button"
                 onClick={() => setShowPicker(p => !p)}
                 className={cn(
-                  'inline-flex items-center gap-1 text-xs font-medium rounded-full px-2.5 py-1 border transition-colors whitespace-nowrap',
+                  'inline-flex items-center gap-1 text-xs font-medium rounded px-2.5 py-1 border transition-colors whitespace-nowrap',
                   availableShows.length === 0
-                    ? 'text-gray-300 border-gray-200 cursor-default'
+                    ? 'text-gray-300 border-[#D4D4D4] cursor-default'
                     : 'text-violet-600 border-violet-200 bg-violet-50 hover:bg-violet-100'
                 )}
                 disabled={availableShows.length === 0}
@@ -3855,7 +3855,7 @@ function InlineProjectTalentRow({
               {showPicker && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setShowPicker(false)} />
-                  <div className="absolute right-0 bottom-full mb-1 z-20 bg-white border border-gray-200 rounded-xl shadow-lg min-w-[200px] py-1 max-h-64 overflow-y-auto">
+                  <div className="absolute right-0 bottom-full mb-1 z-20 bg-white border border-[#D4D4D4] shadow-lg min-w-[200px] py-1 max-h-64 overflow-y-auto">
                     <p className="text-xs text-gray-400 px-3 pt-1.5 pb-1 font-medium uppercase tracking-wide">Assign to show</p>
                     {availableShows.length === 0 ? (
                       <p className="text-xs text-gray-400 px-3 py-2">Already in all shows</p>
@@ -3865,7 +3865,7 @@ function InlineProjectTalentRow({
                           key={show.id}
                           type="button"
                           onClick={() => { onAssignToShow(show); setShowPicker(false) }}
-                          className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                          className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-[#F4F4F4]flex items-center gap-2"
                         >
                           <span className="font-medium">{show.brand?.name ?? '—'}</span>
                           {show.show_date && (

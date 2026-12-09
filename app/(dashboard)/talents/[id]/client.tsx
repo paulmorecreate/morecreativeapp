@@ -264,7 +264,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
 
   const modeBtn = (active: boolean, onClick: () => void, label: string) => (
     <button type="button" onClick={onClick}
-      className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}>
+      className={`text-xs px-3 py-1.5 border transition-colors ${active ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}>
       {label}
     </button>
   )
@@ -293,7 +293,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
       <div className="grid grid-cols-3 gap-6">
         <div className="col-span-1 space-y-5">
           {/* Details */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white border border-[#D4D4D4] p-5">
             <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Details</h2>
             <dl className="space-y-3">
               <div><dt className="text-xs text-gray-400 mb-0.5">Category</dt><dd><Badge value={talent.category} /></dd></div>
@@ -306,7 +306,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
                 <div>
                   <dt className="text-xs text-gray-400 mb-1.5">Languages</dt>
                   <dd className="flex flex-wrap gap-1">
-                    {talent.languages.map(l => <span key={l} className="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-medium">{l}</span>)}
+                    {talent.languages.map(l => <span key={l} className="px-2 py-0.5 text-xs rounded bg-[#F4F4F4] text-[#5C5C5C] font-medium">{l}</span>)}
                   </dd>
                 </div>
               )}
@@ -314,7 +314,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
                 <div>
                   <dt className="text-xs text-gray-400 mb-1.5">Skills</dt>
                   <dd className="flex flex-wrap gap-1">
-                    {talent.skills.map(s => <span key={s} className="px-2 py-0.5 text-xs rounded-full bg-purple-50 text-purple-700 font-medium">{s}</span>)}
+                    {talent.skills.map(s => <span key={s} className="px-2 py-0.5 text-xs rounded bg-[#F4F4F4] text-[#5C5C5C] font-medium">{s}</span>)}
                   </dd>
                 </div>
               )}
@@ -338,15 +338,15 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           </div>
 
           {/* Agents */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Agent</h2>
               <button onClick={openLinkAgent} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Link</button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {agentLinks.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No agent linked.</p>}
               {agentLinks.map(link => (
-                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <Link href={`/agents/${link.agent?.id}`} className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900">{link.agent?.name ?? '—'}</div>
                     {link.agent?.agent_type && <div className="text-xs text-gray-400 mt-0.5">{link.agent.agent_type}</div>}
@@ -358,15 +358,15 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           </div>
 
           {/* Stylists */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Stylist</h2>
               <button onClick={openLinkStylist} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Link</button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {stylistLinks.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No stylist linked.</p>}
               {stylistLinks.map(link => (
-                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <Link href={`/stylists/${link.stylist?.id}`} className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900">{link.stylist?.name ?? '—'}</div>
                   </Link>
@@ -377,15 +377,15 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           </div>
 
           {/* People */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">People</h2>
               <button onClick={openLinkPerson} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Link</button>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {personLinks.length === 0 && <p className="px-5 py-4 text-sm text-gray-400">No people linked.</p>}
               {personLinks.map(link => (
-                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-gray-50/50 transition-colors">
+                <div key={link.id} className="group flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <Link href={`/people/${link.person?.id}`} className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900">{link.person?.name ?? '—'}</div>
                     {link.person?.type && <div className="text-xs text-gray-400 mt-0.5">{link.person.type}</div>}
@@ -397,21 +397,21 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           </div>
 
           {talent.exclusivity && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Exclusivity</h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{talent.exclusivity}</p>
             </div>
           )}
 
           {talent.notes && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Notes</h2>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{talent.notes}</p>
             </div>
           )}
 
           {talent.ai_profile && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <div className="bg-white border border-[#D4D4D4] p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-3.5 h-3.5 text-violet-500" />
                 <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">AI Profile</h2>
@@ -423,15 +423,15 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
 
         <div className="col-span-2 space-y-5">
           {/* Projects */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Projects</h2>
               <span className="text-xs text-gray-400">{talentProjects.length}</span>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!talentProjects.length && <p className="px-5 py-4 text-sm text-gray-400">Not linked to any projects yet.</p>}
               {talentProjects.map(tp => (
-                <Link key={tp.id} href={`/projects/${tp.project_brand?.project?.id}`} className="px-5 py-3 flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+                <Link key={tp.id} href={`/projects/${tp.project_brand?.project?.id}`} className="px-5 py-3 flex items-center justify-between hover:bg-[#F4F4F4] transition-colors">
                   <div>
                     <div className="text-sm font-medium text-gray-900">{tp.project_brand?.project?.name ?? '—'}</div>
                     <div className="text-xs text-gray-400 mt-0.5">
@@ -447,8 +447,8 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
 
           {/* Project Logistics */}
           {eventDetails && eventDetails.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200">
-              <div className="px-5 py-4 border-b border-gray-100"><h2 className="text-sm font-semibold text-gray-900">Project Logistics</h2></div>
+            <div className="bg-white border border-[#D4D4D4]">
+              <div className="px-5 py-4 border-b border-[#E8E8E8]"><h2 className="text-sm font-semibold text-gray-900">Project Logistics</h2></div>
               {eventDetails.map(detail => (
                 <div key={detail.id} className="px-5 py-4">
                   <h3 className="text-xs font-semibold text-gray-500 mb-3">{detail.event?.name ?? 'Unknown Project'}</h3>
@@ -464,8 +464,8 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           )}
 
           {/* Conversations */}
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="bg-white border border-[#D4D4D4]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
               <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
               <div className="flex items-center gap-3">
                 <button onClick={() => setWhatsappImportOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700">
@@ -474,7 +474,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
                 <button onClick={() => setLogConvoOpen(true)} className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700"><Plus className="w-3 h-3" /> Log</button>
               </div>
             </div>
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-[#E8E8E8]">
               {!conversations?.length && <p className="px-5 py-4 text-sm text-gray-400">No conversations logged.</p>}
               {conversations?.map(c => (
                 <div key={c.id} className="px-5 py-3 group">
@@ -661,7 +661,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
             <label className="text-xs font-medium text-gray-700">Languages</label>
             <div className="flex flex-wrap gap-1.5 mb-1.5">
               {form.languages.map(lang => (
-                <span key={lang} className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 font-medium">
+                <span key={lang} className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded bg-[#F4F4F4] text-[#5C5C5C] font-medium">
                   {lang}
                   <button type="button" onClick={() => setForm(f => ({ ...f, languages: f.languages.filter(l => l !== lang) }))} className="hover:text-blue-900"><X className="w-3 h-3" /></button>
                 </span>
@@ -692,7 +692,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
           {/* Skills multi-select */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-gray-700">Skills</label>
-            <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-2.5">
+            <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto border border-[#D4D4D4] p-2.5">
               {talentSkills.map(skill => {
                 const checked = form.skills.includes(skill.name)
                 return (
@@ -703,7 +703,7 @@ export function TalentDetailClient({ talent, talentProjects, eventDetails, conve
                       ...f,
                       skills: checked ? f.skills.filter(s => s !== skill.name) : [...f.skills, skill.name]
                     }))}
-                    className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${checked ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-600 border-gray-200 hover:border-purple-300'}`}
+                    className={`px-2.5 py-1 text-xs border transition-colors ${checked ? 'bg-[#000000] text-white border-[#000000]' : 'bg-white text-gray-600 border-[#D4D4D4] hover:border-[#A3A3A3]'}`}
                   >
                     {skill.name}
                   </button>
