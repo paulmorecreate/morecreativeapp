@@ -257,13 +257,13 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="bg-white border border-[#D4D4D4] overflow-hidden">
       {/* Header row */}
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E8E8E8]">
         <div className="flex items-center gap-2 shrink-0">
           <h2 className="text-sm font-semibold text-gray-900">To Do</h2>
           {pendingCount > 0 && (
-            <span className="text-xs font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">{pendingCount}</span>
+            <span className="text-xs font-medium bg-[#F4F4F4] text-[#5C5C5C] px-2 py-0.5 rounded">{pendingCount}</span>
           )}
         </div>
         {/* Search */}
@@ -273,7 +273,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search tasks…"
-            className="w-full pl-8 pr-7 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg outline-none focus:border-gray-400 text-gray-700 placeholder-gray-400 transition-colors"
+            className="w-full pl-8 pr-7 py-1.5 text-xs bg-[#F4F4F4] border border-[#D4D4D4] outline-none focus:border-[#A3A3A3] text-gray-700 placeholder-gray-400 transition-colors"
           />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -288,7 +288,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
         <button
           onClick={exportCsv}
           title="Export to CSV"
-          className="shrink-0 flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 transition-colors px-2 py-1 rounded-md hover:bg-gray-100"
+          className="shrink-0 flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 transition-colors px-2 py-1 hover:bg-[#F4F4F4]"
         >
           <Download className="w-3.5 h-3.5" />
           Export
@@ -296,12 +296,12 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
       </div>
       {/* Assigned To filter pills */}
       {userProfiles.length > 0 && (
-        <div className="flex items-center gap-2 px-5 py-2.5 border-b border-gray-100 bg-gray-50/40">
+        <div className="flex items-center gap-2 px-5 py-2.5 border-b border-[#E8E8E8] bg-[#F4F4F4]/40">
           <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide shrink-0">Filter</span>
           <button
             onClick={() => setFilterUsers([])}
-            className={`px-2.5 py-0.5 rounded-full text-xs font-medium border transition-all ${
-              filterUsers.length === 0 ? 'bg-gray-900 text-white border-gray-900' : 'border-gray-200 text-gray-500 hover:border-gray-400'
+            className={`px-2.5 py-0.5 rounded text-xs font-medium border transition-all ${
+              filterUsers.length === 0 ? 'bg-[#000000] text-white border-[#000000]' : 'border-[#D4D4D4] text-gray-500 hover:border-[#A3A3A3]'
             }`}
           >
             All
@@ -314,8 +314,8 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                 onClick={() => setFilterUsers(prev =>
                   prev.includes(u.id) ? prev.filter(id => id !== u.id) : [...prev, u.id]
                 )}
-                className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border transition-all ${
-                  active ? 'border-gray-600 text-gray-800' : 'border-gray-200 text-gray-500 hover:border-gray-400'
+                className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-medium border transition-all ${
+                  active ? 'border-[#5C5C5C] text-gray-800' : 'border-[#D4D4D4] text-gray-500 hover:border-[#A3A3A3]'
                 }`}
                 style={active && u.color ? { backgroundColor: u.color } : {}}
               >
@@ -331,30 +331,30 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
 
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200 bg-gray-100">
+          <tr className="border-b border-[#2E2E2E] bg-[#141414]">
             <th className="w-8 px-3 py-3" />
-            <th className="text-left align-top px-3 py-3 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer hover:text-black select-none" onClick={() => toggleSort('title')}>
+            <th className="text-left align-top px-3 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wider cursor-pointer hover:text-white select-none" onClick={() => toggleSort('title')}>
               Task <SortIcon field="title" sortField={sortField} sortDir={sortDir} />
             </th>
-            <th className="text-left align-top px-3 py-3 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer hover:text-black select-none w-24" onClick={() => toggleSort('date')}>
+            <th className="text-left align-top px-3 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wider cursor-pointer hover:text-white select-none w-24" onClick={() => toggleSort('date')}>
               Date Added <SortIcon field="date" sortField={sortField} sortDir={sortDir} />
             </th>
-            <th className="text-left align-top px-3 py-3 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer hover:text-black select-none w-32" onClick={() => toggleSort('assigned')}>
+            <th className="text-left align-top px-3 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wider cursor-pointer hover:text-white select-none w-32" onClick={() => toggleSort('assigned')}>
               Assigned To <SortIcon field="assigned" sortField={sortField} sortDir={sortDir} />
             </th>
-            <th className="text-left align-top px-3 py-3 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer hover:text-black select-none w-28" onClick={() => toggleSort('deadline')}>
+            <th className="text-left align-top px-3 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wider cursor-pointer hover:text-white select-none w-28" onClick={() => toggleSort('deadline')}>
               Deadline <SortIcon field="deadline" sortField={sortField} sortDir={sortDir} />
             </th>
-            <th className="text-left align-top px-3 py-3 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer hover:text-black select-none w-20" onClick={() => toggleSort('priority')}>
+            <th className="text-left align-top px-3 py-3 font-medium text-[#D4D4D4] text-xs uppercase tracking-wider cursor-pointer hover:text-white select-none w-20" onClick={() => toggleSort('priority')}>
               Priority <SortIcon field="priority" sortField={sortField} sortDir={sortDir} />
             </th>
             <th className="w-8 px-3 py-3" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody className="divide-y divide-[#E8E8E8]">
 
           {/* Add row */}
-          <tr className="bg-gray-50/30">
+          <tr className="bg-[#F4F4F4]/30">
             <td className="px-3 py-2.5">
               <Plus className="w-3.5 h-3.5 text-gray-300" />
             </td>
@@ -374,12 +374,12 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                       value={newDeadline}
                       onChange={e => setNewDeadline(e.target.value)}
                       title="Deadline"
-                      className="text-xs border border-gray-200 rounded-md px-2 py-1 text-gray-600 bg-white outline-none"
+                      className="text-xs border border-[#D4D4D4] px-2 py-1 text-gray-600 bg-white outline-none"
                     />
                     <select
                       value={newPriority}
                       onChange={e => setNewPriority(e.target.value)}
-                      className="text-xs border border-gray-200 rounded-md px-2 py-1 text-gray-600 bg-white outline-none"
+                      className="text-xs border border-[#D4D4D4] px-2 py-1 text-gray-600 bg-white outline-none"
                     >
                       <option value="">Priority…</option>
                       <option value="low">Low</option>
@@ -393,7 +393,7 @@ export function TodoWidget({ todos, userProfiles }: { todos: Todo[]; userProfile
                         ))}
                       </div>
                     )}
-                    <button type="submit" disabled={adding} className="text-xs font-medium text-white bg-gray-900 px-2.5 py-1 rounded-md hover:bg-gray-700 transition-colors">
+                    <button type="submit" disabled={adding} className="text-xs font-medium text-white bg-[#000000] px-2.5 py-1 hover:bg-[#141414] transition-colors">
                       {adding ? '…' : 'Add'}
                     </button>
                   </>

@@ -59,16 +59,18 @@ const ENTITY_HREF: Record<string, (id: string) => string> = {
 }
 
 const ENTITY_COLOR: Record<string, string> = {
-  talent: 'bg-purple-100 text-purple-700',
-  brand: 'bg-blue-100 text-blue-700',
-  project: 'bg-teal-100 text-teal-700',
-  opportunity: 'bg-amber-100 text-amber-700',
-  agency: 'bg-indigo-100 text-indigo-700',
-  agent: 'bg-indigo-100 text-indigo-700',
-  stylist: 'bg-pink-100 text-pink-700',
-  photographer: 'bg-orange-100 text-orange-700',
-  person: 'bg-gray-100 text-gray-600',
-  'schedule event': 'bg-green-100 text-green-700',
+  talent: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  brand: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  project: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  opportunity: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  agency: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  agent: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  stylist: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  photographer: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  person: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  'schedule event': 'bg-[#F4F4F4] text-[#5C5C5C]',
+  pool: 'bg-[#F4F4F4] text-[#5C5C5C]',
+  show: 'bg-[#F4F4F4] text-[#5C5C5C]',
 }
 
 function timeAgo(dateStr: string): string {
@@ -242,9 +244,9 @@ export default async function DashboardPage() {
   const firstName = currentProfile?.first_name ?? null
 
   const stats = [
-    { label: 'Talents', value: talentCount ?? 0, icon: Users, href: '/talents', color: 'text-purple-600' },
-    { label: 'Brands', value: brandCount ?? 0, icon: Briefcase, href: '/brands', color: 'text-blue-600' },
-    { label: 'Active Projects', value: projectCount ?? 0, icon: Calendar, href: '/projects', color: 'text-teal-600' },
+    { label: 'Talents', value: talentCount ?? 0, icon: Users, href: '/talents', color: 'text-[#000000]' },
+    { label: 'Brands', value: brandCount ?? 0, icon: Briefcase, href: '/brands', color: 'text-[#000000]' },
+    { label: 'Active Projects', value: projectCount ?? 0, icon: Calendar, href: '/projects', color: 'text-[#000000]' },
   ]
 
   const connectedEmail = calendarToken?.connected_email ?? null
@@ -273,7 +275,7 @@ export default async function DashboardPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {stats.map(({ label, value, icon: Icon, href, color }) => (
-          <Link key={label} href={href} className="bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-300 transition-colors group">
+          <Link key={label} href={href} className="bg-white border border-[#D4D4D4] p-5 hover:border-[#A3A3A3] transition-colors group">
             <div className="flex items-center justify-between mb-3">
               <Icon className={`w-5 h-5 ${color}`} />
               <ExternalLink className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-400 transition-colors" />
@@ -313,17 +315,17 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-6 h-full">
           <DashboardMeetingsStrip connectedEmail={connectedEmail} />
 
-          <div className="flex-1 bg-white rounded-xl border border-gray-200 flex flex-col min-h-0">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+          <div className="flex-1 bg-white border border-[#D4D4D4] flex flex-col min-h-0">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8] shrink-0">
               <h2 className="text-sm font-semibold text-gray-900">Upcoming Projects</h2>
               <Link href="/projects" className="text-xs text-gray-400 hover:text-gray-600">View all →</Link>
             </div>
-            <div className="divide-y divide-gray-50 overflow-y-auto">
+            <div className="divide-y divide-[#E8E8E8] overflow-y-auto">
               {!upcomingProjects?.length && (
                 <p className="px-5 py-4 text-sm text-gray-400">No upcoming projects.</p>
               )}
               {upcomingProjects?.map(event => (
-                <Link key={event.id} href={`/projects/${event.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
+                <Link key={event.id} href={`/projects/${event.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                   <div>
                     <div className="text-sm font-medium text-gray-900">{event.name}</div>
                     <div className="text-xs text-gray-400 mt-0.5">{event.location ?? '—'}</div>
@@ -338,17 +340,17 @@ export default async function DashboardPage() {
         </div>
 
         {/* Right column: Recent Activity */}
-        <div className="bg-white rounded-xl border border-gray-200">
-          <div className="px-5 py-4 border-b border-gray-100">
+        <div className="bg-white border border-[#D4D4D4]">
+          <div className="px-5 py-4 border-b border-[#E8E8E8]">
             <h2 className="text-sm font-semibold text-gray-900">Recent Activity</h2>
           </div>
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-[#E8E8E8]">
             {activityFeed.length === 0 ? (
               <p className="px-5 py-4 text-sm text-gray-400">No activity yet.</p>
             ) : (
               activityFeed.map(item => {
                 const inner = (
-                  <div className="flex items-start justify-between gap-3 px-5 py-3 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-start justify-between gap-3 px-5 py-3 hover:bg-[#F4F4F4] transition-colors">
                     <div className="flex items-start gap-2.5 min-w-0">
                       <span className={cn('text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0 mt-0.5', item.chipColor)}>
                         {item.chip}

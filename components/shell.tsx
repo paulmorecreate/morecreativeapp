@@ -44,7 +44,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-[#F4F4F4]">
       {/* Desktop sidebar */}
       <div className="hidden md:flex">
         <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} onSearch={() => setSearchOpen(true)} />

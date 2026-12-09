@@ -86,8 +86,8 @@ export function TodoFab() {
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {open && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-xl w-80 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <div className="bg-white border border-[#D4D4D4] w-80 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E8E8]">
             <span className="text-sm font-semibold text-gray-900">Quick Add To Do</span>
             <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
               <X className="w-4 h-4" />
@@ -100,7 +100,7 @@ export function TodoFab() {
               value={text}
               onChange={e => setText(e.target.value)}
               placeholder="What needs to be done?"
-              className="w-full text-sm text-gray-700 placeholder-gray-400 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 outline-none focus:border-gray-400 transition-colors"
+              className="w-full text-sm text-gray-700 placeholder-gray-400 bg-[#F4F4F4] border border-[#D4D4D4] px-3 py-2.5 outline-none focus:border-[#A3A3A3] transition-colors"
               disabled={submitting}
             />
 
@@ -111,7 +111,7 @@ export function TodoFab() {
                 type="date"
                 value={deadline}
                 onChange={e => setDeadline(e.target.value)}
-                className="w-full text-xs border border-gray-200 rounded-lg px-3 py-2 text-gray-600 bg-gray-50 outline-none focus:border-gray-400 transition-colors"
+                className="w-full text-xs border border-[#D4D4D4] px-3 py-2 text-gray-600 bg-[#F4F4F4] outline-none focus:border-[#A3A3A3] transition-colors"
                 disabled={submitting}
               />
             </div>
@@ -122,7 +122,7 @@ export function TodoFab() {
               <select
                 value={priority}
                 onChange={e => setPriority(e.target.value)}
-                className="w-full text-xs border border-gray-200 rounded-lg px-3 py-2 text-gray-600 bg-gray-50 outline-none"
+                className="w-full text-xs border border-[#D4D4D4] px-3 py-2 text-gray-600 bg-[#F4F4F4] outline-none"
                 disabled={submitting}
               >
                 <option value="">No priority</option>
@@ -145,8 +145,8 @@ export function TodoFab() {
                         type="button"
                         onClick={() => toggleUser(u.id)}
                         disabled={submitting}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
-                          selected ? 'border-gray-600 text-gray-800' : 'border-gray-200 text-gray-400 hover:border-gray-400'
+                        className={`px-2.5 py-1 rounded text-xs font-medium border transition-all ${
+                          selected ? 'border-[#5C5C5C] text-gray-800' : 'border-[#D4D4D4] text-gray-400 hover:border-[#A3A3A3]'
                         }`}
                         style={selected && u.color ? { backgroundColor: u.color } : {}}
                       >
@@ -166,7 +166,7 @@ export function TodoFab() {
               <button
                 type="submit"
                 disabled={!text.trim() || submitting}
-                className="text-xs font-medium px-3 py-1.5 bg-gray-900 text-white rounded-lg hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="text-xs font-medium px-3 py-1.5 bg-[#000000] text-white hover:bg-[#141414] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {submitting ? '…' : 'Add'}
               </button>
