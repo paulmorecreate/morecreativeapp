@@ -37,7 +37,7 @@ One template, two looks. Set the top-level `theme` field in the data:
 | `theme` | Look | Header image |
 |---|---|---|
 | `"dark"` (default, also used when the field is missing or unrecognised) | black page, dark panels, red total (Nima's page 1) | `img/header.png` |
-| `"light"` | white page, red "Invoice", light grey panels with soft shadows, black total (Nima's page 3) | `img/header-light.png` |
+| `"light"` | white page, red "Invoice", light grey panels, black total (Nima's page 3) | `img/header-light.png` |
 
 `buildHtml(data)` in `render.js` does the switching: it puts `class="theme-dark|light"` on `<html>`, picks the header image and inlines it. Every light-theme rule in `invoice.css` lives under `.theme-light`, so dark invoices render exactly as before. Layout, placeholders, data shape and pagination are identical in both themes.
 
@@ -93,3 +93,9 @@ Pass all money values **pre-formatted as strings** (for example `(1234.5).toLoca
 > 5. For an on-screen preview, render the same `buildHtml(data)` output in an iframe (`srcDoc`) so preview and PDF are identical.
 > 6. Theme: if the invoice data has `theme: "light"`, pass it through unchanged (the template switches look and header image). Missing or anything else means dark.
 > 7. Acceptance test: render `samples/nima-placeholder.json` and compare against `output/nima-placeholder.pdf` / `output/side-by-side.png`; they should be indistinguishable. For the light theme compare `samples/light-placeholder.json` with `output/light-placeholder.pdf` / `output/side-by-side-light.png`.
+
+## Light theme: grey box in the downloaded PDF (fixed 10 Dec 2026)
+
+The light theme used to draw a soft drop shadow behind each panel with CSS box-shadow (on .panel::before). In the browser that looks fine, but when Chrome writes the PDF it stores that shadow as a transparency soft mask. Some PDF viewers ignore the mask and paint the shadow's bounding box as a solid grey rectangle. That rectangle starts below the first box, sits behind the Services and Payment panels, and reaches down over the footer ("Let's make it happen" / MoreCreative lines).
+
+The fix: the light-theme drop shadow was removed from invoice.css. Don't add box-shadow, drop-shadow filters or backdrop-filter to the light theme again, because Chrome turns all of them into soft masks in the PDF. The dark theme never had this shadow and is unchanged.
