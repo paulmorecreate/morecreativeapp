@@ -104,16 +104,23 @@ When a data cell shows a labelled number (e.g. "salary AED 48,000") plus action 
 **Why:** If buttons sit after the number, "salary AED 11,000 ×" and "comm. AED 2,268" have different rightmost positions — amounts don't align. Paul flagged this as looking "poor" (Align.png, Align2.png).
 **How to apply:** In Team Earnings cells: `[× button][salary label][AED amount]` — not `[salary label][AED amount][× button]`.
 
+## Never run `vercel link` inside the project directory
+
+Running `npx vercel link --yes` creates a **second** Vercel project (named "app") connected to the same GitHub repo. Every git push then triggers two simultaneous deployments — one succeeds, one errors. The orphan project has to be manually deleted from the Vercel dashboard.
+
+**Why:** Happened this session when attempting to get Vercel runtime logs. The CLI auto-created a new project instead of linking to the existing `morecreativeapp` project.
+**How to apply:** Never run `vercel link` for log retrieval or diagnostics. Use `vercel logs` after authenticating with the existing project context, or just check Vercel dashboard directly.
+
+## `outputFileTracingIncludes` route keys must escape brackets
+
+In `next.config.ts`, keys like `'/api/invoices/[id]/pdf'` use picomatch — `[id]` is a character class (matches 'i' or 'd'), not a literal bracket. The pattern silently never matches, so the files are never included.
+
+**Why:** Caused `@sparticuz/chromium/bin` to be stripped from the Vercel function bundle even after adding the glob. Spent multiple deploy cycles debugging.
+**How to apply:** Always escape brackets in `outputFileTracingIncludes` keys: `'/api/invoices/\\[id\\]/pdf'`.
+
 ## Vercel env var UI masks values — blank display ≠ missing
 
 In Vercel's dashboard, all env var values are hidden by default. They look empty but are set. You must click the reveal/eye icon to see the actual value. A var that doesn't exist won't appear in the list at all.
 
 **Why:** Paul saw blank env var values in Vercel and concluded they were missing/deleted. They were set all along — the display is masked for security.
 **How to apply:** Don't assume an env var is missing based on the Vercel UI alone. Check whether the variable name appears in the list; if it does, the value is just masked.
-
-## Invoice status: "cancelled" means no money ever received
-
-`status = 'cancelled'` on an invoice has a specific business meaning: the invoice was never paid. Paul does not send cancelled invoices to the accountant.
-
-**Why:** Paul explicitly corrected the choice of "cancelled" for invoice 2026-0059 (which had money received and refunded): "For other invoices that I have marked as cancelled, I don't send them to the accountant as we never received the money." A settled invoice where some payment was received should use `received` (fully settled, net amount recorded) or `partial` (outstanding balance still expected) — never `cancelled`.
-**How to apply:** Only set `status = 'cancelled'` on invoices where zero payment was ever received. If money was received and the matter is now settled (even partially, via write-off or credit note), use `received` instead.

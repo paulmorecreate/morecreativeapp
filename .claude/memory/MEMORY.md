@@ -11,5 +11,4 @@
 - [/wrap-up Command](wrap-up-command.md) — file locations for the custom end-of-session command; how Claude Code custom commands work
 - [AI Agent — Brief Matcher](ai-agent-brief-matcher.md) — full plan: Gmail confirmed, schema changes, skills list (pending Paul sign-off), 3-phase build plan
 - [Cash Flow Forecast](cashflow-forecast.md) — business problem, 3-layer architecture, proposed DB tables, 5 open design decisions (discussed 2026-11-03, not yet built)
-- [Brand Guidelines](brand-guidelines.md) — colours, Manrope font, logo rules, voice/copy. Source: ~/Downloads/Half test.pdf
-- [Brand Rebrand Status](rebrand-status.md) — Opportunities pages done (2026-12-08); invoice template pending from Paul; full rollout TBD
+- [Invoice PDF Template](invoice-pdf-template.md) — Nima's Handlebars/Puppeteer template; dark + light themes; Vercel bundle config (escaped brackets!); route at app/api/invoices/[id]/pdf

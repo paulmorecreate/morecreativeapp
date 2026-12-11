@@ -13,7 +13,7 @@ metadata:
 - **Project name:** MoreCreativeApp
 - **Project ID:** bqvqjyvhplgmayirbsyl
 - **URL:** https://bqvqjyvhplgmayirbsyl.supabase.co
-- **Anon key:** eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxdnFqeXZocGxnbWF5aXJic3lsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyODkxNTYsImV4cCI6MjA5OTg2NTE1Nn0.jCq-8HdB8rXmYjUp2XIOTvRQCT9aqeH9Wv1nEQrVT7I
+- **Anon key:** stored in `.env.local` only — not committed
 - Both keys are in `.env.local` (gitignored)
 - **Important:** There is also an old project "winickp-dashbboard" — do NOT use that one. Always use MoreCreativeApp.
 
@@ -23,10 +23,10 @@ metadata:
 - Connected to GitHub repo via Vercel dashboard — pushes to `main` auto-deploy
 
 ## Supabase Personal Access Token (PAT)
-- **PAT:** stored in .env.local only — do not commit
+- **PAT:** stored in `.env.local` only — not committed
 - Use this with the Supabase Management API to run DDL migrations:
   `POST https://api.supabase.com/v1/projects/bqvqjyvhplgmayirbsyl/database/query`
-  `Authorization: Bearer <PAT from .env.local>`
+  `Authorization: Bearer <PAT from local memory/infrastructure.md>`
 
 ## GitHub
 - **Repo URL:** https://github.com/paulmorecreate/morecreativeapp
@@ -43,6 +43,21 @@ metadata:
 ## Supabase Auth setup note
 - /auth/callback must be in Supabase Auth → URL Configuration → Redirect URLs for password reset to work
 - Add: https://morecreativeapp-more-creative.vercel.app/auth/callback
+
+## Supabase database backup
+
+To dump the database, use `npx supabase db dump` with the **session pooler URL**:
+- Region: `ap-northeast-1` (Tokyo)
+- Session pooler host: `aws-0-ap-northeast-1.pooler.supabase.com`
+- Full URL: `postgresql://postgres.bqvqjyvhplgmayirbsyl:[DB_PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres`
+- DB password is **not** in `.env.local` — retrieve from Supabase dashboard: Project Settings → Database → Connection string (Session pooler mode)
+
+Three-file backup pattern into `~/Backups/supabase/<date>/`:
+1. `npx supabase db dump --db-url "$DB_URL" --role-only -f roles.sql`
+2. `npx supabase db dump --db-url "$DB_URL" -f schema.sql`
+3. `npx supabase db dump --db-url "$DB_URL" --data-only --use-copy -f data.sql`
+
+**Note:** `supabase login` doesn't work in non-TTY environments (Claude Code terminal). Must use `--db-url` with the actual connection string, not CLI auth.
 
 ## Data state (as of 2026-07-20)
 - Talents: EMPTY (deleted; backup at backup_talents_2026-07-20.json in project root)
