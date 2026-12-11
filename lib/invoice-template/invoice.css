@@ -116,3 +116,10 @@ thead{display:table-header-group;}
 .theme-light .panel-meta > *{position:relative;z-index:3;}
 .theme-light .company{z-index:4;}
 .theme-light .total{color:#000;}
+
+/* ===================== Credit note additions (both themes) ===================== */
+.cn-banner{margin-bottom:11pt;padding:6pt 10pt;border:.75pt solid var(--red);background:rgba(235,51,61,.08);}
+.cn-banner .cn-title{font-size:7.5pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red);}
+.cn-banner .cn-reason{font-size:8pt;margin-top:2.5pt;color:var(--muted);}
+/* CN totals panel: full-width, no pay-grid, no negative pull */
+.cn-totals{width:100%;margin-top:0;}

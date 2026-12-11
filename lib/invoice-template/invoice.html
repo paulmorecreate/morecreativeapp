@@ -2,7 +2,7 @@
 <html lang="en" class="theme-{{theme}}">
 <head>
 <meta charset="utf-8">
-<title>Invoice {{invoice_number}}</title>
+<title>{{#if is_credit_note}}Credit Note{{else}}Invoice{{/if}} {{invoice_number}}</title>
 <link rel="stylesheet" href="invoice.css">
 </head>
 <body>
@@ -11,10 +11,16 @@
   <div class="company">{{company.name}}<br>{{company.city_line}}<br>{{company.website}}</div>
 
   <section class="panel panel-meta">
+    {{#if is_credit_note}}
+    <div class="cn-banner">
+      <div class="cn-title">Credit Note{{#if linked_invoice_number}} — Relates to Invoice {{linked_invoice_number}}{{#if linked_invoice_date}} dated {{linked_invoice_date}}{{/if}}{{/if}}</div>
+      {{#if notes}}<div class="cn-reason">Reason: {{notes}}</div>{{/if}}
+    </div>
+    {{/if}}
     <div class="meta-row">
-      <div><span class="label">Invoice no.</span><span class="value">{{invoice_number}}</span></div>
+      <div><span class="label">{{#if is_credit_note}}Credit note no.{{else}}Invoice no.{{/if}}</span><span class="value">{{invoice_number}}</span></div>
       <div><span class="label">Issue date</span><span class="value">{{issue_date}}</span></div>
-      <div><span class="label">Due date</span><span class="value">{{due_date}}</span></div>
+      {{#unless is_credit_note}}<div><span class="label">Due date</span><span class="value">{{due_date}}</span></div>{{/unless}}
     </div>
     <hr class="rule">
     <div class="parties">
@@ -24,7 +30,7 @@
         {{#each company.address_lines}}<div class="muted">{{this}}</div>{{/each}}
       </div>
       <div>
-        <span class="label">Billed to</span>
+        <span class="label">{{#if is_credit_note}}Issued to{{else}}Billed to{{/if}}</span>
         <div class="strong">{{client.company}}</div>
         {{#each client.lines}}<div class="muted">{{this}}</div>{{/each}}
       </div>
@@ -56,6 +62,15 @@
   </section>
 
   <section class="panel panel-pay">
+    {{#if is_credit_note}}
+    <div class="totals cn-totals">
+      <div class="line"><span class="k">Subtotal</span><span>{{currency}} {{subtotal}}</span></div>
+      <div class="line"><span class="k">{{vat_label}}</span><span>{{currency}} {{vat_amount}}</span></div>
+      <hr class="rule">
+      <span class="label">Total credit</span>
+      <div class="total">{{currency}} {{total}}</div>
+    </div>
+    {{else}}
     <div class="pay-grid">
       <div>
         <div class="panel-title">Payment details</div>
@@ -80,11 +95,12 @@
       <span class="label">Terms</span>
       <p>{{terms}}</p>
     </div>
+    {{/if}}
   </section>
 
   <footer class="footer">
     <div class="co">{{company.footer_line_1}}<br>{{company.footer_line_2}}</div>
-    <div class="tag"><b>Let’s make</b> it happen.</div>
+    <div class="tag"><b>Let's make</b> it happen.</div>
   </footer>
 </div>
 <script>

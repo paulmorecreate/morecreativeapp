@@ -14,7 +14,10 @@ function buildHtml(data: Record<string, unknown>): string {
   css = css.replace(/url\("fonts\/([^"]+)"\)/g, (_: string, f: string) =>
     'url("data:font/ttf;base64,' + fs.readFileSync(path.join(dir, 'fonts', f)).toString('base64') + '")')
   const theme = data.theme === 'light' ? 'light' : 'dark'
-  const headerFile = theme === 'light' ? 'header-light.png' : 'header.png'
+  const isCN = !!data.is_credit_note
+  const headerFile = isCN
+    ? (theme === 'light' ? 'header-credit-note-light.png' : 'header-credit-note.png')
+    : (theme === 'light' ? 'header-light.png' : 'header.png')
   const header = 'data:image/png;base64,' + fs.readFileSync(path.join(dir, 'img', headerFile)).toString('base64')
   return Handlebars.compile(tpl)({ ...data, theme, header_file: headerFile })
     .replace('<link rel="stylesheet" href="invoice.css">', '<style>' + css + '</style>')
@@ -55,6 +58,19 @@ async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
 
   if (!invoice || !settings) {
     return new NextResponse('Invoice not found', { status: 404 })
+  }
+
+  const isCreditNote = invoice.document_type === 'credit_note'
+  let linkedInvoiceNumber: string | undefined
+  let linkedInvoiceDate: string | undefined
+  if (isCreditNote && (invoice as any).linked_invoice_id) {
+    const { data: linked } = await supabase
+      .from('invoices')
+      .select('invoice_number, issue_date')
+      .eq('id', (invoice as any).linked_invoice_id)
+      .single()
+    linkedInvoiceNumber = linked?.invoice_number ?? undefined
+    linkedInvoiceDate = linked?.issue_date ? fmtDate(linked.issue_date) : undefined
   }
 
   const currency: string = invoice.currency
@@ -115,6 +131,10 @@ async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
 
   const data = {
     theme,
+    is_credit_note: isCreditNote,
+    linked_invoice_number: linkedInvoiceNumber,
+    linked_invoice_date: linkedInvoiceDate,
+    notes: (invoice as any).notes ?? '',
     invoice_number: invoice.invoice_number,
     issue_date: fmtDate(invoice.issue_date),
     due_date: fmtDate(invoice.due_date),
@@ -192,7 +212,7 @@ async function generatePdf(req: NextRequest, params: Promise<{ id: string }>) {
     return new NextResponse(pdf as unknown as BodyInit, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${invoice.invoice_number}.pdf"`,
+        'Content-Disposition': `inline; filename="${isCreditNote ? `credit-note-${invoice.invoice_number.replace(/^CN-/i, '')}` : invoice.invoice_number}.pdf"`,
       },
     })
   } finally {
